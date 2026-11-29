@@ -12285,7 +12285,8 @@ async function mlCriarProduto(c,spec,linhaMl=()=>{}){
     const busca=await dirMl('tabela_medidas_buscar',{access_token:token,domain_id:cat.domain_id,corpo:{domain_id:cat.domain_id.replace(/^MLB-/,''),site_id:'MLB',seller_id:Number(c.mlUserId),attributes:[{id:'GENDER',values:[{name:genVal?.name||'Feminino'}]},{id:'BRAND',values:[{name:c.nome}]}]}});
     // calçado (23/10/2026, AQUARIOS sandália 34–39): tabela é por numeração BR ("38 BR") + comprimento do pé — reaproveita a tabela
     // de calçado que a loja JÁ tem (qualquer nome) e o anúncio vai com o tamanho do jeito da tabela ("38 BR")
-    const calcado=/SHOE|SANDAL|SNEAKER|BOOT|SLIPPER|CLOG|FOOTWEAR|LOAFER|FLIP_FLOP|TENNIS/i.test(cat.domain_id)||(opTam.length&&opTam.every(t=>/^\d{2}(\s*[\/-]\s*\d{2})?$/.test(String(t.tam).trim())));
+    // 29/11/2026 (Bizzu, calça jeans 34–44): número sozinho também é tamanho de calça/bermuda → só vira calçado se o domínio não for de roupa
+    const calcado=/SHOE|SANDAL|SNEAKER|BOOT|SLIPPER|CLOG|FOOTWEAR|LOAFER|FLIP_FLOP|TENNIS/i.test(cat.domain_id)||(!/PANT|JEAN|SHORT|BERMUDA|SKIRT|DRESS|SHIRT|BLOUSE|CLOTH|LEGGING|OVERALL|JUMPSUIT|TOP|COAT|JACKET|SWEAT|PAJAMA|UNDERWEAR|BRA|SWIM/i.test(cat.domain_id||'')&&opTam.length&&opTam.every(t=>/^\d{2}(\s*[\/-]\s*\d{2})?$/.test(String(t.tam).trim())));
     const nTam=v=>String(v||'').toUpperCase().replace(/\s*BR$/,'').trim();
     const tams=opTam.map(t=>nTam(t.tam));
     // tabela de calçado sem SIZE nas linhas (SANDALS_AND_CLOGS, Mimos Mara 26/10/2026): acha pelo tamanho do fabricante ("33/34")
