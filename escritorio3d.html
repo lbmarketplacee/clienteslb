@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório LB 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Escritório LB em 3D (28/11/2026, Lincoln: "formato mais real 3D, robôs em forma de pessoas andando e conversando").
+   Mesmos dados do escritorio.html (automacaoLog ao vivo): cada trabalho real vira uma conversa entre os agentes. */
+:root{--bg:#0b0a08;--card:#141310;--borda:#2b2822;--gold:#d4a94a;--gold2:#f0d791;--txt:#f3efe4;--dim:#a39d8c;--verde:#5fbf7a;--verm:#e0525a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,sans-serif;overflow:hidden}
+#cena{position:fixed;inset:0}
+header{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(180deg,#0b0a08ee,#0b0a0800);pointer-events:none;z-index:5}
+.logo{font-family:Oswald;font-size:24px;font-weight:700;color:var(--gold)}.logo small{font-family:Inter;font-size:10px;color:var(--dim);letter-spacing:.3em;display:block;margin-top:-3px}
+.nums{margin-left:auto;display:flex;gap:24px}.nums div{text-align:right}.nums b{font-family:Oswald;font-size:24px;display:block;color:var(--gold2)}.nums span{font-size:11px;color:var(--dim)}
+.links{pointer-events:auto;display:flex;gap:8px}.links a{color:var(--dim);font-size:12px;border:1px solid var(--borda);border-radius:99px;padding:5px 12px;text-decoration:none;background:#0b0a08cc}
+#bolhas{position:fixed;inset:0;pointer-events:none;z-index:4}
+.bolha{position:absolute;transform:translate(-50%,-100%);max-width:260px;background:#fffdf6;color:#1a1712;border-radius:16px;padding:10px 14px;font:600 14px/1.3 Inter;box-shadow:0 12px 30px #0008;transition:opacity .3s}
+.bolha:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fffdf6;border-bottom:0}
+.bolha b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.nome{position:absolute;transform:translate(-50%,0);font:800 12px Inter;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#0b0a08cc;border:1px solid #fff2;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.nome i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#feed{position:fixed;left:18px;bottom:18px;width:380px;max-height:42vh;overflow:hidden;z-index:5;display:flex;flex-direction:column;gap:8px}
+#feed div{background:#141310e6;border:1px solid var(--borda);border-radius:12px;padding:9px 12px;font-size:13px;animation:ent .5s}
+#feed small{color:var(--dim);margin-right:6px}
+@keyframes ent{from{opacity:0;transform:translateY(12px)}}
+#ficha{position:fixed;right:18px;top:80px;width:320px;background:#141310f2;border:1px solid var(--borda);border-radius:18px;padding:18px;z-index:6;display:none}
+#ficha h3{font-family:Oswald;font-size:26px}#ficha .c{color:var(--dim);font-size:13px;margin-bottom:10px}
+#ficha li{font-size:13px;color:#d8d2c4;margin:6px 0 0 16px}#ficha .x{position:absolute;right:14px;top:10px;cursor:pointer;color:var(--dim);font-size:20px}
+#dica{position:fixed;right:18px;bottom:18px;font-size:12px;color:var(--dim);z-index:5}
+#login{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);z-index:20}
+#login button{background:var(--gold);color:#1a1307;border:0;border-radius:99px;padding:12px 26px;font:800 15px Inter;cursor:pointer}
+body.tv header .links,body.tv #dica{display:none}
+</style>
+</head>
+<body>
+<div id="cena"></div>
+<div id="bolhas"></div>
+<header><div class="logo">LB<small>ESCRITÓRIO DE IA</small></div>
+  <div class="links"><a href="escritorio.html">Versão 2D</a><a href="escritorio3d.html?tv=1">Modo TV</a></div>
+  <div class="nums"><div><b id="nAcoes">—</b><span>trabalhos hoje</span></div><div><b id="nRel">—</b><span>relâmpagos hoje</span></div><div><b id="nApr">—</b><span>esperando aprovação</span></div></div>
+</header>
+<div id="feed"></div>
+<div id="ficha"><span class="x" id="fx">×</span><h3 id="fn"></h3><div class="c" id="fc"></div><div id="fs" style="font-size:14px;margin-bottom:8px"></div><ul id="fl"></ul></div>
+<div id="dica">Arraste pra girar · roda do mouse pra zoom · clique no nome pra ver o agente</div>
+<div id="login"><div class="logo" style="font-size:40px">LB<small>MARKETPLACE</small></div><button id="btnLogin">Entrar com Google</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import{getFirestore,collection,query,orderBy,limit,where,onSnapshot}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",storageBucket:"lb-gestao-clientes.firebasestorage.app",messagingSenderId:"344033285587",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const ms=v=>v?.toMillis?v.toMillis():v instanceof Date?v.getTime():Number(v)||0;
+const inicioHoje=()=>+new Date(new Date(Date.now()-3*3600000).toISOString().slice(0,10)+'T00:00:00-03:00');
+const MP={shopee:'Shopee',tiktok:'TikTok',ml:'Mercado Livre',shein:'SHEIN'};
+const T=THREE;
+
+// ===== a equipe (mesmos agentes do escritório 2D) — pele/cabelo dão cara de pessoa =====
+const AG=[
+ {id:'lia',nome:'Lia',cargo:'Promoções',cor:0xe0a352,pele:0xf1c7a3,cab:0x3b2414,longo:1,mesa:[-8,-1.5],tipos:[/oferta_relampago/,/campanha_ml/,/desconto_fixo/,/cupom_fixo/,/promo_giro/,/padronizar/],faz:['Ofertas relâmpago na Shopee, TikTok e ML','Campanhas do Mercado Livre','Renova desconto fixo e cupom']},
+ {id:'teo',nome:'Téo',cargo:'Tráfego pago',cor:0x4d8ef0,pele:0xc98e64,cab:0x1a1410,mesa:[-4,-1.5],tipos:[/^shopee:ads$/,/impulsionar/,/alerta_ads/],faz:['Produto novo no Ads (ROAS 20)','Impulsiona os mais vendidos','Avisa saldo zerado']},
+ {id:'nina',nome:'Nina',cargo:'Catálogo',cor:0xa46bf0,pele:0xe8b48f,cab:0x6b3a1f,longo:1,mesa:[0,-1.5],tipos:[/pedido_produto/,/^shein:produto/,/produto/,/otimizar_anuncio/],faz:['Produtos que a cliente manda pelo link','Cria e copia anúncios','Reescreve anúncio fraco']},
+ {id:'davi',nome:'Davi',cargo:'Saúde das lojas',cor:0x4dd6a0,pele:0x8d5a3b,cab:0x111111,mesa:[4,-1.5],tipos:[/saude/],faz:['Saúde das lojas 4x por dia','Pedido atrasado antes da penalidade']},
+ {id:'iris',nome:'Íris',cargo:'Relatórios',cor:0xf06bb0,pele:0xf3d2b5,cab:0xd8b25a,longo:1,mesa:[8,-1.5],tipos:[/relatorio/,/resumo/],faz:['Resumo diário às 8h','Relatório mensal e semanal']},
+ {id:'rafa',nome:'Rafa',cargo:'Tráfego da LB',cor:0x0866ff,pele:0xd9a07a,cab:0x2b1a10,mesa:[-6,3.5],tipos:[/^meta:/],faz:['Anúncios da LB no Meta','Propõe escalar ou pausar']},
+ {id:'leo',nome:'Léo',cargo:'Comercial',cor:0x25d366,pele:0xb47a52,cab:0x161010,mesa:[-2,3.5],tipos:[/^comercial:/],faz:['Responde lead novo','Manda o link da agenda']},
+ {id:'mel',nome:'Mel',cargo:'Criativos',cor:0xff7a59,pele:0xf0c09a,cab:0xa0301e,longo:1,mesa:[2,3.5],tipos:[/criativo/,/marketing/],faz:['Fotos e vídeos com IA','Criativos da LB']},
+ {id:'otto',nome:'Otto',cargo:'Financeiro',cor:0xd4a94a,pele:0xe2b28a,cab:0x777777,mesa:[6,3.5],tipos:[/^financeiro:/],faz:['Financeiro da LB','Caixa das lojas']},
+ {id:'max',nome:'Max',cargo:'Gerente',cor:0xf0d791,pele:0xd8a47c,cab:0x221812,mesa:[10.5,4.5],gerente:1,tipos:[],faz:['Acompanha a equipe','Problema vira tarefa','Briefing da manhã']},
+];
+const agenteDe=l=>{const k=`${l.marketplace||''}:${l.tipo||l.acao||''}`;return AG.find(a=>a.tipos.some(r=>r.test(k)));};
+const PARA={lia:'teo',nina:'lia',teo:'max',davi:'max',iris:'max',rafa:'mel',leo:'max',mel:'rafa',otto:'max'};
+const RESP={teo:['Boa! Já coloco no Ads.','Fechou, ROAS 20 nele.'],lia:['Show, entra no desconto fixo.','Boa, já vai pra relâmpago.'],max:['Anotado. Valeu!','Perfeito, segue assim.','Vou avisar a Carol.'],mel:['Faço um criativo novo.','Deixa comigo!'],rafa:['Uso no próximo anúncio.','Boa, vou testar.']};
+function fala(l){
+ const n=l.cliente||'';const k=`${l.marketplace}:${l.tipo||l.acao}`;const ruim=l.resultado==='falhou'||l.resultado==='erro';const d=l.detalhes||{};
+ if(/oferta_relampago/.test(k))return ruim?`A relâmpago da ${n} travou${l.motivo?': '+String(l.motivo).slice(0,60):''}`:`Relâmpago criada na ${n} (${MP[l.marketplace]||''})!`;
+ if(/campanha_ml/.test(k))return `Coloquei a ${n} na campanha do ML`;
+ if(/desconto_fixo/.test(k))return ruim?`Desconto da ${n} precisa de atenção`:`Renovei o desconto fixo da ${n}`;
+ if(/cupom_fixo/.test(k))return `Cupom da ${n} renovado`;
+ if(/promo_giro/.test(k))return `Promo de giro na ${n}`;
+ if(/padronizar/.test(k))return `Produtos da ${n} no desconto fixo`;
+ if(/impulsionar/.test(k))return `Impulsionei produtos da ${n}`;
+ if(/^shopee:ads/.test(k))return `Produtos novos da ${n} no Ads`;
+ if(/alerta_ads/.test(k))return `Avisei a ${n}: Ads sem saldo`;
+ if(/pedido_produto/.test(k))return `${n} mandou produto novo pelo link!`;
+ if(/otimizar_anuncio/.test(k))return `Anúncios da ${n} com título novo`;
+ if(/^meta:/.test(k))return 'Analisei os anúncios da LB no Meta';
+ if(/^comercial:/.test(k))return `Chamei ${n||'um lead'} pra reunião`;
+ if(/^financeiro:/.test(k))return `Aviso de mensalidade pra ${n}`;
+ return `${l.acao||l.tipo} · ${n}`;
+}
+
+// ===== cena =====
+const W=()=>innerWidth,H=()=>innerHeight;
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W(),H());ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;$('cena').appendChild(ren.domElement);
+const sc=new T.Scene();sc.background=new T.Color(0x0b0a08);sc.fog=new T.Fog(0x0b0a08,28,60);
+const cam=new T.PerspectiveCamera(42,W()/H(),.1,200);
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:o.r??.7,metalness:o.m??0,emissive:o.e??0,emissiveIntensity:o.ei??1});
+const box=(w,h,d,mat,x,y,z,sombra=true)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=sombra;m.receiveShadow=true;sc.add(m);return m;};
+function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;}
+
+// luz
+sc.add(new T.HemisphereLight(0xfff3dc,0x241c12,.55));
+const sol=new T.DirectionalLight(0xfff0d8,.9);sol.position.set(8,16,10);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-18,right:18,top:14,bottom:-14});sc.add(sol);
+for(const x of[-9,-3,3,9]){const p=new T.PointLight(0xffe6b0,.45,16,2);p.position.set(x,6.5,1);sc.add(p);}
+
+// piso de madeira
+const piso=tex(1024,1024,(g,w,h)=>{for(let i=0;i<16;i++){g.fillStyle=`hsl(28,${32+(i%3)*5}%,${24+(i*7)%9}%)`;g.fillRect(0,i*64,w,64);g.fillStyle='#0003';g.fillRect(0,i*64,w,2);for(let j=0;j<4;j++){g.fillStyle='#0002';g.fillRect(((i*397+j*251)%w),i*64,2,64);}}});
+piso.wrapS=piso.wrapT=T.RepeatWrapping;piso.repeat.set(3,2);
+const chao=new T.Mesh(new T.PlaneGeometry(30,18),new T.MeshStandardMaterial({map:piso,roughness:.55}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;sc.add(chao);
+// parede do fundo: preta com logo LB dourado
+const pf=tex(2048,512,(g,w,h)=>{g.fillStyle='#121212';g.fillRect(0,0,w,h);g.textAlign='center';
+ const gr=g.createLinearGradient(0,120,0,320);gr.addColorStop(0,'#f3d99a');gr.addColorStop(.6,'#c49a4c');gr.addColorStop(1,'#8e6a2c');
+ g.fillStyle=gr;g.font='700 220px "Playfair Display",Georgia,serif';g.fillText('LB',560,300);g.fillStyle='#d9b77a';g.font='800 56px Inter';g.fillText('MARKETPLACE',560,380);g.font='800 34px Inter';g.fillText('— ASSESSORIA —',560,430);
+ g.font='700 40px Inter';g.fillStyle='#d9b77a99';g.fillText('FOCO · DISCIPLINA · EXECUÇÃO',1500,420);});
+const pfm=new T.Mesh(new T.PlaneGeometry(30,7.5),new T.MeshStandardMaterial({map:pf,roughness:.9}));pfm.position.set(0,3.75,-9);sc.add(pfm);
+// parede lateral com lambri branco
+const lamb=tex(512,512,(g,w,h)=>{g.fillStyle='#e9e7e1';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=32){g.fillStyle='#cfccc4';g.fillRect(i,0,2,h);}});lamb.wrapS=T.RepeatWrapping;lamb.repeat.set(6,1);
+const pl=new T.Mesh(new T.PlaneGeometry(18,7.5),new T.MeshStandardMaterial({map:lamb,roughness:.8}));pl.rotation.y=Math.PI/2;pl.position.set(-15,3.75,0);sc.add(pl);
+// jardim vertical com arco de LED dourado
+const jard=tex(256,512,(g,w,h)=>{g.fillStyle='#1f4a17';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=['#2f6e24','#4f9636','#6aa845','#24521b'][i%4];g.beginPath();g.arc((i*97)%w,(i*53)%h,4+(i%5),0,7);g.fill();}});
+const jm=new T.Mesh(new T.PlaneGeometry(3,5.5),new T.MeshStandardMaterial({map:jard,roughness:1}));jm.position.set(-11,3,-8.95);sc.add(jm);
+const led=new T.Mesh(new T.TorusGeometry(1.55,.05,8,40,Math.PI),M(0xffd770,{e:0xffc94d,ei:2}));led.position.set(-11,5.7,-8.9);sc.add(led);
+const ledL=box(.08,3.2,.08,M(0xffd770,{e:0xffc94d,ei:2}),-12.55,4.1,-8.9,false),ledR=box(.08,3.2,.08,M(0xffd770,{e:0xffc94d,ei:2}),-9.45,4.1,-8.9,false);
+// telão com números ao vivo
+const telaC=document.createElement('canvas');telaC.width=1024;telaC.height=512;const telaT=new T.CanvasTexture(telaC);telaT.encoding=T.sRGBEncoding;
+box(6.4,3.4,.15,M(0x0c0c0c,{r:.3}),8,4.4,-8.9);
+const telao=new T.Mesh(new T.PlaneGeometry(6,3),new T.MeshBasicMaterial({map:telaT}));telao.position.set(8,4.4,-8.8);sc.add(telao);
+function pintarTelao(t){const g=telaC.getContext('2d');const w=1024,h=512;g.fillStyle='#0b0a08';g.fillRect(0,0,w,h);
+ g.fillStyle='#d4a94a';g.font='800 34px Inter';g.fillText('HOJE NO ESCRITÓRIO DE IA',50,70);
+ const it=[['TRABALHOS',num.acoes],['RELÂMPAGOS',num.rel],['APROVAÇÕES',num.apr]];
+ it.forEach((x,i)=>{g.fillStyle='#a39d8c';g.font='700 26px Inter';g.fillText(x[0],50+i*320,160);g.fillStyle='#f0d791';g.font='700 120px Oswald';g.fillText(String(x[1]??'—'),50+i*320,290);});
+ g.fillStyle='#ffffff10';g.fillRect(50,340,924,110);g.fillStyle='#f3efe4';g.font='600 30px Inter';g.fillText((ultimo||'Esperando o próximo trabalho…').slice(0,52),70,405);
+ g.fillStyle='#d4a94a';g.fillRect(50,470,924*((t%8)/8),6);telaT.needsUpdate=true;}
+
+// bancadas (tampo de madeira, pé de ferro) + monitor com a cor do agente
+const madeira=M(0x6b5136,{r:.6}),ferro=M(0x1b1b1b,{r:.4,m:.6});
+function mesa(a){const[x,z]=a.mesa;const g=a.gerente;
+ box(g?3:3.4,.12,1.4,g?M(0x262320,{r:.5}):madeira,x,1.05,z-.4);
+ for(const dx of[-1.5,1.5])box(.08,1,.08,ferro,x+dx*(g?.85:1),.5,z-.4);
+ const mon=box(1.3,.8,.06,M(0x0b0b0b,{r:.3}),x,1.65,z-.95);
+ const tela=new T.Mesh(new T.PlaneGeometry(1.2,.7),new T.MeshStandardMaterial({color:a.cor,emissive:a.cor,emissiveIntensity:.35,roughness:.4}));tela.position.set(x,1.65,z-.915);sc.add(tela);a.tela=tela;
+ box(.08,.3,.08,ferro,x,1.25,z-.95);box(.7,.04,.25,M(0x2a2620),x,1.13,z-.25);
+ // cadeira
+ box(.6,.08,.6,M(0x111111),x,.55,z+.55);box(.6,.7,.08,M(0x111111),x,.95,z+.85);box(.06,.5,.06,ferro,x,.3,z+.55);
+ if(g){const anel=new T.Mesh(new T.TorusGeometry(.35,.04,8,30),M(0xffffff,{e:0xfff4d6,ei:1.5}));anel.position.set(x+1.1,2,z-.95);sc.add(anel);}
+}
+// estante com os cubos dos marketplaces
+box(3,.08,.6,madeira,-11,1.1,-8.6);box(3,.08,.6,madeira,-11,2.1,-8.6);
+[[0xee4d2d,-12],[0x000000,-11.3],[0xffe600,-10.6],[0x25f4ee,-9.9]].forEach(([c,x])=>box(.45,.45,.45,M(c,{r:.5}),x,2.4,-8.6));
+// plantinha
+const vaso=box(.6,.7,.6,M(0x1a1a1a),13,.35,-7);const folha=new T.Mesh(new T.SphereGeometry(.7,10,8),M(0x2f6e24));folha.position.set(13,1.2,-7);folha.castShadow=true;sc.add(folha);
+
+// ===== pessoa estilizada (cartoon): pernas, tronco, braços, cabeça, cabelo =====
+function pessoa(a){
+ const g=new T.Group();const pele=M(a.pele,{r:.6}),roupa=M(a.cor,{r:.65}),calca=M(0x24211d,{r:.8}),cab=M(a.cab,{r:.9});
+ const cap=(r,h,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r*.9,h,14),mat);m.castShadow=true;return m;};
+ const perna=()=>{const p=new T.Group();const m=cap(.11,.75,calca);m.position.y=-.375;p.add(m);const sap=new T.Mesh(new T.BoxGeometry(.18,.1,.3),M(0x0d0d0d));sap.position.set(0,-.77,.06);p.add(sap);return p;};
+ const pE=perna(),pD=perna();pE.position.set(-.13,.82,0);pD.position.set(.13,.82,0);g.add(pE,pD);
+ const tronco=cap(.27,.75,roupa);tronco.position.y=1.2;tronco.scale.z=.75;g.add(tronco);
+ const braco=()=>{const b=new T.Group();const m=cap(.075,.6,roupa);m.position.y=-.3;b.add(m);const mao=new T.Mesh(new T.SphereGeometry(.08,10,8),pele);mao.position.y=-.64;b.add(mao);return b;};
+ const bE=braco(),bD=braco();bE.position.set(-.36,1.52,0);bD.position.set(.36,1.52,0);g.add(bE,bD);
+ const pesc=cap(.07,.12,pele);pesc.position.y=1.63;g.add(pesc);
+ const cabeca=new T.Mesh(new T.SphereGeometry(.24,20,16),pele);cabeca.position.y=1.88;cabeca.castShadow=true;g.add(cabeca);
+ const cabelo=new T.Mesh(new T.SphereGeometry(.255,20,16,0,Math.PI*2,0,Math.PI*.55),cab);cabelo.position.y=1.9;cabelo.rotation.x=-.25;g.add(cabelo);
+ if(a.longo){const rabo=new T.Mesh(new T.CylinderGeometry(.2,.14,.5,12),cab);rabo.position.set(0,1.7,-.17);g.add(rabo);}
+ for(const dx of[-.08,.08]){const o=new T.Mesh(new T.SphereGeometry(.03,8,6),M(0x111111));o.position.set(dx,1.9,.22);g.add(o);}
+ if(a.gerente){const gr=new T.Mesh(new T.BoxGeometry(.07,.35,.02),M(0x8e1d1d));gr.position.set(0,1.32,.21);g.add(gr);}
+ g.userData={pE,pD,bE,bD,cabeca};sc.add(g);return g;
+}
+const posMesa=a=>new T.Vector3(a.mesa[0],0,a.mesa[1]+.35);
+AG.forEach(a=>{mesa(a);a.p=pessoa(a);a.p.position.copy(posMesa(a));a.p.rotation.y=Math.PI;a.estado='mesa';a.fila=[];
+ const n=document.createElement('div');n.className='nome';n.innerHTML=`<i style="background:#${a.cor.toString(16).padStart(6,'0')}"></i>${a.nome}`;n.onclick=()=>ficha(a);$('bolhas').appendChild(n);a.tag=n;});
+
+// ===== caminhar: sai da mesa → corredor (z=1) → mesa do outro =====
+const CORR=1;
+function rota(de,para){return[new T.Vector3(de.x,0,CORR),new T.Vector3(para.x,0,CORR),para.clone()];}
+function andar(a,pts,depois){a.estado='andando';a.rota=pts;a.depois=depois;}
+function conversa(a,texto){
+ if(a.estado!=='mesa')return;
+ const b=AG.find(x=>x.id===(PARA[a.id]||'max'));const alvo=posMesa(b).add(new T.Vector3(.9,0,.6));
+ andar(a,rota(a.p.position,alvo),()=>{a.p.rotation.y=Math.atan2(b.p.position.x-a.p.position.x,b.p.position.z-a.p.position.z);
+  bolha(a,texto,4200);b.p.rotation.y=Math.atan2(a.p.position.x-b.p.position.x,a.p.position.z-b.p.position.z);
+  setTimeout(()=>{const r=RESP[b.id]||RESP.max;bolha(b,r[Math.floor(Math.random()*r.length)],3200);},2200);
+  setTimeout(()=>{b.p.rotation.y=Math.PI;andar(a,rota(a.p.position,posMesa(a)),()=>{a.p.rotation.y=Math.PI;a.estado='mesa';});},5600);});
+}
+const bolhas=[];
+function bolha(a,txt,dur){const d=document.createElement('div');d.className='bolha';d.innerHTML=`<b style="color:#${a.cor.toString(16).padStart(6,'0')}">${a.nome}</b>${txt.replace(/</g,'&lt;')}`;$('bolhas').appendChild(d);const o={a,d};bolhas.push(o);
+ setTimeout(()=>{d.style.opacity=0;setTimeout(()=>{d.remove();bolhas.splice(bolhas.indexOf(o),1);},400);},dur);}
+
+// ===== câmera: girar arrastando, zoom na roda =====
+let ang=-.35,alt=.62,dist=21,alvo=new T.Vector3(0,1,0),girando=false,lx=0,ly=0,ocioso=0;
+ren.domElement.addEventListener('pointerdown',e=>{girando=true;lx=e.clientX;ly=e.clientY;ocioso=0;});
+addEventListener('pointerup',()=>girando=false);
+addEventListener('pointermove',e=>{if(!girando)return;ang-=(e.clientX-lx)*.005;alt=Math.min(1.25,Math.max(.25,alt+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY;});
+ren.domElement.addEventListener('wheel',e=>{dist=Math.min(34,Math.max(8,dist+e.deltaY*.01));ocioso=0;},{passive:true});
+addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();ren.setSize(W(),H());});
+function ficha(a){$('ficha').style.display='block';$('fn').textContent=a.nome;$('fc').textContent=a.cargo;
+ const hoje=logs.filter(l=>l._ag===a&&l._t>=inicioHoje());$('fs').innerHTML=`<b style="color:var(--gold2)">${hoje.length}</b> trabalhos hoje`+(hoje[0]?`<br><span style="color:var(--dim)">Último: ${fala(hoje[0])}</span>`:'');
+ $('fl').innerHTML=a.faz.map(x=>`<li>${x}</li>`).join('');alvo.set(a.mesa[0],1,a.mesa[1]);dist=10;}
+$('fx').onclick=()=>{$('ficha').style.display='none';alvo.set(0,1,0);dist=21;};
+
+// ===== loop =====
+const v=new T.Vector3(),rel=new T.Clock();
+function projetar(obj,y){v.copy(obj.position);v.y+=y;v.project(cam);return{x:(v.x*.5+.5)*W(),y:(-v.y*.5+.5)*H(),vis:v.z<1};}
+function loop(){const dt=Math.min(rel.getDelta(),.05),t=rel.elapsedTime;ocioso+=dt;
+ if(!girando&&ocioso>12)ang+=dt*.03;
+ cam.position.set(alvo.x+Math.sin(ang)*dist*Math.cos(alt*.9),alvo.y+dist*Math.sin(alt),alvo.z+Math.cos(ang)*dist*Math.cos(alt*.9));cam.lookAt(alvo);
+ for(const a of AG){const u=a.p.userData;
+  if(a.estado==='andando'){const pt=a.rota[0];const d=pt.clone().sub(a.p.position);d.y=0;const L=d.length();
+   if(L<.08){a.rota.shift();if(!a.rota.length){a.estado='parado';const f=a.depois;a.depois=null;f&&f();}}
+   else{d.normalize();a.p.position.addScaledVector(d,Math.min(L,dt*2.2));a.p.rotation.y=Math.atan2(d.x,d.z);}
+   const s=Math.sin(t*9);u.pE.rotation.x=s*.6;u.pD.rotation.x=-s*.6;u.bE.rotation.x=-s*.5;u.bD.rotation.x=s*.5;a.p.position.y=Math.abs(Math.cos(t*9))*.04;}
+  else{u.pE.rotation.x=u.pD.rotation.x=0;a.p.position.y=0;
+   if(a.estado==='mesa'){u.bE.rotation.x=-1+Math.sin(t*14+a.mesa[0])*.08;u.bD.rotation.x=-1+Math.cos(t*13+a.mesa[0])*.08;u.cabeca.rotation.y=Math.sin(t*.7+a.mesa[0])*.15;}
+   else{u.bE.rotation.x=Math.sin(t*3)*.15;u.bD.rotation.x=-.4+Math.sin(t*4)*.3;}}
+  a.tela.material.emissiveIntensity=.3+.15*Math.sin(t*2+a.mesa[0]);
+  const q=projetar(a.p,2.35);a.tag.style.display=q.vis?'block':'none';a.tag.style.left=q.x+'px';a.tag.style.top=q.y+'px';}
+ for(const b of bolhas){const q=projetar(b.a.p,2.75);b.d.style.left=q.x+'px';b.d.style.top=(q.y-6)+'px';}
+ led.material.emissiveIntensity=1.6+.4*Math.sin(t*1.5);
+ if(Math.floor(t*4)!==Math.floor((t-dt)*4))pintarTelao(t);
+ ren.render(sc,cam);requestAnimationFrame(loop);}
+
+// ===== dados ao vivo =====
+let logs=[],num={acoes:'—',rel:'—',apr:'—'},ultimo='',vistos=new Set(),primeira=true,fila=[];
+function feed(l){const d=document.createElement('div');d.innerHTML=`<small>${new Date(l._t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small><b style="color:#${l._ag.cor.toString(16).padStart(6,'0')}">${l._ag.nome}</b> · ${fala(l).replace(/</g,'&lt;')}`;
+ $('feed').prepend(d);while($('feed').children.length>5)$('feed').lastChild.remove();}
+function ouvir(){
+ onSnapshot(query(collection(db,'automacaoLog'),where('quando','>=',new Date(Date.now()-2*86400000)),orderBy('quando','desc'),limit(600)),snap=>{
+  logs=snap.docs.map(d=>{const l=d.data();l._id=d.id;l._t=ms(l.quando);l._ag=agenteDe(l);return l;}).filter(l=>l._ag&&!/financeiro/.test(l.marketplace||''));
+  const hoje=logs.filter(l=>l._t>=inicioHoje());num.acoes=hoje.length;num.rel=hoje.filter(l=>/oferta_relampago/.test(l.tipo||l.acao||'')&&l.resultado!=='falhou'&&l.resultado!=='erro').length;
+  $('nAcoes').textContent=num.acoes;$('nRel').textContent=num.rel;
+  const novos=logs.filter(l=>!vistos.has(l._id));novos.forEach(l=>vistos.add(l._id));
+  if(primeira){primeira=false;fila=logs.slice(0,12).reverse();}else fila.push(...novos.reverse());
+ });
+ onSnapshot(query(collection(db,'aprovacoes'),where('status','==','pendente')),s=>{num.apr=s.size;$('nApr').textContent=s.size;});
+}
+// a cada poucos segundos um trabalho vira conversa (novos primeiro; sem novidade, repassa os do dia)
+setInterval(()=>{let l=fila.shift();if(!l){const hoje=logs.filter(x=>x._t>=inicioHoje());if(!hoje.length)return;l=hoje[Math.floor(Math.random()*Math.min(hoje.length,25))];}
+ if(!l._ag||l._ag.estado!=='mesa'){return;}ultimo=`${l._ag.nome}: ${fala(l)}`;feed(l);conversa(l._ag,fala(l));},7000);
+
+if(new URLSearchParams(location.search).get('tv'))document.body.classList.add('tv');
+onAuthStateChanged(auth,u=>{if(!u){$('login').style.display='flex';return;}$('login').style.display='none';ouvir();});
+$('btnLogin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.message));
+pintarTelao(0);loop();
+</script>
+</body>
+</html>
