@@ -9648,7 +9648,7 @@ document.getElementById('mlCupomSalvarBtn')?.addEventListener('click',async()=>{
   };
   try{
     await updateDoc(doc(db,"clientes",mlCupomClienteAtual),{mlCupomConfig:cfg});
-    showToast('✓ Configuração salva. O robô cuida da renovação a cada 14 dias.');
+    showToast('✓ Configuração salva. O robô cuida da renovação a cada 31 dias.');
     document.getElementById('mlCupomOverlay').classList.add('hidden');
   }catch(e){showToast('Erro ao salvar.');}
 });
@@ -9663,10 +9663,14 @@ document.getElementById('mlCupomCriarAgoraBtn')?.addEventListener('click',async(
   const orcamento=document.getElementById('mlCupomOrcamento').value;
   if(!valor||!orcamento){showToast('Preenche valor e orçamento primeiro.');return;}
   try{
-    const resp=await fetch(`https://lb-mercadolivre.vercel.app/api/mercadolivre?acao=criar_cupom&access_token=${cliente.mlAccessToken}&sub_type=${tipo}&valor=${valor}&valor_min=${valorMin}&orcamento=${orcamento}`);
+    /* 29/11/2026: cria pelo robô novo (lb-shopee-gmv/api/cupom-ml): 31 dias, começa amanhã, coloca os anúncios no cupom */
+    await updateDoc(doc(db,"clientes",mlCupomClienteAtual),{mlCupomConfig:{subType:tipo,valor:parseFloat(valor)||0,valorMin:parseFloat(valorMin)||0,orcamento:parseFloat(orcamento)||0,ativo:document.getElementById('mlCupomAtivo').checked}});
+    showToast('Criando o cupom e colocando os anúncios…');
+    const resp=await fetch(`https://lb-shopee-gmv.vercel.app/api/cupom-ml?executar=1&clienteId=${encodeURIComponent(mlCupomClienteAtual)}`,{headers:await authHeaders()});
     const data=await resp.json();
-    if(!data.ok){showToast('Erro: '+(data.erro||'desconhecido'));return;}
-    showToast(`✓ Cupom criado! Válido até ${fmtDate(data.valido_ate)}`);
+    const r0=(data.resultados||[])[0]||{};
+    if(!data.ok||r0.situacao==='erro'){showToast('Erro: '+(r0.erro||data.erro||'desconhecido'));return;}
+    showToast(r0.cupomCriado?`✓ Cupom criado (${r0.criar.inicio} a ${r0.criar.fim}), ${r0.colocados||0} anúncio(s) no cupom.`:`✓ Cupom já vale até ${r0.cupom?.fim||''}; ${r0.colocados||0} anúncio(s) novo(s) no cupom.`);
   }catch(e){showToast('Erro de conexão.');}
 });
 document.getElementById('mlApiAtualizarTodosBtn')?.addEventListener('click',async()=>{
@@ -15854,7 +15858,7 @@ window.__padAplicar=async()=>{
   <div class="modal" style="max-width:440px">
     <div class="modal-header"><h2>Cupom Automático — Mercado Livre</h2><button class="icon-act" onclick="document.getElementById('mlCupomOverlay').classList.add('hidden')" aria-label="Fechar">✕</button></div>
     <div class="modal-body">
-      <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px">Cria um cupom novo automaticamente a cada 14 dias (limite máximo da própria API do Mercado Livre), sem precisar fazer nada manual.</p>
+      <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px">Cria um cupom de 31 dias (limite do Mercado Livre), coloca todos os anúncios nele e renova sozinho, sem buraco. O orçamento vale pros 31 dias.</p>
       <div class="field"><label>Tipo de desconto</label>
         <select id="mlCupomTipo"><option value="valor">Valor fixo (R$)</option><option value="percentual">Percentual (%)</option></select>
       </div>
@@ -15863,7 +15867,7 @@ window.__padAplicar=async()=>{
         <div class="field" style="flex:1"><label>Compra mínima (R$)</label><input type="number" id="mlCupomValorMin" step="0.01" placeholder="100"></div>
       </div>
       <div class="field"><label>Orçamento da campanha (R$)</label><input type="number" id="mlCupomOrcamento" step="0.01" placeholder="1000"></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px"><input type="checkbox" id="mlCupomAtivo"> Ativar renovação automática a cada 14 dias</label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px"><input type="checkbox" id="mlCupomAtivo"> Ativar renovação automática a cada 31 dias</label>
       <div style="display:flex;gap:8px;margin-top:16px">
         <button class="btn btn-ghost btn-sm" id="mlCupomCriarAgoraBtn" style="flex:1">Criar agora (teste)</button>
         <button class="btn btn-gold btn-sm" id="mlCupomSalvarBtn" style="flex:1">Salvar Configuração</button>
