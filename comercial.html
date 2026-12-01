@@ -472,7 +472,7 @@ const PAR_VENDAS = ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br
 const podeAssumir = (l) => etapaAberta(l) || (PAR_VENDAS.includes(low(S.email)) && PAR_VENDAS.includes(low(l?.donoEmail)));
 /* 17/11/2026 (Lincoln: a Lídia não punha tag e o Gui não movia de Em contato pra Agendado): a SDR mexe em todos; o vendedor nos leads dele */
 const SDR_EDITA = ['suporte@lbmarketplace.com.br', 'isalbmarketplace@gmail.com'];
-const travado = (l) => etapaAberta(l) && !EDITA_INICIO.includes(S.email) && !SDR_EDITA.includes(S.email) && low(l.donoEmail) !== S.email;
+const travado = (l) => etapaAberta(l) && !!l.donoEmail && !EDITA_INICIO.includes(S.email) && !SDR_EDITA.includes(S.email) && low(l.donoEmail) !== S.email;
 const avisoTravado = () => toast('Esse lead é de outra pessoa (Novo / Em contato). Você pode ligar, mandar mensagem e marcar reunião.');
 function meuLead(l) { if (!vendedor()) return true; if (etapaAberta(l)) return true; if (VE_TODOS_AGENDADOS.includes(S.email) && l.stage === 'agendado') return true; return low(l.donoEmail) === S.email || low(l.reuniaoMarcada?.com) === S.email; }
 function minhaConv(c) { if (!vendedor()) return true; if (low(c.donoEmail) === S.email) return true; const l = leadDaConv(c); return !!l && meuLead(l); }
@@ -704,7 +704,7 @@ function rDia() {
   const reunHoje = (S.agenda?.eventos || []).filter((e) => M.diaBR(e.start?.dateTime) === h && meuEvento(e));
   const mes = h.slice(0, 7); const fechMes = meus.filter((l) => l.stage === 'fechado' && String(l.fechadoEm || '').startsWith(mes) && (!vendedor() || low(l.donoEmail) === S.email)).length;
   const ola = new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite';
-  const linhaLead = (l, tag) => { const c = convDoLead(l); return `<div class="item"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><b data-ficha="${l.id}">${esc(l.nome || 'Lead')}</b><em>${tag} · ${esc(etapaRot(l.stage))} · ${esc(l.origem || '—')}${l.donoNome && !vendedor() ? ' · ' + esc(l.donoNome) : ''}</em>${l.ia?.proximoPasso ? `<em style="color:var(--roxo)">IA: ${esc(l.ia.proximoPasso)}</em>` : ''}</div><div class="ac">${l.whatsapp ? `<a class="btn sm" href="tel:+55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">Ligar</a>` : ''}${c ? `<button class="btn sm zap" data-conv="${c.id}">WhatsApp</button>` : l.whatsapp ? `<a class="btn sm zap" target="_blank" href="https://wa.me/55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">WhatsApp</a>` : ''}<button class="btn sm" data-tent="nao_atendeu" data-id="${l.id}">Não atendeu</button><button class="btn sm ouro" data-marcar="${l.id}">Marcar reunião</button></div></div>`; };
+  const linhaLead = (l, tag) => { const c = convDoLead(l); return `<div class="item"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><b data-ficha="${l.id}">${esc(l.nome || 'Lead')}</b><em>${tag} · ${esc(etapaRot(l.stage))} · ${esc(l.origem || '—')}${!vendedor() ? ' · ' + esc(l.donoNome || (l.donoEmail ? '' : 'Sem dono')) : ''}</em>${l.ia?.proximoPasso ? `<em style="color:var(--roxo)">IA: ${esc(l.ia.proximoPasso)}</em>` : ''}</div><div class="ac">${l.whatsapp ? `<a class="btn sm" href="tel:+55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">Ligar</a>` : ''}${c ? `<button class="btn sm zap" data-conv="${c.id}">WhatsApp</button>` : l.whatsapp ? `<a class="btn sm zap" target="_blank" href="https://wa.me/55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">WhatsApp</a>` : ''}<button class="btn sm" data-tent="nao_atendeu" data-id="${l.id}">Não atendeu</button><button class="btn sm ouro" data-marcar="${l.id}">Marcar reunião</button></div></div>`; };
   const bloco = (tit, sub, lista, fn, vazio, id = '') => `<div class="card" style="margin-top:14px;scroll-margin-top:14px"${id ? ` id="${id}"` : ''}><div class="bloco-cab"><b>${tit}</b><span class="n">${lista.length}</span><em>${sub}</em></div>${lista.length ? lista.slice(0, 30).map(fn).join('') : `<div class="vazio">${vazio}</div>`}${lista.length > 30 ? `<div class="vazio">+${lista.length - 30} no Funil</div>` : ''}</div>`;
   const irKpi = (alvo, html) => html.replace('<div class="card kpi ', `<div data-ir="${alvo}" title="Ver a lista" style="cursor:pointer" class="card kpi `);
   el.innerHTML = `<div style="font-size:20px;font-weight:800;margin-bottom:12px">${ola}, ${esc(S.nome)}</div>
@@ -1029,7 +1029,7 @@ function cartao(l) {
   const h = hoje(); const at = l.proximoContato && M.ATIVAS.includes(l.stage || 'novo') ? (l.proximoContato < h ? `<span class="tag vm">atrasado ${brData(l.proximoContato)}</span>` : l.proximoContato === h ? '<span class="tag la">hoje</span>' : `<span class="tag">${brData(l.proximoContato)}</span>`) : '';
   const r = l.reuniaoMarcada?.inicio && M.ms(l.reuniaoMarcada.inicio) > Date.now() - 3 * 3600000 ? `<span class="tag az">reunião ${brData(M.diaBR(l.reuniaoMarcada.inicio))} ${hora(l.reuniaoMarcada.inicio)}</span>` : '';
   const temp = l.ia?.temperatura ? `<span class="tag ${/quente/i.test(l.ia.temperatura) ? 'vm' : /morno/i.test(l.ia.temperatura) ? 'la' : ''}">${esc(l.ia.temperatura)}</span>` : '';
-  return `<div class="kc" draggable="true" data-ficha="${l.id}" data-drag="${l.id}"><b>${esc(l.nome || 'Lead')}</b><em>${esc(l.origem || '—')} · entrou ${quando(M.criadoMs(l))}</em><div class="rod">${tagsMini(l)}${r}${r ? confirmacaoTag(l) : ''}${at}${temp}${l.perfil ? `<span class="tag ou">${esc(String(l.perfil).replace('_', ' '))}</span>` : ''}${valorLead(l) ? `<span class="tag ve" title="${esc(l.tipoContrato || 'Contrato')}">${RK(valorLead(l))}${l.percentualVariavel ? ' + ' + String(l.percentualVariavel).replace('.', ',') + '%' : ''}</span>` : ''}<span class="dono">${esc(l.donoNome || '')}</span></div></div>`;
+  return `<div class="kc" draggable="true" data-ficha="${l.id}" data-drag="${l.id}"><b>${esc(l.nome || 'Lead')}</b><em>${esc(l.origem || '—')} · entrou ${quando(M.criadoMs(l))}</em><div class="rod">${tagsMini(l)}${r}${r ? confirmacaoTag(l) : ''}${at}${temp}${l.perfil ? `<span class="tag ou">${esc(String(l.perfil).replace('_', ' '))}</span>` : ''}${valorLead(l) ? `<span class="tag ve" title="${esc(l.tipoContrato || 'Contrato')}">${RK(valorLead(l))}${l.percentualVariavel ? ' + ' + String(l.percentualVariavel).replace('.', ',') + '%' : ''}</span>` : ''}<span class="dono">${esc(l.donoNome || (l.donoEmail ? '' : 'Sem dono'))}</span></div></div>`;
 }
 let funilHtml = '';
 const PERIODOS_FECHADO = [['', 'Fechados: todo período'], ['semana', 'Esta semana'], ['semana_passada', 'Semana passada'], ['mes', 'Este mês'], ['mes_passado', 'Mês passado']];
@@ -1065,17 +1065,19 @@ function novoLead() {
       const nome = ov.querySelector('#nlNome').value.trim(), tel = ov.querySelector('#nlTel').value.trim(); if (!nome) { toast('Coloque o nome.'); return; }
       const k = chaveTel(tel); const rep = k && S.leads.find((l) => chaveTel(l.whatsapp) === k); if (rep && !confirm(`Já existe "${rep.nome}" com esse telefone (${etapaRot(rep.stage)}). Criar mesmo assim?`)) return;
       const h = hoje();
-      try { const ref = await addDoc(collection(db, 'crmLeads'), { nome, whatsapp: tel, email: ov.querySelector('#nlEmail').value.trim(), origem: ov.querySelector('#nlOrig').value, notas: ov.querySelector('#nlObs').value.trim(), stage: 'novo', donoEmail: S.email, donoNome: S.nome, atividades: [{ tipo: 'criado', quando: Date.now(), por: S.nome }], atualizadoEm: h, criadoEm: serverTimestamp(), createdDate: h }); ov.remove(); toast('Lead criado.'); setTimeout(() => abrirFicha(ref.id), 400); }
+      try { const ref = await addDoc(collection(db, 'crmLeads'), { nome, whatsapp: tel, email: ov.querySelector('#nlEmail').value.trim(), origem: ov.querySelector('#nlOrig').value, notas: ov.querySelector('#nlObs').value.trim(), stage: 'novo', donoEmail: '', donoNome: '', atividades: [{ tipo: 'criado', quando: Date.now(), por: S.nome }], atualizadoEm: h, criadoEm: serverTimestamp(), createdDate: h }); ov.remove(); toast('Lead criado.'); setTimeout(() => abrirFicha(ref.id), 400); }
       catch (e) { toast('Não criou: ' + e.message); }
     };
   });
 }
 
 // ---------- regras de etapa (iguais ao CRM do sistema) ----------
-function mudancaEtapa(l, stage, atividades) {
+// 01/12/2026 (Lincoln): lead novo entra SEM dono; quem passar pra Em contato ou Agendado vira o dono (dono = {email, nome}; null = não define)
+function mudancaEtapa(l, stage, atividades, dono = { email: S.email, nome: S.nome }) {
   const de = l.stage || 'novo', h = hoje(), agora = Date.now();
   const lista = atividades || [...(l.atividades || [])]; lista.push({ tipo: 'etapa', de, para: stage, quando: agora, por: S.nome });
   const p = { stage, atividades: lista, atualizadoEm: h, etapaMax: Math.max(M.etapaMax(l), M.ORDEM.indexOf(stage)) };
+  if (!l.donoEmail && dono?.email && ['contato', 'agendado'].includes(stage)) { p.donoEmail = low(dono.email); p.donoNome = dono.nome || ''; p.donoInicial = low(dono.email); p.assumidoEm = agora; lista.push({ tipo: 'nota', quando: agora, por: S.nome, nota: `Lead ficou com ${dono.nome || dono.email}` }); }
   if (stage === 'agendado' && !l.agendadoEm) { p.agendadoEm = h; p.agendadoPor = S.nome; }
   if (stage === 'compareceu' && !l.compareceuEm) p.compareceuEm = h;
   if (stage === 'fechado' && de !== 'fechado') { p.fechadoEm = h; p.fechadoPor = l.donoNome || S.nome; }
@@ -1371,7 +1373,8 @@ async function sincronizarAgenda() {
       const r = l.reuniaoMarcada; if (r?.eventoId === e.id && M.ms(r.inicio) === ini) continue;
       if (r?.inicio && M.ms(r.inicio) > Date.now() && r.eventoId !== e.id) continue; // já tem outra reunião futura marcada pelo sistema
       const cl = closersDoEvento(e); const com = cl.find((x) => x !== 'lincoln@lbmarketplace.com.br') || donoDaReuniao(l);
-      const p = ['novo', 'contato'].includes(l.stage || 'novo') ? mudancaEtapa(l, 'agendado') : { atividades: [...(l.atividades || [])] };
+      const donoAg = com && (gestor() || low(com) === S.email) ? { email: com, nome: CLOSERS.find((c) => c[0] === com)?.[1] || TIME.find((x) => x.email === com)?.nome || '' } : null;
+      const p = ['novo', 'contato'].includes(l.stage || 'novo') ? mudancaEtapa(l, 'agendado', null, donoAg) : { atividades: [...(l.atividades || [])] };
       p.atividades.push({ tipo: 'nota', quando: Date.now(), por: 'Agenda', nota: `Reunião na agenda: ${new Date(ini).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` });
       p.reuniaoMarcada = { inicio: new Date(ini).toISOString(), fim: e.end?.dateTime ? new Date(e.end.dateTime).toISOString() : new Date(ini + 30 * 60000).toISOString(), eventoId: e.id, meet: e.hangoutLink || '', com, comNome: CLOSERS.find((c) => c[0] === com)?.[1] || '', por: 'Agenda Google', em: r?.em || Date.now(), origem: 'agenda' };
       if (!l.primeiraRespostaEm) p.primeiraRespostaEm = Date.now();
@@ -1826,7 +1829,7 @@ async function precProFunil(id, btn) {
     if (ja) { crmId = ja.id; await updateDoc(doc(db, 'crmLeads', ja.id), { etiquetas: arrayUnion('LB Precifica'), atividades: arrayUnion(nota) }); }
     else {
       const onde = (x.marketplaces || []).map((m) => PREC_MP[m] || m).join(', ');
-      const ref = await addDoc(collection(db, 'crmLeads'), { nome: x.nome || 'Lead do Precifica', whatsapp: x.whatsapp || '', email: x.email || '', empresa: x.loja || '', segmento: x.segmento || '', stage: 'novo', funil: 'vendas', origem: 'LB Precifica', etiquetas: ['LB Precifica'], faturamento: x.faturamentoTxt || '', canalVendas: onde, vendeMarketplace: x.faturamento && x.faturamento !== 'ainda_nao_vendo' ? 'sim' : 'nao', donoEmail: S.email, donoNome: S.nome, atividades: [{ ...nota, tipo: 'criado' }], atualizadoEm: h, criadoEm: serverTimestamp(), createdDate: h });
+      const ref = await addDoc(collection(db, 'crmLeads'), { nome: x.nome || 'Lead do Precifica', whatsapp: x.whatsapp || '', email: x.email || '', empresa: x.loja || '', segmento: x.segmento || '', stage: 'novo', funil: 'vendas', origem: 'LB Precifica', etiquetas: ['LB Precifica'], faturamento: x.faturamentoTxt || '', canalVendas: onde, vendeMarketplace: x.faturamento && x.faturamento !== 'ainda_nao_vendo' ? 'sim' : 'nao', donoEmail: '', donoNome: '', atividades: [{ ...nota, tipo: 'criado' }], atualizadoEm: h, criadoEm: serverTimestamp(), createdDate: h });
       crmId = ref.id;
     }
     await updateDoc(doc(db, 'precificaLeads', id), { crmLeadId: crmId, status: 'no_funil', mandadoPor: S.email, mandadoEm: Date.now() });
