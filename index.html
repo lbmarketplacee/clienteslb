@@ -6197,7 +6197,7 @@ function ljAjPrecos(){const l=ljAjLinha();const liq=lj.aj.liq;const sh=dirPrecos
 function ljAjHtml(){const l=ljAjLinha();if(!l)return'';const s=l.sh;const vars=s.temVariacao?s.variacoes:[{id:0,nome:'Estoque',estoque:s.estoque}];
   const difer=s.temVariacao&&new Set(s.variacoes.map(v=>v.atual)).size>1;const r=lj.aj.res;
   return `<aside class="panel lj-aj"><div class="panel-head"><h3>Ajustar preço e estoque</h3><button class="btn btn-ghost btn-sm" onclick="window.__ljAjFechar()" aria-label="Fechar">✕</button></div>
-    <div class="lj-aj-nome">${esc(l.nome)}</div>
+    <div class="lj-aj-nome">${esc(l.nome)}</div>${ljTitHtml()}
     ${s.temVariacao?`<div class="lj-aj-modo" role="tablist"><button class="${lj.aj.modo==='todas'?'on':''}" onclick="window.__ljAjModo('todas')">Mesmo valor pra todas</button><button class="${lj.aj.modo==='variacao'?'on':''}" onclick="window.__ljAjModo('variacao')">Valor por variação</button></div>`:''}
     ${lj.aj.modo==='variacao'&&s.temVariacao?`<label class="lj-aj-lbl">Quanto a cliente quer receber em cada variação</label>${ljAjTabelaVar()}`:`
     <label class="lj-aj-lbl" for="ljAjLiq">Quanto a cliente quer receber por peça</label>
@@ -6358,6 +6358,74 @@ window.__ljFotoTrocar=async()=>{const f=lj.aj?.foto;const c=(clientesCache||[]).
   f.res={ok:res.every(x=>x.startsWith('✓')),msg:res.join(' · ')};
   await log(c.id,c.nome,'foto da opção trocada (Central da Loja)',`${l.nome.slice(0,60)} · ${op} · ${f.res.msg}`).catch(()=>{});
   if(btn){btn.disabled=false;btn.textContent='Trocar foto';}ljRender();};
+
+// ---- Trocar o título nos 3 marketplaces (01/12/2026, Lincoln: "dar pra alterar título pelo sistema") ----
+// Um título pra Shopee e TikTok (Shopee até 120; TikTok até 255) + um curto pro Mercado Livre (até 60, o ML corta acima).
+// Shopee troca na hora (update_item). TikTok: partial_edit vai pra análise (a versão de hoje continua à venda). ML: o ML recusa trocar
+// título de anúncio que já vendeu — o erro aparece por anúncio. Antes → depois fica no histórico do cliente.
+const LJ_TIT_MAX={sh:120,tt:255,ml:60};
+const ljTitCorta=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=n)return t;const c=t.slice(0,n+1);const i=c.lastIndexOf(' ');return(i>n*0.6?c.slice(0,i):t.slice(0,n)).replace(/[\s,\-–|·]+$/,'');};
+function ljTitHtml(){const T=lj.aj.tit;
+  if(!T)return `<button class="btn btn-ghost btn-sm" style="margin:8px 0 4px;width:100%" onclick="window.__ljTitAbrir()">Trocar o título</button>`;
+  if(T.carregando)return `<div class="lj-aj-nova">Lendo os títulos de hoje…</div>`;
+  const l=ljAjLinha();const cont=(v,n)=>`<small class="lj-sub" style="float:right;${v.length>n?'color:#e5484d':''}">${v.length}/${n}</small>`;
+  return `<div class="lj-aj-nova"><h4>Trocar o título</h4>
+    <label class="lj-aj-lbl" style="margin-top:4px">${mpIco('shopee',15)} Shopee${l.tt&&T.ttIgual?` e ${mpIco('tiktok',15)} TikTok`:''} ${cont(T.sh,LJ_TIT_MAX.sh)}</label>
+    <textarea id="ljTitSh" rows="2" style="width:100%" oninput="window.__ljTitCampo('sh',this.value)">${esc(T.sh)}</textarea>
+    <small class="lj-sub">Hoje: ${esc(T.antes.sh)}</small>
+    ${l.tt?`<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin:6px 0"><input type="checkbox" ${T.ttIgual?'checked':''} onchange="window.__ljTitCampo('ttIgual',this.checked,true)"> TikTok com o mesmo título</label>
+      ${T.ttIgual?'':`<label class="lj-aj-lbl">${mpIco('tiktok',15)} TikTok ${cont(T.tt,LJ_TIT_MAX.tt)}</label><textarea rows="2" style="width:100%" oninput="window.__ljTitCampo('tt',this.value)">${esc(T.tt)}</textarea>`}
+      <small class="lj-sub">Hoje no TikTok: ${esc(T.antes.tt||'—')}</small>`:''}
+    ${l.ml?`<label class="lj-aj-lbl" style="margin-top:8px">${mpIco('ml',15)} Mercado Livre (curto, sem cor e tamanho) ${cont(T.ml,LJ_TIT_MAX.ml)}</label>
+      <input id="ljTitMl" style="width:100%" value="${esc(T.ml)}" oninput="window.__ljTitCampo('mlManual',true);window.__ljTitCampo('ml',this.value)">
+      <small class="lj-sub">${l.ml.ids.length} anúncio(s)${(T.mlItens||[]).some(x=>x.sufixo)?' · a cor e o tamanho de cada anúncio entram no fim sozinhos (ex.: '+esc(ljTitMlDe(T,T.ml,T.mlItens.find(x=>x.sufixo).id))+')':''}. Hoje: ${esc((T.antes.ml||[])[0]||'—')}${(T.antes.ml||[]).length>1?` (+${T.antes.ml.length-1})`:''}.${(T.mlItens||[]).some(x=>x.vendas>0)?' <span class="at">Anúncio que já vendeu: o ML pode recusar a troca.</span>':''}</small>`:''}
+    <div class="lj-nova-mps" style="margin-top:8px"><span class="on">${mpIco('shopee',15)} Shopee</span>
+      ${l.tt?`<label><input type="checkbox" ${T.fazTt!==false?'checked':''} onchange="window.__ljTitCampo('fazTt',this.checked)">${mpIco('tiktok',15)} TikTok</label>`:''}
+      ${l.ml?`<label><input type="checkbox" ${T.fazMl!==false?'checked':''} onchange="window.__ljTitCampo('fazMl',this.checked)">${mpIco('ml',15)} Mercado Livre</label>`:''}</div>
+    ${T.res?`<div class="lj-alerta ${T.res.ok?'':'ruim'}" style="margin-top:8px"><span class="lj-dot ${T.res.ok?'ok':'ruim'}"></span><span><b>${T.res.ok?'Título trocado':'Nem tudo deu certo'}</b><small>${esc(T.res.msg)}</small></span></div>`:''}
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-gold btn-sm" id="ljTitBtn" onclick="window.__ljTitAplicar()" ${isLincoln()?'':'disabled title="Só Lincoln e Carol"'}>Trocar título</button>
+      <button class="btn btn-ghost btn-sm" id="ljTitIa" onclick="window.__ljTitIa()">Sugerir com IA</button><button class="btn btn-ghost btn-sm" onclick="window.__ljTitCampo('fechar')">Fechar</button></div>
+    <small class="lj-sub" style="display:block;margin-top:6px">Shopee troca na hora. TikTok passa pela análise (a versão de hoje continua à venda).</small></div>`;}
+window.__ljTitCampo=(k,v,render)=>{const T=lj.aj?.tit;if(!T)return;if(k==='fechar'){lj.aj.tit=null;ljRender();return;}T[k]=v;T.res=null;
+  if(k==='sh'&&!T.mlManual){T.ml=ljTitCorta(v,LJ_TIT_MAX.ml);const m=document.getElementById('ljTitMl');if(m)m.value=T.ml;}
+  if(render)ljRender();};
+window.__ljTitAbrir=async()=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=ljAjLinha();if(!c||!l?.sh)return;
+  lj.aj.tit={carregando:true};ljRender();
+  const antes={sh:l.sh.nome||l.nome,tt:l.tt?.titulo||'',ml:[]};
+  // ML: 1 anúncio por cor+tamanho (padrão LB) → cada um guarda a cor/tamanho dele no fim do título novo (mlItens[].sufixo)
+  const mlItens=[];
+  if(l.ml){try{const token=await mlGarantirTokenValido(c);for(const id of l.ml.ids.slice(0,30)){const it=(await dirMl('ler_api',{access_token:token,caminho:`/items/${id}`},true))?.data;if(!it)continue;antes.ml.push(it.title);
+      const at=n=>(it.attributes||[]).find(a=>a.id===n)?.value_name||'';const tem=v=>v&&ljFotoNorm(it.title).includes(ljFotoNorm(v));
+      const suf=(it.variations||[]).length?'':[at('COLOR'),at('SIZE')].filter(tem).join(' ');mlItens.push({id,sufixo:suf,vendas:it.sold_quantity||0});}}catch(e){antes.ml=l.ml.titulos||[];}}
+  if(lj.aj)lj.aj.tit={antes,mlItens,sh:antes.sh,tt:antes.tt||antes.sh,ttIgual:!antes.tt||antes.tt===antes.sh,ml:ljTitCorta(antes.sh,LJ_TIT_MAX.ml),mlManual:false};ljRender();};
+const ljTitMlDe=(T,base,id)=>{const s=(T.mlItens||[]).find(x=>x.id===id)?.sufixo||'';return s?`${ljTitCorta(base,LJ_TIT_MAX.ml-s.length-1)} ${s}`:ljTitCorta(base,LJ_TIT_MAX.ml);};
+window.__ljTitIa=async()=>{const T=lj.aj?.tit;const l=ljAjLinha();if(!T||!l)return;const b=document.getElementById('ljTitIa');if(b){b.disabled=true;b.textContent='Pensando…';}
+  const vars=(l.sh.variacoes||[]).map(v=>v.nome).filter(Boolean);const base=`${T.sh}${vars.length?`\n(variações: ${[...new Set(vars.flatMap(v=>String(v).split(',').map(x=>x.trim())))].slice(0,20).join(', ')})`:''}`;
+  const pede=(mp,extra='')=>iaFetch(DIRETOR_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'titulo',marketplace:mp,produto:base+extra})}).then(r=>r.json()).catch(()=>({}));
+  try{const [s,m]=await Promise.all([pede('shopee'),l.ml?pede('ml','\nNÃO coloque cor nem tamanho no título.'):Promise.resolve({})]);
+    if(s.titulo){T.sh=String(s.titulo).slice(0,LJ_TIT_MAX.sh);if(T.ttIgual)T.tt=T.sh;}
+    if(m.titulo){T.ml=ljTitCorta(m.titulo,LJ_TIT_MAX.ml);T.mlManual=true;}else if(s.titulo&&!T.mlManual)T.ml=ljTitCorta(T.sh,LJ_TIT_MAX.ml);
+    if(!s.titulo&&!m.titulo)T.res={ok:false,msg:s.erro||m.erro||'A IA não devolveu título.'};}
+  finally{ljRender();}};
+window.__ljTitAplicar=async()=>{const T=lj.aj?.tit;const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=ljAjLinha();if(!T||!c||!l?.sh)return;
+  const sh=T.sh.replace(/\s+/g,' ').trim(),tt=(T.ttIgual?sh:T.tt).replace(/\s+/g,' ').trim(),ml=T.ml.replace(/\s+/g,' ').trim();
+  if(sh.length<10){T.res={ok:false,msg:'Título muito curto.'};ljRender();return;}
+  if(sh.length>LJ_TIT_MAX.sh||ml.length>LJ_TIT_MAX.ml||tt.length>LJ_TIT_MAX.tt){T.res={ok:false,msg:'Título passou do limite de letras (veja o contador vermelho).'};ljRender();return;}
+  const fazTt=l.tt&&T.fazTt!==false&&tt!==T.antes.tt,fazMl=l.ml&&T.fazMl!==false&&ml;
+  if(!await lbConfirmar(`Trocar o título em ${c.nome}?\n\nShopee${T.ttIgual&&fazTt?' e TikTok':''}: ${sh}${fazTt&&!T.ttIgual?`\nTikTok: ${tt}`:''}${fazMl?`\nMercado Livre: ${ml}`:''}`,{okTxt:'Trocar título'}))return;
+  const btn=document.getElementById('ljTitBtn');if(btn){btn.disabled=true;btn.textContent='Trocando…';}
+  const res=[];const nota=(ok,t)=>res.push((ok?'✓ ':'✗ ')+t);
+  if(sh!==T.antes.sh){try{const token=await shopeeGarantirTokenValido(c,'erp');const r=await dirShApi('produto_atualizar',c,token,{item_id:l.sh.id,mudancas:{item_name:sh}});
+    nota(!!r.ok,`Shopee: ${r.ok?'trocado':r.erro||'erro'}`);if(r.ok){l.sh.nome=sh;l.nome=sh;}}catch(e){nota(false,'Shopee: '+e.message);}}
+  if(fazTt){try{const r=await mig3Api(c,'produto_editar',{id:l.tt.id,mudancas:{title:tt}});nota(!!r.ok,`TikTok: ${r.ok?'enviado (em análise)':r.erro||'erro'}`);if(r.ok)l.tt.titulo=tt;}catch(e){nota(false,'TikTok: '+e.message);}}
+  if(fazMl){try{const token=await mlGarantirTokenValido(c);let n=0;const err=[];
+    for(const id of l.ml.ids){const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{title:ljTitMlDe(T,ml,id)}},true);if(r.ok)n++;else err.push(`${id}: ${r.erro||'erro'}`);}
+    nota(!err.length,`Mercado Livre: ${n} de ${l.ml.ids.length} trocado(s)${err.length?` · ${err[0]}`:''}`);}catch(e){nota(false,'Mercado Livre: '+e.message);}}
+  if(!res.length)nota(true,'nada mudou');
+  T.res={ok:res.every(x=>x.startsWith('✓')),msg:res.join(' · ')};
+  await log(c.id,c.nome,'título trocado (Central da Loja)',`${T.antes.sh.slice(0,80)} → ${sh.slice(0,80)}${fazMl?` · ML: ${ml}`:''} · ${T.res.msg}`).catch(()=>{});
+  if(T.res.ok)T.antes={...T.antes,sh,tt:fazTt?tt:T.antes.tt};
+  if(btn){btn.disabled=false;btn.textContent='Trocar título';}ljRender();};
 
 // ---- Adicionar variação na Shopee (27/10/2026) — backend shopee.js?acao=variacao_adicionar (update_tier_variation + add_model + desconto) ----
 const ljNovasOps=()=>String(lj.aj?.nova?.opcoes||'').split(',').map(x=>x.trim()).filter(Boolean);
