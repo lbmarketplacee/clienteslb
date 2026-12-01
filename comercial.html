@@ -375,14 +375,14 @@ const EQUIPE = {
   'lincoln@lbmarketplace.com.br': { nome: 'Lincoln', papel: 'gestor' },
   'felipesoares@potencialmidia.com': { nome: 'Felipe', papel: 'gestor' },
   'caroline@lbmarketplace.com.br': { nome: 'Caroline', papel: 'gestor' },
-  'suporte@lbmarketplace.com.br': { nome: 'Lídia', papel: 'sdr' },
-  'isalbmarketplace@gmail.com': { nome: 'Isa', papel: 'sdr', email: 'suporte@lbmarketplace.com.br' },
+  'lidia@lbmarketplace.com.br': { nome: 'Lídia', papel: 'sdr' },
+  'isalbmarketplace@gmail.com': { nome: 'Isa', papel: 'sdr', email: 'lidia@lbmarketplace.com.br' },
   'guilherme@lbmarketplace.com.br': { nome: 'Guilherme', papel: 'vendedor' },
   'duda@lbmarketplace.com.br': { nome: 'Duda', papel: 'gestor' }, // 18/11/2026: o Workspace da Mirella virou da Duda — mesmos leads
 };
 const PAPEL_ROT = { gestor: 'Gestor comercial', sdr: 'SDR', vendedor: 'Vendedor(a)' };
 const TIME = [
-  { email: 'suporte@lbmarketplace.com.br', nome: 'Lídia', papel: 'SDR' },
+  { email: 'lidia@lbmarketplace.com.br', nome: 'Lídia', papel: 'SDR' },
   { email: 'guilherme@lbmarketplace.com.br', nome: 'Guilherme', papel: 'Vendedor' },
   { email: 'duda@lbmarketplace.com.br', nome: 'Duda', papel: 'Vendedora' },
   { email: 'felipesoares@potencialmidia.com', nome: 'Felipe', papel: 'Vendedor' },
@@ -471,7 +471,7 @@ const etapaAberta = (l) => ['novo', 'contato'].includes(l?.stage || 'novo');
 const PAR_VENDAS = ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br'];
 const podeAssumir = (l) => etapaAberta(l) || (PAR_VENDAS.includes(low(S.email)) && PAR_VENDAS.includes(low(l?.donoEmail)));
 /* 17/11/2026 (Lincoln: a Lídia não punha tag e o Gui não movia de Em contato pra Agendado): a SDR mexe em todos; o vendedor nos leads dele */
-const SDR_EDITA = ['suporte@lbmarketplace.com.br', 'isalbmarketplace@gmail.com'];
+const SDR_EDITA = ['lidia@lbmarketplace.com.br', 'isalbmarketplace@gmail.com'];
 const travado = (l) => etapaAberta(l) && !!l.donoEmail && !EDITA_INICIO.includes(S.email) && !SDR_EDITA.includes(S.email) && low(l.donoEmail) !== S.email;
 const avisoTravado = () => toast('Esse lead é de outra pessoa (Novo / Em contato). Você pode ligar, mandar mensagem e marcar reunião.');
 function meuLead(l) { if (!vendedor()) return true; if (etapaAberta(l)) return true; if (VE_TODOS_AGENDADOS.includes(S.email) && l.stage === 'agendado') return true; return low(l.donoEmail) === S.email || low(l.reuniaoMarcada?.com) === S.email; }
