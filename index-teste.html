@@ -5598,7 +5598,7 @@ const JR_ETAPAS=[ // 01/12/2026 (Lincoln): "Vendedor" = quem fechou o lead no CR
  {k:'abertura',t:'Abertura e conexão',dono:'Responsável',prazo:2,chave:'Todas as contas criadas e conectadas no sistema',itens:[['apresentacao','Se apresentar no grupo e avisar que vão chegar códigos','Responsável'],['erp','ERP LB ativo pra loja (login do cliente)','Responsável'],['contas','Contas criadas (Shopee, TikTok, ML, SHEIN) — a Shopee às vezes demora pra aprovar','Responsável'],['shopee','Shopee conectada no sistema (ERP + Ads)','Responsável'],['ml','Mercado Livre conectado (pode ser pelo link do cliente, sem login)','Responsável'],['tiktok','TikTok Shop conectado','Responsável'],['shein','SHEIN conectada','Responsável']]},
  {k:'estrutura',t:'Produtos e página',dono:'Responsável',prazo:5,chave:'Anúncios no ar + página decorada',itens:[['linkproduto','Link de produtos enviado e cobrado','Responsável'],['criativos','Decoração da página (medidas de cada marketplace) — 3 dias','Responsável'],['anuncios','Anúncios publicados em todas as contas — 2 dias após o cliente mandar','Responsável'],['padronizar','Desconto fixo e Ads ligados (robôs/ERP)','Responsável'],['cupomTiktok','Cupom 3% do TikTok criado no Seller Center','Responsável']]},
  {k:'revisao',t:'Revisão',dono:'Responsável',prazo:1,chave:'Padrão LB aprovado → entra na operação',itens:[['conferencia','Conferir o padrão LB (anúncios, preços, página)','Responsável'],['robos','Robôs rodando (relâmpago, Ads, renovações)','Responsável']]},
- {k:'primeiromes',t:'Primeiro mês',dono:'Responsável',prazo:35,chave:'1º relatório entregue',itens:[['adsml','1ª análise do Ads do Mercado Livre (30 dias)','Responsável'],['relatorio','1º relatório enviado no dia 01','Responsável'],['depoimento','Reunião de depoimento (se o resultado for bom)','Responsável']]},
+ {k:'primeiromes',t:'Acompanhamento (1º mês)',dono:'Responsável',prazo:35,chave:'1º relatório entregue',itens:[['adsml','1ª análise do Ads do Mercado Livre (30 dias)','Responsável'],['relatorio','1º relatório enviado no dia 01','Responsável'],['depoimento','Reunião de depoimento (se o resultado for bom)','Responsável']]},
 ];
 const JR_SAIDA=[{k:'saida',t:'Saída do cliente',dono:'Caroline',itens:[['cancelarAsaas','Cancelar assinatura no Asaas','Caroline'],['robosOff','Desligar robôs (relâmpago, Ads, impulsionar)','Caroline'],['desconectar','Desconectar APIs dos marketplaces','Caroline'],['avisarEquipe','Avisar a equipe e sair do grupo','Caroline'],['inativo','Marcar o cliente como inativo no sistema','Caroline']]}];
 const JR_PESSOAS=['Duda','Guilherme','Caroline','Lídia','Lincoln']; // 01/12/2026: vendedores Duda/Gui, carteira Carol/Lídia // 09/11/2026 (Lincoln): abertura e produtos com a Carol por enquanto
@@ -5613,8 +5613,7 @@ function jrLead(c){if(!c||!jr.leads?.length)return null;const fones=[c.whatsapp,
 function jrQuem(j,q){if(q!=='Vendedor'&&q!=='Responsável')return q;const c=(clientesCache||[]).find(x=>x.id===j.clienteId);
   if(q==='Responsável')return jrNomeDe(c?.responsavelGeral)||'Caroline';const l=jrLead(c);return jrNomeDe(l?.donoEmail)||jrNomeDe(l?.reuniaoMarcada?.com)||'Guilherme';}
 const jrModelo=j=>{const base=j.tipo==='saida'?JR_SAIDA:JR_ETAPAS;return base.map(e=>({...e,dono:jrQuem(j,e.dono),itens:e.itens.map(([k,t,q])=>[k,t,jrQuem(j,q)])}));};
-// Cliente que já vende há 2+ meses passou do onboarding (ex.: Juliana Fashion) → a jornada de entrada conta como feita.
-const jrAntigo=c=>Object.values(c?.gmvHistorico||{}).filter(m=>(m?.shopee||0)+(m?.tiktok||0)+(m?.ml||0)>0).length>=2;
+
 const JR_CONEXAO={shopee:c=>c.shopeeErpShopId||c.shopeeMktShopId||c.shopeeShopId,ml:c=>c.mlAccessToken||c.mlUserId,tiktok:c=>c.tiktokShopCipher,shein:c=>c.sheinOpenKeyId};
 // Item resolvido sozinho pelo cadastro: marketplace não contratado = não se aplica; já conectado = feito.
 const JR_SO_COM={adsml:'ml',cupomTiktok:'tiktok'}; /* 09/11/2026: item que só existe pra loja com esse marketplace */
@@ -5627,7 +5626,7 @@ const jrTem=(c,m)=>(c.marketplaces||[]).includes(m)&&JR_CONEXAO[m](c);
 const jrFechou=c=>{const l=jrLead(c);return l?.stage==='fechado'&&('lead fechado no CRM'+(jrNomeDe(l.donoEmail)?' por '+jrNomeDe(l.donoEmail):''));};
 const JR_SINAIS={
   lead:c=>jrFechou(c)||jrConectado(c)&&'loja conectada',fechou:c=>jrFechou(c)||jrConectado(c)&&'loja conectada',boasvindas:c=>jrFechou(c)||jrConectado(c)&&'loja conectada',acessos:c=>jrFechou(c)||jrConectado(c)&&'loja conectada',
-  erp:c=>c.erpAtivo&&'ERP ativo',
+  erp:c=>c.erpAtivo?'ERP ativo':jrConectado(c)&&'loja conectada pelo sistema LB (ERP opcional)',
   origem:c=>c.origemAquisicao?'origem na ficha':jrLead(c)?.origem?'origem no CRM ('+jrLead(c).origem+')':jrConectado(c)&&'loja conectada — falta a origem na ficha',
   revisaOnb:c=>jrFechou(c)||jrConectado(c)&&'loja conectada (contrato e pagamento)',contrato:c=>jrFechou(c)||jrConectado(c)&&'loja conectada (contrato e pagamento)',asaas:c=>jrFechou(c)||jrConectado(c)&&'loja conectada (contrato e pagamento)',
   apresentacao:c=>jrConectado(c)&&'loja conectada',
@@ -5641,7 +5640,6 @@ const JR_SINAIS={
 function jrAutoInfo(j,k){const c=(clientesCache||[]).find(x=>x.id===j.clienteId);
   if(j.tipo==='saida'){if(c?.ativo===false&&(k==='inativo'||k==='robosOff'))return{st:'ok',por:'sistema (cliente desativado — robôs param sozinhos)'};return null;}
   if(!c)return null;
-  if(jrAntigo(c))return{st:'ok',por:'sistema (a loja já vende há 2+ meses)'};
   if(JR_SO_COM[k]&&!(c.marketplaces||[]).includes(JR_SO_COM[k]))return{st:'na',por:'sistema (não contratado)'};
   if(JR_CONEXAO[k]){if(JR_CONEXAO[k](c))return{st:'ok',por:'sistema (já conectado)'};if(!(c.marketplaces||[]).includes(k))return{st:'na',por:'sistema (não contratado)'};return null;}
   const m=JR_SINAIS[k]?.(c);return m?{st:'ok',por:'sistema ('+m+')'}:null;}
@@ -5655,14 +5653,13 @@ function jrStatus(j){const et=jrModelo(j);let tot=0,ok=0,prox=null,etapa=null;
   return{tot,ok,pct:tot?Math.round(ok/tot*100):0,prox,etapa:etapa||'feito'};}
 // 01/12/2026: leads fechados do CRM (pra saber quem vendeu e marcar Comercial/Contrato sozinho)
 async function jrCarregarLeads(){if(jr.leadsEm&&Date.now()-jr.leadsEm<600000)return;try{const sn=await getDocs(query(collection(db,'crmLeads'),where('stage','==','fechado')));jr.leads=sn.docs.map(d=>({id:d.id,...d.data()}));jr.leadsEm=Date.now();}catch(e){console.warn('[jornada] leads',e);jr.leads=jr.leads||[];}}
-// 01/12/2026 (Lincoln): cliente desativado sai da jornada (vira saída); jornada duplicada sem cliente fecha; loja que já vende há 2+ meses vai pra operação.
+// 01/12/2026 (Lincoln): cliente desativado sai da jornada (vira saída); jornada duplicada sem cliente fecha.
 async function jrArrumar(lista){const cs=clientesCache||[];
   for(const j of lista.filter(x=>!x.concluida&&x.tipo!=='saida')){const c=cs.find(x=>x.id===j.clienteId);
     try{
       if(!c&&lista.some(o=>o.id!==j.id&&o.clienteId&&cs.some(x=>x.id===o.clienteId)&&jrNorm(o.nome)===jrNorm(j.nome))){await updateDoc(doc(db,'jornadas',j.id),{concluida:true,fechadaPor:'sistema',motivo:'duplicada sem cliente'});continue;}
       if(c?.ativo===false){await updateDoc(doc(db,'jornadas',j.id),{concluida:true,fechadaPor:'sistema',motivo:'cliente desativado'});
         if(!lista.some(o=>o.clienteId===c.id&&o.tipo==='saida'))await addDoc(collection(db,'jornadas'),{clienteId:c.id,nome:c.nome||j.nome,tipo:'saida',itens:{},criadoEm:serverTimestamp(),criadoPor:'sistema (cliente desativado)',concluida:false});continue;}
-      if(c&&jrAntigo(c)&&jrStatus(j).etapa==='feito')await updateDoc(doc(db,'jornadas',j.id),{concluida:true,fechadaPor:'sistema',motivo:'loja já vende há 2+ meses — em operação'});
     }catch(e){console.warn('[jornada] arrumar',j.nome,e);}
   }}
 function jrIniciar(){
