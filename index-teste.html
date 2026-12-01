@@ -6378,7 +6378,7 @@ function ljTitHtml(){const T=lj.aj.tit;
       <small class="lj-sub">Hoje no TikTok: ${esc(T.antes.tt||'—')}</small>`:''}
     ${l.ml?`<label class="lj-aj-lbl" style="margin-top:8px">${mpIco('ml',15)} Mercado Livre (curto, sem cor e tamanho) ${cont(T.ml,LJ_TIT_MAX.ml)}</label>
       <input id="ljTitMl" style="width:100%" value="${esc(T.ml)}" oninput="window.__ljTitCampo('mlManual',true);window.__ljTitCampo('ml',this.value)">
-      <small class="lj-sub">Hoje: ${esc((T.antes.ml||[]).join(' · ')||'—')} · ${l.ml.ids.length} anúncio(s). Anúncio que já vendeu o ML não deixa trocar.</small>`:''}
+      <small class="lj-sub">${l.ml.ids.length} anúncio(s)${(T.mlItens||[]).some(x=>x.sufixo)?' · a cor e o tamanho de cada anúncio entram no fim sozinhos (ex.: '+esc(ljTitMlDe(T,T.ml,T.mlItens.find(x=>x.sufixo).id))+')':''}. Hoje: ${esc((T.antes.ml||[])[0]||'—')}${(T.antes.ml||[]).length>1?` (+${T.antes.ml.length-1})`:''}.${(T.mlItens||[]).some(x=>x.vendas>0)?' <span class="at">Anúncio que já vendeu: o ML pode recusar a troca.</span>':''}</small>`:''}
     <div class="lj-nova-mps" style="margin-top:8px"><span class="on">${mpIco('shopee',15)} Shopee</span>
       ${l.tt?`<label><input type="checkbox" ${T.fazTt!==false?'checked':''} onchange="window.__ljTitCampo('fazTt',this.checked)">${mpIco('tiktok',15)} TikTok</label>`:''}
       ${l.ml?`<label><input type="checkbox" ${T.fazMl!==false?'checked':''} onchange="window.__ljTitCampo('fazMl',this.checked)">${mpIco('ml',15)} Mercado Livre</label>`:''}</div>
@@ -6392,8 +6392,13 @@ window.__ljTitCampo=(k,v,render)=>{const T=lj.aj?.tit;if(!T)return;if(k==='fecha
 window.__ljTitAbrir=async()=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=ljAjLinha();if(!c||!l?.sh)return;
   lj.aj.tit={carregando:true};ljRender();
   const antes={sh:l.sh.nome||l.nome,tt:l.tt?.titulo||'',ml:[]};
-  if(l.ml){try{const token=await mlGarantirTokenValido(c);for(const id of l.ml.ids.slice(0,10)){const it=(await dirMl('ler_api',{access_token:token,caminho:`/items/${id}`},true))?.data;if(it)antes.ml.push(it.title);}}catch(e){antes.ml=l.ml.titulos||[];}}
-  if(lj.aj)lj.aj.tit={antes,sh:antes.sh,tt:antes.tt||antes.sh,ttIgual:!antes.tt||antes.tt===antes.sh,ml:antes.ml[0]||ljTitCorta(antes.sh,LJ_TIT_MAX.ml),mlManual:false};ljRender();};
+  // ML: 1 anúncio por cor+tamanho (padrão LB) → cada um guarda a cor/tamanho dele no fim do título novo (mlItens[].sufixo)
+  const mlItens=[];
+  if(l.ml){try{const token=await mlGarantirTokenValido(c);for(const id of l.ml.ids.slice(0,30)){const it=(await dirMl('ler_api',{access_token:token,caminho:`/items/${id}`},true))?.data;if(!it)continue;antes.ml.push(it.title);
+      const at=n=>(it.attributes||[]).find(a=>a.id===n)?.value_name||'';const tem=v=>v&&ljFotoNorm(it.title).includes(ljFotoNorm(v));
+      const suf=(it.variations||[]).length?'':[at('COLOR'),at('SIZE')].filter(tem).join(' ');mlItens.push({id,sufixo:suf,vendas:it.sold_quantity||0});}}catch(e){antes.ml=l.ml.titulos||[];}}
+  if(lj.aj)lj.aj.tit={antes,mlItens,sh:antes.sh,tt:antes.tt||antes.sh,ttIgual:!antes.tt||antes.tt===antes.sh,ml:ljTitCorta(antes.sh,LJ_TIT_MAX.ml),mlManual:false};ljRender();};
+const ljTitMlDe=(T,base,id)=>{const s=(T.mlItens||[]).find(x=>x.id===id)?.sufixo||'';return s?`${ljTitCorta(base,LJ_TIT_MAX.ml-s.length-1)} ${s}`:ljTitCorta(base,LJ_TIT_MAX.ml);};
 window.__ljTitIa=async()=>{const T=lj.aj?.tit;const l=ljAjLinha();if(!T||!l)return;const b=document.getElementById('ljTitIa');if(b){b.disabled=true;b.textContent='Pensando…';}
   const vars=(l.sh.variacoes||[]).map(v=>v.nome).filter(Boolean);const base=`${T.sh}${vars.length?`\n(variações: ${[...new Set(vars.flatMap(v=>String(v).split(',').map(x=>x.trim())))].slice(0,20).join(', ')})`:''}`;
   const pede=(mp,extra='')=>iaFetch(DIRETOR_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'titulo',marketplace:mp,produto:base+extra})}).then(r=>r.json()).catch(()=>({}));
@@ -6414,7 +6419,7 @@ window.__ljTitAplicar=async()=>{const T=lj.aj?.tit;const c=(clientesCache||[]).f
     nota(!!r.ok,`Shopee: ${r.ok?'trocado':r.erro||'erro'}`);if(r.ok){l.sh.nome=sh;l.nome=sh;}}catch(e){nota(false,'Shopee: '+e.message);}}
   if(fazTt){try{const r=await mig3Api(c,'produto_editar',{id:l.tt.id,mudancas:{title:tt}});nota(!!r.ok,`TikTok: ${r.ok?'enviado (em análise)':r.erro||'erro'}`);if(r.ok)l.tt.titulo=tt;}catch(e){nota(false,'TikTok: '+e.message);}}
   if(fazMl){try{const token=await mlGarantirTokenValido(c);let n=0;const err=[];
-    for(const id of l.ml.ids){const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{title:ml}},true);if(r.ok)n++;else err.push(`${id}: ${r.erro||'erro'}`);}
+    for(const id of l.ml.ids){const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{title:ljTitMlDe(T,ml,id)}},true);if(r.ok)n++;else err.push(`${id}: ${r.erro||'erro'}`);}
     nota(!err.length,`Mercado Livre: ${n} de ${l.ml.ids.length} trocado(s)${err.length?` · ${err[0]}`:''}`);}catch(e){nota(false,'Mercado Livre: '+e.message);}}
   if(!res.length)nota(true,'nada mudou');
   T.res={ok:res.every(x=>x.startsWith('✓')),msg:res.join(' · ')};
