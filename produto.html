@@ -26,6 +26,7 @@ a{color:var(--ds-accent)}
 main{max-width:720px;margin:0 auto;padding:28px 16px 80px}
 /* abertura */
 .hero h1{font-size:26px;margin:0 0 6px;font-weight:600}
+.hero .tutorial{margin-top:14px}
 .hero p{margin:0;color:var(--ds-text-2);max-width:560px}
 .passos{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 26px;padding:0;list-style:none;counter-reset:p}
 .passos li{counter-increment:p;font-size:12.5px;color:var(--ds-text-2);border:1px solid var(--ds-border);background:var(--ds-surface);border-radius:999px;padding:5px 11px 5px 6px;display:flex;align-items:center;gap:7px}
@@ -65,7 +66,7 @@ textarea{min-height:96px;resize:vertical}
 .ex-card ul{margin:0;padding:0 12px 12px 30px;font-size:12.5px;color:var(--ds-text-2)}
 .ex-card li{margin:2px 0}
 .porque{margin-top:12px;font-size:13px;color:var(--ds-text-2);border-left:2px solid var(--ds-accent);padding:2px 0 2px 12px}
-.tutorial{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;font-weight:500;text-decoration:none;color:var(--ds-text)}
+.tutorial{border:0;background:transparent;font:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;font-weight:500;text-decoration:none;color:var(--ds-text)}
 .tutorial span{width:30px;height:30px;border-radius:50%;background:var(--ds-accent-soft);color:var(--ds-accent);display:inline-flex;align-items:center;justify-content:center}
 /* svg dos exemplos (cores só por variável) */
 .ex-card .fundo{fill:var(--ds-surface)}
@@ -158,6 +159,9 @@ table.est input{width:86px;padding:8px}
 .ok-tela .ic{width:56px;height:56px;border-radius:50%;background:var(--ds-pos);color:var(--ds-surface);display:inline-flex;align-items:center;justify-content:center;font-size:28px}
 .ok-tela h2{justify-content:center;font-size:22px;margin:16px 0 6px}
 .ok-tela p{color:var(--ds-text-2)}
+.tut-modal{position:fixed;inset:0;background:var(--ds-text);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.tut-modal video{width:100%;max-width:960px;max-height:86vh;border-radius:10px;background:var(--ds-text)}
+.tut-modal button{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:var(--ds-surface);color:var(--ds-text);font-size:20px;cursor:pointer}
 .carregando{text-align:center;color:var(--ds-text-3);padding:60px 16px}
 .rodape{text-align:center;font-size:12px;color:var(--ds-text-3);margin-top:26px}
 @media(max-width:560px){
@@ -177,6 +181,7 @@ table.est input{width:86px;padding:8px}
     <div class="hero">
       <h1>Novo produto</h1>
       <p>Mande <b>um produto por vez</b>. A equipe LB monta o anúncio completo (título, fotos profissionais com IA, preço, desconto e anúncios) e publica na sua loja.</p>
+      <button type="button" class="tutorial hidden" id="tutorialTopo"><span>▶</span>Primeira vez? Veja o vídeo de como cadastrar (3 min)</button>
     </div>
     <ol class="passos">
       <li><a href="#s1">Fotos e vídeo</a></li><li><a href="#s2">Sobre o produto</a></li><li><a href="#s3">Variações</a></li><li><a href="#s4">Preço e estoque</a></li><li><a href="#s5">Onde publicar</a></li>
@@ -228,7 +233,7 @@ table.est input{width:86px;padding:8px}
         </div>
         <p class="porque">O vídeo vai direto pro anúncio (Shopee, TikTok e Mercado Livre). Vídeo limpo vende mais e é aprovado mais rápido.</p>
       </div>
-      <a class="tutorial hidden" id="tutorial" target="_blank" rel="noopener"><span>▶</span>Ver o vídeo de como cadastrar</a>
+      <button type="button" class="tutorial hidden" id="tutorial"><span>▶</span>Ver o vídeo de como cadastrar</button>
     </section>
 
     <section class="card" id="s1">
@@ -329,9 +334,10 @@ table.est input{width:86px;padding:8px}
     <button class="bt pri" id="outro">Cadastrar outro produto</button>
   </div>
 </main>
+<div class="tut-modal hidden" id="tutModal"><button type="button" id="tutFechar" aria-label="Fechar">×</button><video id="tutVideo" controls playsinline preload="none"></video></div>
 <script>
 const API='https://lb-shopee-gmv.vercel.app/api/pedido-produto';
-const TUTORIAL=''; // link do vídeo tutorial (quando estiver no ar)
+const TUTORIAL='videos/tutorial-cadastro-produto.mp4?v=2'; // vídeo tutorial (ferramentas/video-animado/academy/gerar-tutorial-produto.py)
 const T=new URLSearchParams(location.search).get('t')||'';
 const MP_NOME={shopee:'Shopee',ml:'Mercado Livre',tiktok:'TikTok Shop',shein:'Shein'};
 const TAMS=['PP','P','M','G','GG','G1','G2','G3','Único'];
@@ -351,11 +357,14 @@ async function iniciar(){
     if(d.idioma==='es'){location.replace('producto.html?t='+encodeURIComponent(T));return;}
     $('nomeLoja').textContent=d.loja;st.mps=d.marketplaces;
     $('mps').innerHTML=d.marketplaces.map(m=>`<label class="mp"><input type="checkbox" class="mpck" value="${m}" checked>${MP_NOME[m]}</label>`).join('');
-    if(TUTORIAL){$('tutorial').href=TUTORIAL;$('tutorial').classList.remove('hidden');}
+    if(TUTORIAL){['tutorial','tutorialTopo'].forEach(id=>{$(id).classList.remove('hidden');$(id).onclick=abrirTutorial;});}
     $('form').classList.remove('hidden');renderTams();renderEstoque();pintarVideos();
   }catch(e){$('carregando').textContent='Sem conexão. Recarregue a página.';}
 }
 
+// ---------- vídeo tutorial (abre aqui mesmo, sem sair do link) ----------
+function abrirTutorial(){const v=$('tutVideo');if(!v.src)v.src=TUTORIAL;$('tutModal').classList.remove('hidden');v.play().catch(()=>{});}
+$('tutFechar').onclick=()=>{$('tutVideo').pause();$('tutModal').classList.add('hidden');};
 // ---------- guia foto/vídeo ----------
 document.querySelectorAll('.abas button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.abas button').forEach(x=>x.classList.toggle('on',x===b));$('abaFoto').classList.toggle('hidden',b.dataset.aba!=='foto');$('abaVideo').classList.toggle('hidden',b.dataset.aba!=='video');});
 
