@@ -2658,7 +2658,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 
           <div id="vidSecao" class="hidden" style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border)">
             <div class="cm-secao-titulo" style="margin-bottom:8px"><div class="cm-secao-ico" style="background:var(--purple-bg);color:var(--purple);width:30px;height:30px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg></div><h3 style="font-size:16px">Vídeo do produto com IA <span class="cm-tool-tag ia" style="margin-left:6px">beta</span></h3></div>
-            <p style="font-size:12.5px;color:var(--text-dim);margin:0 0 12px;line-height:1.55">Escolha a foto (as reais e as geradas acima aparecem aqui), o movimento e a duração. Vídeo vertical 720p pelo Veo 3.1 Lite do Google — <b>~R$ 0,28 por segundo</b> (8 s ≈ R$ 2,20). Leva de 1 a 3 minutos. Se o Google bloquear, não cobra.</p>
+            <p style="font-size:12.5px;color:var(--text-dim);margin:0 0 12px;line-height:1.55">Escolha a foto (as reais e as geradas acima aparecem aqui), o movimento e a duração. Vídeo vertical 720p pelo Gemini Omni Flash do Google — <b>~R$ 0,39 por segundo</b> (8 s ≈ R$ 3,10). Leva de 1 a 3 minutos. Se o Google bloquear, não cobra.</p>
             <div class="form-row">
               <div class="field"><label>Cliente (o vídeo vai pra pasta dele no Drive)</label><select id="vidLoja"><option value="">— nenhum (Central Criativa) —</option></select></div>
               <div class="field"><label>Produto (o que é, pra IA entender)</label><input type="text" id="vidProduto" placeholder="Ex.: Modelador de cachos automático Fogomax · Vestido longo floral"></div>
@@ -2670,7 +2670,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
               <div class="field"><label>Movimento</label><select id="vidEstilo"></select></div>
               <div class="field" style="max-width:160px"><label>Duração</label><select id="vidDuracao" onchange="window.__vidCusto()"><option value="8">8 segundos</option><option value="6">6 segundos</option><option value="4">4 segundos</option></select></div>
             </div>
-            <button type="button" class="btn btn-gold" id="vidGerarBtn" onclick="window.__vidGerar()">Gerar vídeo (~R$ 2,20)</button>
+            <button type="button" class="btn btn-gold" id="vidGerarBtn" onclick="window.__vidGerar()">Gerar vídeo (~R$ 3,10)</button>
             <div id="vidStatus" style="margin-top:10px;font-size:13px"></div>
             <div id="vidResultado" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px"></div>
 
@@ -11822,7 +11822,7 @@ function crmWhatsLink(numero){
    Toda chamada de IA (Central Criativa, Criar Produtos, logo, títulos, ficha técnica) passa por iaFetch:
    confere o limite diário ANTES de gerar foto, conta as fotos que vieram e grava o custo ESTIMADO em iaUso.
    Preço Google (gemini-3.1-flash-image 1K): US$ 0,067/foto; texto ~US$ 0,003/chamada. Config em configuracoes/ia. */
-const IA_US_FOTO=0.067,IA_US_TEXTO=0.003,IA_US_VIDEO_SEG=0.05; // vídeo: Veo 3.1 Lite 720p (preço oficial, 07/10/2026)
+const IA_US_FOTO=0.067,IA_US_TEXTO=0.003,IA_US_VIDEO_SEG=0.07; // vídeo: Gemini Omni 1.2 Flash 720p (preço oficial lido em 01/12/2026; o Veo foi desligado em 22/10/2026)
 let iaConfigCache=null;
 async function iaConfig(){if(iaConfigCache)return iaConfigCache;try{const d=await getDoc(doc(db,'configuracoes','ia'));iaConfigCache={limiteDiarioBRL:30,modo:'avisar',cotacao:5.5,...(d.exists()?d.data():{})};}catch(e){iaConfigCache={limiteDiarioBRL:30,modo:'avisar',cotacao:5.5};}return iaConfigCache;}
 const iaHoje=()=>lbHojeISO();
