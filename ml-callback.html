@@ -69,6 +69,22 @@ async function processarCallback() {
     location.replace('https://seller.lbmarketplace.com.br/conectar-retorno?' + q.toString());
     return;
   }
+  // Link público do cliente (01/12/2026): state "pub.<token da loja>" → o servidor troca o code e grava na loja do token (sem login)
+  if (/^pub\.[A-Za-z0-9_-]{16,64}$/.test(clienteId || '')) {
+    const t = clienteId.slice(4);
+    const voltar = `<p><a href="conectar-ml.html?t=${encodeURIComponent(t)}">Tentar de novo</a></p>`;
+    if (!code) { document.getElementById('conteudo').innerHTML = `<h2>Conexão cancelada</h2><p>Você não permitiu o acesso no Mercado Livre.</p>${voltar}`; return; }
+    let cv = null; try { cv = localStorage.getItem('ml_code_verifier'); } catch (e) {}
+    if (!cv) { document.getElementById('conteudo').innerHTML = `<h2>Abra o link de novo</h2><p>Abra o link de conexão e toque em Conectar no mesmo navegador.</p>${voltar}`; return; }
+    fetch('https://lb-shopee-gmv.vercel.app/api/pedido-produto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'ml_conectar', t, code, code_verifier: cv }) })
+      .then((r) => r.json()).catch(() => ({ ok: false, erro: 'Sem conexão com o servidor. Tente de novo.' }))
+      .then((d) => {
+        const caixa = document.getElementById('conteudo');
+        if (d.ok) { try { localStorage.removeItem('ml_code_verifier'); } catch (e) {} caixa.innerHTML = '<h2 style="color:var(--green)">Mercado Livre conectado!</h2><p>Pronto. Pode fechar esta página, a equipe LB já vê a sua loja.</p>'; }
+        else { const p = document.createElement('p'); p.textContent = d.erro || 'Não deu.'; caixa.innerHTML = '<h2 style="color:var(--red)">Não deu pra conectar</h2>'; caixa.appendChild(p); caixa.insertAdjacentHTML('beforeend', voltar); }
+      });
+    return;
+  }
   if (!code) { mostrarErro('Código de autorização não encontrado na URL.'); return; }
   if (!clienteId) { mostrarErro('Não sei pra qual cliente é essa conexão (state ausente).'); return; }
 
