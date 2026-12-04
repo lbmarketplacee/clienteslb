@@ -1344,6 +1344,13 @@ body.modo-comercial .nav-grupo-itens{display:flex!important;flex-direction:colum
 body.modo-portal .cm-tool-card:not([data-cmtab="mercadolivre"]),body.modo-portal .cm-produtos-destaque,body.modo-portal #notifBtn,body.modo-portal .topbar-actions{display:none!important}
 body.modo-portal .ml-subtab-btn:not([data-mlsub="gmv"]):not([data-mlsub="ads"]):not([data-mlsub="qualidade"]){display:none!important}
 body.modo-portal [onclick*="__mlAbrirCupomConfig"]{display:none!important}
+/* Revisor da TikTok (04/12/2026, análise do app LB MARKETPLACE Afiliados): só a loja de demonstração (CATOLIS), só o card TikTok e só as abas de Afiliados */
+body.modo-revisor .nav-item:not([data-page="marketing"]),body.modo-revisor .nav-grupo-cab,body.modo-revisor #notifBtn,body.modo-revisor .topbar-actions,body.modo-revisor .cm-produtos-destaque{display:none!important}
+body.modo-revisor .nav-grupo-itens{display:flex!important;flex-direction:column}
+body.modo-revisor .cm-tool-card:not([data-cmtab="tiktokshop"]){display:none!important}
+body.modo-revisor .tiktok-subtab-btn:not([data-tiktoksub="afpainel"]):not([data-tiktoksub="afmsg"]){display:none!important}
+body.modo-revisor .sub-grupo:not(:has([data-tiktoksub="afpainel"])){display:none!important}
+body.modo-revisor #afPainelRoot details,body.modo-revisor #afPainelRoot [onclick*="__ljAbrir"]{display:none!important}
 /* Login de conexão (16/11/2026): só os cards Shopee/ML/TikTok/SHEIN e só as abas de conexão */
 body.modo-conexao .nav-item:not([data-page="marketing"]),body.modo-conexao .nav-grupo-cab,body.modo-conexao #notifBtn,body.modo-conexao .topbar-actions,body.modo-conexao .cm-produtos-destaque{display:none!important}
 body.modo-conexao .nav-grupo-itens{display:flex!important;flex-direction:column}
@@ -3696,8 +3703,10 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 <div id="toast"></div>
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",storageBucket:"lb-gestao-clientes.firebasestorage.app",messagingSenderId:"344033285587",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"};
-const USERS_MAP={"lincoln@lbmarketplace.com.br":"Lincoln","guilherme@lbmarketplace.com.br":"Guilherme","caroline@lbmarketplace.com.br":"Caroline","duda@lbmarketplace.com.br":"Duda","felipesoares@potencialmidia.com":"Felipe","roma@lbmarketplace.com.br":"Roma Aviamentos","duda@lbmarketplace.com.br":"Akemi","isalbmarketplace@gmail.com":"Isa","lidia@lbmarketplace.com.br":"Lídia","conexoes@lbmarketplace.com.br":"Conexões LB"};
+const USERS_MAP={"lincoln@lbmarketplace.com.br":"Lincoln","guilherme@lbmarketplace.com.br":"Guilherme","caroline@lbmarketplace.com.br":"Caroline","duda@lbmarketplace.com.br":"Duda","felipesoares@potencialmidia.com":"Felipe","roma@lbmarketplace.com.br":"Roma Aviamentos","duda@lbmarketplace.com.br":"Akemi","isalbmarketplace@gmail.com":"Isa","lidia@lbmarketplace.com.br":"Lídia","conexoes@lbmarketplace.com.br":"Conexões LB","revisor@lbmarketplace.com.br":"Revisor TikTok"};
 /* 16/11/2026 (Lincoln): login só pra conectar as APIs dos clientes (abrir no navegador/perfil do cliente). Só vê os cards de conexão. */
+/* Revisor da TikTok (04/12/2026): só lê a loja de demonstração CATOLIS (regra do Firestore libera só esse doc) */
+const REVISOR_TT='revisor@lbmarketplace.com.br',DEMO_REVISOR='Cvxb1UTWldoo1yLljP5d';const ehRevisorTT=()=>String(currentEmail||'').toLowerCase()===REVISOR_TT;
 const CONEXAO_LB=['conexoes@lbmarketplace.com.br'];const ehConexaoLB=()=>CONEXAO_LB.includes(String(currentEmail||'').toLowerCase());
 const LINCOLN_EMAIL="lincoln@lbmarketplace.com.br";
 // Quem tem acesso total (tudo que era "só Lincoln"): Lincoln + Caroline (pedido do Lincoln, 07/10/2026)
@@ -3872,6 +3881,10 @@ function startListeners(){if(unsubC)return;
     if(USERS_MAP[currentEmail]&&!COMERCIAL_FREELA.includes(String(currentEmail||'').toLowerCase()))try{onSnapshot(collection(db,'clientes'),sn=>{clientesCache=sn.docs.map(d=>({id:d.id,...d.data()}));},()=>{});}catch(e){}
     setTimeout(()=>{try{const b=document.querySelector('.nav-item[data-page="centralcom"]');b?.classList.remove('hidden');b?.click();}catch(e){}},700);
     return;}
+  if(ehRevisorTT()){document.body.classList.add('modo-revisor');
+    unsubC=onSnapshot(doc(db,"clientes",DEMO_REVISOR),d=>{clientesCache=d.exists()?[{id:d.id,...d.data()}]:[];try{renderAllAgendado();}catch(e){console.warn('[revisor]',e);}},e=>console.error('[revisor]',e));
+    setTimeout(()=>{try{location.hash='#marketing';window.__irParaMarketing('tiktokshop');setTimeout(()=>window.__tiktokSubTab('afpainel'),800);}catch(e){}},900);
+    return;}
   if(ehConexaoLB()){document.body.classList.add('modo-conexao');
     unsubC=onSnapshot(collection(db,"clientes"),snap=>{clientesCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.nome||'').localeCompare(String(y.nome||'')));try{renderAllAgendado();}catch(e){console.warn('[conexao]',e);}},e=>console.error('[conexao]',e));
     setTimeout(()=>{try{location.hash='#marketing';const b=document.querySelector('.nav-item[data-page="marketing"]');b?.click();}catch(e){}},900);
@@ -3969,7 +3982,7 @@ window.__pqResponder=async(id)=>{const q=window.__pq.lista.find(x=>x.id===id);co
   if(/(https?:\/\/|www\.|whats\s?app|instagram|@[a-z0-9-]+\.[a-z])/i.test(texto))return lbAvisar('Tire link/contato da resposta — o ML proíbe.');
   if(!(await lbConfirmar(`Enviar esta resposta no Mercado Livre da ${q?.cliente}?\n\n"${texto}"`)))return;
   try{const r=await (await fetch(PQ_API,{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'responder',id,texto,executar:1})})).json();if(!r.ok)throw new Error(r.erro);window.__pq.lista=window.__pq.lista.filter(x=>x.id!==id);pqBadge();pqRender();lbAvisar('Resposta enviada ✅');}catch(e){lbAvisar('Não enviou: '+e.message);}};
-setTimeout(()=>{if(typeof isLincoln==='function'&&!document.body.classList.contains('modo-portal')&&!document.body.classList.contains('modo-comercial')&&!document.body.classList.contains('modo-conexao'))pqCarregar().catch(()=>{});},8000);
+setTimeout(()=>{if(typeof isLincoln==='function'&&!document.body.classList.contains('modo-portal')&&!document.body.classList.contains('modo-comercial')&&!document.body.classList.contains('modo-conexao')&&!document.body.classList.contains('modo-revisor'))pqCarregar().catch(()=>{});},8000);
 /* HELPERS */
 function parseDate(s){if(!s)return null;return new Date(s);}
 function fmtDate(s){if(!s)return null;const dt=parseDate(s);return s.includes('T')?dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):dt.toLocaleDateString('pt-BR');}
@@ -5880,7 +5893,7 @@ async function clbSincTarefas(){if(clbSincRodando)return;clbSincRodando=true;
         else{alguma=true;if(sn.data().coluna!=='feito')todas=false;}}
       if(alguma&&todas&&!feito)await setDoc(doc(db,'calendarioFeitos',k),{data:ds,rotina:o.r.id,titulo:o.titulo,feito:true,por:'tarefas',porNome:'tarefa concluída',em:serverTimestamp()});}
   }catch(e){console.warn('[calendário → tarefas]',e);}finally{clbSincRodando=false;}}
-setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&ADMIN_EMAILS.concat(Object.values(JR_EMAIL)).includes(currentEmail))clbSincTarefas();}},3000);},4000);
+setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor')&&ADMIN_EMAILS.concat(Object.values(JR_EMAIL)).includes(currentEmail))clbSincTarefas();}},3000);},4000);
 
 /* Aviso no meio da tela com as rotinas do Calendário da LB de hoje (10/11/2026, Lincoln): 1x por dia por pessoa, some sozinho */
 function clbEhMinha(p){return JR_EMAIL[p]===currentEmail||(p==='Lincoln'&&isLincoln()&&currentEmail!==JR_EMAIL.Caroline);}
@@ -5901,9 +5914,9 @@ async function clbAvisoDoDia(forcar){try{if(!window.__clb.rotinas)await clbCarre
   setTimeout(fechar,15000);
 }catch(e){console.warn('[calendário → aviso]',e);}}
 window.__clbAvisoDoDia=clbAvisoDoDia;
-setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail])setTimeout(()=>clbAvisoDoDia(),2500);}},3000);},5000);
+setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor'))setTimeout(()=>clbAvisoDoDia(),2500);}},3000);},5000);
 async function jrSincInicial(){try{await jrCarregarLeads();const sn=await getDocs(collection(db,'jornadas'));const lista=sn.docs.map(d=>({id:d.id,...d.data()}));if(jr.lista.length===0)jr.lista=lista;await jrArrumar(lista);await jrSincTarefas(lista);}catch(e){console.warn('[jornada → tarefas] inicial',e);}}
-setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&currentEmail!=='felipesoares@potencialmidia.com')jrSincInicial();}},3000);},2000);
+setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor')&&currentEmail!=='felipesoares@potencialmidia.com')jrSincInicial();}},3000);},2000);
 
 /* ============== CENTRAL DA LOJA — Fase 1 (15/10/2026, Lincoln: organizar por loja, não por marketplace) ==============
    Escolhe o cliente uma vez: vendas do mês, estrutura (robô Estruturar), promoções/robôs por marketplace, o que pede atenção
@@ -6820,7 +6833,7 @@ function afPainelRender(){const el=document.getElementById('afPainelRoot');if(!e
   else if(af.erro)corpo=`<div class="afp-card">Não deu pra ler: ${esc(af.erro)} <button class="btn btn-ghost btn-sm" onclick="window.__afPainelLer()">Tentar de novo</button></div>`;
   else if(D){const ini=String(D.nome||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
     const maxV=Math.max(1,...(D.rankingCriadores||[]).map(x=>x.vendas));
-    const selo=st=>({LIVE:['ok','No ar'],DELETE:['ruim','Excluído'],PLATFORM_DEACTIVATE:['ruim','Desativado pela TikTok'],SELLER_DEACTIVATED:['ruim','Desativado'],OUT_OF_STOCK:['at','Sem estoque'],FREEZE:['ruim','Congelado']}[st]||['at',st||'—']);
+    const selo=st=>({LIVE:['ok','No ar'],DELETE:['ruim','Excluído'],PLATFORM_DEACTIVATE:['ruim','Desativado pela TikTok'],SELLER_DEACTIVATED:['ruim','Desativado'],SELLER_DEACTIVATE:['ruim','Desativado'],OUT_OF_STOCK:['at','Sem estoque'],FREEZE:['ruim','Congelado']}[st]||['at',st||'—']);
     const plano=[...(D.abertas||[])].sort((a,b)=>(a.statusProduto==='LIVE')-(b.statusProduto==='LIVE')||(b.criadoresVitrine-a.criadoresVitrine));
     corpo=`<div class="afp-card afp-head">${D.logo?`<img src="${esc(D.logo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'afp-ini',textContent:'${ini}'}))">`:`<div class="afp-ini">${ini}</div>`}
       <div style="flex:1;min-width:0"><div class="afp-nome">${esc(D.nome)}</div><div class="afp-sub">${esc(D.loja||'')} · últimos 30 dias</div></div>
@@ -6836,7 +6849,15 @@ function afPainelRender(){const el=document.getElementById('afPainelRoot');if(!e
     <div class="afp-grid">
       <div class="afp-card"><div class="afp-tit">Quem mais vende</div>${(D.rankingCriadores||[]).map((x,k)=>`<div class="afp-rk"><span class="afp-pos">${k+1}</span><div style="flex:1;min-width:0"><div class="afp-rk-l"><b>@${esc(x.criador)}</b><span>${fmtR(x.vendas)}</span></div><div class="afp-bar"><i style="width:${Math.max(3,x.vendas/maxV*100)}%"></i></div><small>${x.pedidos} pedido(s) · comissão ${fmtR(x.comissao)}</small></div></div>`).join('')||'<div class="afp-sub">Nenhuma venda por afiliado nos últimos 30 dias.</div>'}</div>
       <div class="afp-card"><div class="afp-tit">Produtos no plano aberto <span class="afp-sub">(${plano.length} · ${D.autoAdd?'produto novo entra sozinho':'produto novo NÃO entra sozinho'})</span></div>
-        ${plano.map(o=>{const [cl,tx]=selo(o.statusProduto);return `<div class="afp-pr">${o.foto?`<img src="${esc(o.foto)}" alt="">`:'<div class="afp-ph"></div>'}<div style="flex:1;min-width:0"><div class="afp-pr-t">${esc(o.titulo)}</div><small>${o.comissao??'—'}% de comissão · ${o.criadoresVitrine} na vitrine · ${o.criadoresConteudo} com vídeo/live${o.estoque!=null?' · estoque '+o.estoque:''}</small></div><span class="afp-selo ${cl}">${tx}</span></div>`}).join('')||'<div class="afp-sub">Nenhum produto no plano.</div>'}</div></div>`;}
+        ${plano.map(o=>{const [cl,tx]=selo(o.statusProduto);return `<div class="afp-pr">${o.foto?`<img src="${esc(o.foto)}" alt="">`:'<div class="afp-ph"></div>'}<div style="flex:1;min-width:0"><div class="afp-pr-t">${esc(o.titulo)}</div><small>${o.comissao??'—'}% de comissão · ${o.criadoresVitrine} na vitrine · ${o.criadoresConteudo} com vídeo/live${o.estoque!=null?' · estoque '+o.estoque:''}</small></div><span class="afp-selo ${cl}">${tx}</span>${afPodeEscrever()&&o.produtoId?`<button class="btn btn-ghost btn-sm" onclick="window.__afPlanoTirar('${esc(o.produtoId)}')">Tirar</button>`:''}</div>`}).join('')||'<div class="afp-sub">Nenhum produto no plano.</div>'}
+        ${afPodeEscrever()?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--ds-border)"><input id="afPlanoProd" placeholder="ID do produto no TikTok" inputmode="numeric" style="max-width:220px"><input id="afPlanoCom" value="10" inputmode="decimal" style="width:70px" aria-label="Comissão em %"><span class="afp-sub">% de comissão</span><button class="btn btn-gold btn-sm" onclick="window.__afPlanoCriar()">Pôr no plano</button></div>`:''}</div></div>`;}
+function afPodeEscrever(){return isLincoln()||(typeof ehRevisorTT==='function'&&ehRevisorTT());}
+window.__afPlanoCriar=async()=>{const id=af.sel;if(!id)return;const pid=String(document.getElementById('afPlanoProd')?.value||'').trim(),com=document.getElementById('afPlanoCom')?.value;
+  try{const s=await afApi({acao:'criar_aberta',clienteId:id,product_id:pid,comissao:com});
+    if(!await lbConfirmar(`Pôr o produto ${pid} no plano aberto de afiliados?\n\nComissão: ${s.corpo.commission_rate/100}% por venda. Qualquer criador afiliado do TikTok vai poder divulgar.`,{okTxt:'Pôr no plano'}))return;
+    await afApi({acao:'criar_aberta',clienteId:id,product_id:pid,comissao:com,executar:1});showToast('Produto no plano aberto de afiliados.');window.__afPainelLer();}catch(e){lbAvisar('Não deu certo: '+e.message);}};
+window.__afPlanoTirar=async pid=>{const id=af.sel;if(!id)return;if(!await lbConfirmar('Tirar este produto do plano aberto de afiliados?',{okTxt:'Tirar'}))return;
+  try{await afApi({acao:'remover_aberta',clienteId:id,product_id:pid,executar:1});showToast('Removido do plano.');window.__afPainelLer();}catch(e){lbAvisar('Não deu certo: '+e.message);}};
   const outros=semCon.length?`<details class="cm-grupo" style="margin-top:16px"><summary><span>Lojas TikTok sem afiliados conectados</span><span class="cm-grupo-qtd">${semCon.length}</span></summary><div class="cm-grupo-itens">${semCon.map(c=>`<div class="cm-item"><span class="nome" style="flex:1">${esc(c.nome)}</span><button class="btn btn-ghost btn-sm cm-conectar" onclick="window.__ttAfConectar('${c.id}')">${CM_ICO.conectar} Conectar Afiliados</button></div>`).join('')}</div></details>`:'';
   el.innerHTML=`<style>
     .afp-topo{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
