@@ -6185,6 +6185,56 @@ window.__ljAjAbrir=k=>{const l=lj.prod?.linhas.find(x=>x.k===k);if(!l?.sh)return
     modo:s.temVariacao&&new Set(s.variacoes.map(v=>v.atual)).size>1?'variacao':'todas',liqVar:Object.fromEntries((s.variacoes||[]).map(v=>[String(v.id),dirLiquido(v.atual||s.precoMin||0)])),nova:null};ljRender();
   setTimeout(()=>document.querySelector('.lj-aj')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50);};
 window.__ljAjFechar=()=>{lj.aj=null;ljRender();};
+// ---- mudar o PREÇO DE VENDA em ±R$ X nos 3 marketplaces (04/12/2026, Carol/Silvia: "−R$ 10 do valor de venda" ≠ campo "recebe") ----
+const ljR2=v=>Math.round(v*100+1e-7)/100;
+const ljCheio99=v=>ljR2(Math.ceil(ljR2(v*1.3)-0.99-1e-9)+0.99); // cheio = venda × 1,30, terminando em ,99
+window.__ljAjTipo=t=>{if(!lj.aj)return;lj.aj.tipo=t;ljRender();};
+window.__ljAjDelta=v=>{if(!lj.aj)return;const t=String(v||'').replace(/\s/g,'');const neg=/^[−–-]/.test(t);const n=lbValorBR(t.replace(/^[−–+-]/,''))||0;lj.aj.delta=neg?-n:n;const b=document.getElementById('ljAjVendaPrev');if(b)b.innerHTML=ljAjVendaPrev();};
+function ljAjVendaPrev(){const l=ljAjLinha();const d=lj.aj.delta||0;const s=l.sh;
+  const faixa=xs=>{xs=xs.filter(x=>x>0);if(!xs.length)return'—';const a=Math.min(...xs),b=Math.max(...xs);return a===b?fmtR(a):`${fmtR(a)} a ${fmtR(b)}`;};
+  const shHoje=s?(s.temVariacao?s.variacoes.map(v=>v.atual||0):[s.precoMin||0]):[];const shNovo=shHoje.map(x=>ljR2(x+d));
+  const ttHoje=l.tt?lj.prod?.ttDesc?.[String(l.tt.id)]:null;
+  return `<div class="lj-aj-mp ${s?'':'off'}"><span>${mpIco('shopee',16)} Shopee</span><b>${s?faixa(shNovo):'—'}</b><small>${s?`hoje ${faixa(shHoje)} · cheio ${faixa(shNovo.map(ljCheio99))}`:'não está na Shopee'}</small></div>
+    <div class="lj-aj-mp ${l.tt?'':'off'}"><span>${mpIco('tiktok',16)} TikTok</span><b>${l.tt?(ttHoje?fmtR(ljR2(ttHoje+d)):'lê ao aplicar'):'—'}</b><small>${l.tt?(ttHoje?`hoje ${fmtR(ttHoje)} no desconto · cheio ${fmtR(ljCheio99(ljR2(ttHoje+d)))}`:'fora do desconto fixo'):'não está no TikTok'}</small></div>
+    <div class="lj-aj-mp ${l.ml?'':'off'}"><span>${mpIco('ml',16)} Mercado Livre</span><b>${l.ml?(d<0?'− ':'+ ')+fmtR(Math.abs(d)):'—'}</b><small>${l.ml?`${l.ml.ids.length} anúncio(s) · cada um ${d<0?'−':'+'} ${fmtR(Math.abs(d))} do preço de hoje`:'não está no ML'}</small></div>`;}
+async function ljAjAplicarVenda(c,l){const s=l.sh;const d=ljR2(lj.aj.delta||0);
+  const est={};if(s)for(const v of (s.temVariacao?s.variacoes:[{id:0,estoque:s.estoque}])){const n=lj.aj.est[String(v.id)];if(n!=null&&n!==(v.estoque??0))est[String(v.id)]=n;}
+  if(!d&&!Object.keys(est).length){lbAvisar('Digite quanto mudar no preço de venda (ex.: -10 pra baixar R$ 10).');return;}
+  if(s&&d&&(s.temVariacao?s.variacoes.map(v=>v.atual||0):[s.precoMin||0]).some(x=>ljR2(x+d)<=1)){lbAvisar('O preço ficaria zerado ou negativo na Shopee.');return;}
+  const ttHoje=l.tt?lj.prod?.ttDesc?.[String(l.tt.id)]:null;
+  const linhas=[d&&s&&`Shopee: ${s.temVariacao?s.variacoes.length+' variação(ões)':'preço'} ${d<0?'−':'+'} ${fmtR(Math.abs(d))} no desconto fixo (cheio = venda × 1,30)`,d&&l.tt&&`TikTok: ${ttHoje?`${fmtR(ttHoje)} → ${fmtR(ljR2(ttHoje+d))} no desconto fixo`:'fora do desconto fixo — não mexe'}`,d&&l.ml&&`Mercado Livre: ${l.ml.ids.length} anúncio(s) ${d<0?'−':'+'} ${fmtR(Math.abs(d))} cada`,Object.keys(est).length&&`Estoque em ${[s&&'Shopee',l.tt&&'TikTok',l.ml&&'Mercado Livre'].filter(Boolean).join(', ')}`].filter(Boolean);
+  if(!await lbConfirmar(`Aplicar em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${linhas.join('\n')}${s&&d?'\n\nO produto sai das relâmpagos agendadas da Shopee e o robô recoloca na próxima hora com o preço novo.':''}`,{okTxt:'Aplicar'}))return;
+  const btn=document.getElementById('ljAjBtn');if(btn){btn.disabled=true;btn.textContent='Aplicando…';}
+  const res=[];let tudoOk=true;const nota=(ok,t)=>{res.push((ok?'✓ ':'✗ ')+t);if(!ok)tudoOk=false;};
+  if(s){try{const token=await shopeeGarantirTokenValido(c,'erp');let corpo;
+      if(!d)corpo={venda:null,cheio:null,cheio_atual:null,modelos:s.temVariacao?s.variacoes.map(v=>v.id):[],estoque:est};
+      else if(s.temVariacao)corpo={precos:Object.fromEntries(s.variacoes.map(v=>{const venda=ljR2((v.atual||0)+d);return [String(v.id),{venda,cheio:ljCheio99(venda),cheioAtual:v.cheio||null}];})),estoque:est};
+      else{const venda=ljR2((s.precoMin||0)+d);corpo={venda,cheio:ljCheio99(venda),cheio_atual:s.cheioMin||s.precoCheio||null,modelos:[],estoque:est};}
+      const r=await (await fetch(SHOPEE_API,{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'ajustar_produto',app:'erp',access_token:token,shop_id:c.shopeeErpShopId,item_id:s.id,...corpo})})).json();
+      if(!r.passos)nota(false,'Shopee: '+(r.erro||'erro'));else for(const p of r.passos)nota(p.ok,`Shopee ${p.etapa}: ${p.ok?p.msg:p.erro}`);
+      if(r.passos?.some(p=>p.etapa==='desconto'&&p.ok)&&d){(s.temVariacao?s.variacoes:[]).forEach(v=>{v.atual=ljR2((v.atual||0)+d);v.cheio=ljCheio99(v.atual);});const mx=s.precoMax||s.precoMin||0;s.precoMin=ljR2((s.precoMin||0)+d);s.precoMax=ljR2(mx+d);}
+    }catch(e){nota(false,'Shopee: '+e.message);}}
+  if(d&&l.tt){try{
+      if(!ttHoje)nota(false,'TikTok: produto fora do desconto fixo — não mexi (ponha no desconto primeiro)');
+      else if(!c.tiktokDescontoFixoId)nota(false,'TikTok: loja sem desconto fixo marcado');
+      else{const novo=ljR2(ttHoje+d);const pr=await mig3Api(c,'produto_ler',{id:l.tt.id});const skus=pr.produto?.skus||[];
+        if(skus.length){const r1=await mig3Api(c,'produto_preco',{id:l.tt.id,skus:skus.map(k=>({id:k.id,preco:ljCheio99(novo)}))});nota(r1.ok,`TikTok cheio: ${r1.ok?fmtR(ljCheio99(novo)):r1.erro}`);}
+        const det=await mig3Api(c,'detalhe',{id:c.tiktokDescontoFixoId});
+        const item=det.atividade?.nivel==='VARIATION'?{id:l.tt.id,preco:novo,skus:skus.map(k=>({id:k.id,preco:novo}))}:{id:l.tt.id,preco:novo};
+        const r2=await mig3Api(c,'precos',{id:c.tiktokDescontoFixoId,itens:[item]});nota(r2.ok,`TikTok desconto: ${r2.ok?`${fmtR(ttHoje)} → ${fmtR(novo)}`:r2.erro}`);
+        if(r2.ok&&lj.prod?.ttDesc)lj.prod.ttDesc[String(l.tt.id)]=novo;}
+    }catch(e){nota(false,'TikTok: '+e.message);}}
+  if(d&&l.ml){try{const token=await mlGarantirTokenValido(c);let ok=0;const erros=[],feitos=[];
+      for(const id of l.ml.ids){const it=(await dirMl('ler_api',{access_token:token,caminho:`/items/${id}`},true))?.data;if(!it?.id){erros.push(id+': não li');continue;}
+        let mud;if(it.variations?.length){mud={precoVariacoes:Object.fromEntries(it.variations.map(v=>[v.id,ljR2((v.price||it.price)+d)]))};}else mud={price:ljR2(it.price+d)};
+        if(Object.values(mud.precoVariacoes||{p:mud.price}).some(x=>!(x>1))){erros.push(id+': preço ficaria zerado');continue;}
+        const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:mud},true);if(r.ok){ok++;feitos.push(`${fmtR(it.price)}→${fmtR(ljR2(it.price+d))}`);}else erros.push(id+': '+r.erro);}
+      nota(!erros.length,`Mercado Livre: ${ok} de ${l.ml.ids.length} anúncio(s)${feitos.length?` (${[...new Set(feitos)].slice(0,3).join(', ')})`:''}${erros.length?` — ${erros[0]}`:''}`);
+    }catch(e){nota(false,'Mercado Livre: '+e.message);}}
+  if(s&&Object.keys(est).length)await ljEstoqueOutros(c,l,est,nota);
+  await log(c.id,c.nome,'ajuste do preço de venda (Central da Loja)',`${l.nome.slice(0,60)} · ${d<0?'−':'+'}${fmtR(Math.abs(d))} · ${res.join(' | ')}`).catch(()=>{});
+  lj.aj.res={ok:tudoOk,msg:res.join(' · ')};if(tudoOk)lj.aj.delta=0;if(btn){btn.disabled=false;btn.textContent='Aplicar';}
+  ljRender();if(tudoOk)showToast('Preço de venda ajustado. Clique em Recarregar pra ver os números novos.');}
 window.__ljAjLiq=v=>{if(!lj.aj)return;lj.aj.liq=lbValorBR(v)||0;const b=document.getElementById('ljAjPrecos');if(b)b.innerHTML=ljAjPrecos();};
 window.__ljAjEst=(id,v)=>{if(lj.aj)lj.aj.est[id]=Math.max(0,parseInt(v)||0);};
 // ---- preço por variação (27/10/2026, Lincoln: "no P é um valor, no G é outro") ----
@@ -6220,12 +6270,16 @@ function ljAjHtml(){const l=ljAjLinha();if(!l)return'';const s=l.sh;const vars=s
   const difer=s.temVariacao&&new Set(s.variacoes.map(v=>v.atual)).size>1;const r=lj.aj.res;
   return `<aside class="panel lj-aj"><div class="panel-head"><h3>Ajustar preço e estoque</h3><button class="btn btn-ghost btn-sm" onclick="window.__ljAjFechar()" aria-label="Fechar">✕</button></div>
     <div class="lj-aj-nome">${esc(l.nome)}</div>${ljTitHtml()}
-    ${s.temVariacao?`<div class="lj-aj-modo" role="tablist"><button class="${lj.aj.modo==='todas'?'on':''}" onclick="window.__ljAjModo('todas')">Mesmo valor pra todas</button><button class="${lj.aj.modo==='variacao'?'on':''}" onclick="window.__ljAjModo('variacao')">Valor por variação</button></div>`:''}
+    <div class="lj-aj-modo" role="tablist" title="Pelo que a cliente recebe = recalcula os 3 marketplaces pela regra LB · Preço de venda = soma/tira o mesmo valor do preço de venda de hoje em cada marketplace"><button class="${lj.aj.tipo!=='venda'?'on':''}" onclick="window.__ljAjTipo('recebe')">Pelo que a cliente recebe</button><button class="${lj.aj.tipo==='venda'?'on':''}" onclick="window.__ljAjTipo('venda')">Mudar o preço de venda (± R$)</button></div>
+    ${lj.aj.tipo==='venda'?`<label class="lj-aj-lbl" for="ljAjDelta">Quanto mudar no preço de venda de cada marketplace</label>
+    <input id="ljAjDelta" class="lj-aj-liq" placeholder="ex.: -10 (baixar R$ 10) ou 5 (subir R$ 5)" value="${lj.aj.delta?String(lj.aj.delta).replace('.',','):''}" oninput="window.__ljAjDelta(this.value)" inputmode="decimal">
+    <small class="lj-sub">Use quando pedirem "tira/põe R$ X do valor de venda". Shopee e TikTok mudam no desconto fixo (cheio = venda × 1,30); ML muda direto no anúncio. Variações com preços diferentes continuam diferentes.</small>
+    <div id="ljAjVendaPrev" class="lj-aj-precos">${ljAjVendaPrev()}</div>`:`${s.temVariacao?`<div class="lj-aj-modo" role="tablist"><button class="${lj.aj.modo==='todas'?'on':''}" onclick="window.__ljAjModo('todas')">Mesmo valor pra todas</button><button class="${lj.aj.modo==='variacao'?'on':''}" onclick="window.__ljAjModo('variacao')">Valor por variação</button></div>`:''}
     ${lj.aj.modo==='variacao'&&s.temVariacao?`<label class="lj-aj-lbl">Quanto a cliente quer receber em cada variação</label>${ljAjTabelaVar()}`:`
     <label class="lj-aj-lbl" for="ljAjLiq">Quanto a cliente quer receber por peça</label>
     <input id="ljAjLiq" class="lj-aj-liq" value="${String(lj.aj.liq.toFixed(2)).replace('.',',')}" oninput="window.__ljAjLiq(this.value)" inputmode="decimal">
     <small class="lj-sub">Hoje ≈ ${fmtR(dirLiquido(s.precoMin||0))} na Shopee · o preço de cada marketplace sai da regra LB${difer?' · <span class="at">variações com preços diferentes: o novo vale pra todas (use "Valor por variação" pra manter diferente)</span>':''}</small>
-    <div id="ljAjPrecos" class="lj-aj-precos">${ljAjPrecos()}</div>`}
+    <div id="ljAjPrecos" class="lj-aj-precos">${ljAjPrecos()}</div>`}`}
     <div class="lj-aj-lbl" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Estoque${s.temVariacao?' por variação':''} — vale pra todos os marketplaces</span><button class="btn btn-ghost btn-sm" style="color:#e5484d" onclick="window.__ljAjZerarCampos()">Zerar todas</button></div>
     <div class="lj-aj-est">${vars.map(v=>`<label><span title="${esc(v.nome||'')}">${esc(v.nome||'Estoque')}</span><input type="number" min="0" value="${lj.aj.est[String(v.id)]??0}" oninput="window.__ljAjEst('${v.id}',this.value)" class="${(lj.aj.est[String(v.id)]??0)<=0?'zero':''}"></label>`).join('')}</div>
     ${s.temVariacao?ljNovaHtml():''}${s.temVariacao?ljFotoHtml():''}
@@ -6279,6 +6333,7 @@ window.__ljZerar=async k=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);con
   ljRender();lbAvisar((ok?'Estoque zerado em tudo.':'Zerado com avisos:')+'\n\n'+res.join('\n'));};
 window.__ljAjAplicar=async()=>{
   const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=ljAjLinha();if(!c||!l?.sh)return;const s=l.sh;
+  if(lj.aj.tipo==='venda')return ljAjAplicarVenda(c,l);
   if(lj.aj.modo==='variacao'&&s.temVariacao)return ljAjAplicarVar(c,l);
   const liq=lj.aj.liq;const pSh=dirPrecosLB(liq),pTt=dirPrecosTT(liq);if(!pSh){lbAvisar('Valor a receber inválido.');return;}
   const est={};for(const v of (s.temVariacao?s.variacoes:[{id:0,estoque:s.estoque}])){const n=lj.aj.est[String(v.id)];if(n!=null&&n!==(v.estoque??0))est[String(v.id)]=n;}
@@ -12494,7 +12549,8 @@ async function mlCriarProduto(c,spec,linhaMl=()=>{}){
     }
   }
   linhaMl('ML: calculando o preço com a comissão real...');
-  const pr=await dirMl('ml_preco',{access_token:token,categoria:cat.category_id,liquido:liq,peso},true);if(!pr.ok)throw new Error('preço: '+pr.erro);
+  const pr=await dirMl('ml_preco',{access_token:token,categoria:cat.category_id,liquido:liq,peso,user_id:c.mlUserId,dimensoes:dim},true);if(!pr.ok)throw new Error('preço: '+pr.erro);
+  linhaMl(`ML: preço ${fmtR(pr.venda)} (comissão ${pr.comissaoPct}% · frete ${pr.freteReal?'real do ML':'pela tabela'} ${fmtR(pr.frete||0)})`);
   // fotos: a 1ª cor leva as fotos escolhidas; as outras cores levam a(s) foto(s) real(is) delas
   const ids=new Map();const subir=async(img,rot)=>{if(ids.has(img))return ids.get(img);linhaMl(`ML: subindo fotos (${rot})...`);const r=await dirMl('ml_upload_foto',{access_token:token,imagemBase64:img},true);if(!r.ok)throw new Error('foto: '+r.erro);ids.set(img,r.id);return r.id;};
   const fotosDa={};
