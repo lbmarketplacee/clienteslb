@@ -184,14 +184,14 @@ function ganho(el,ch){const r=R[ch]||{},c=num(r.custo),v=num(r.receber),g=el.que
 // 16/11/2026 (Lincoln, Jhanval): sugestão de quanto receber a partir do custo (+20% / +30% / +50%) e o preço que isso dá
 // em cada marketplace — mesmas regras do sistema (Shopee: lib/produto.js precosLB; TikTok: lib/agentes.js precosTiktok)
 const r2=v=>Math.round(v*100+1e-7)/100,p99=v=>r2(Math.ceil(r2(v)-0.99-1e-9)+0.99);
-function vendaPor(liq,faixas){const sol=faixas.map(f=>(liq+f.fix)/(1-f.com-0.08)).filter((p,i)=>p>=faixas[i].min&&p<=faixas[i].max);if(!sol.length)return null;let v=p99(Math.min(...sol));const f=faixas.find(x=>v>=x.min&&v<=x.max)||faixas[faixas.length-1];if(r2(v-(v*f.com+f.fix)-v*0.08)<liq-0.005)v=p99(v+0.01);return v}
-const FX_SH=[{min:0,max:79.99,com:.20,fix:4},{min:80,max:99.99,com:.14,fix:16},{min:100,max:199.99,com:.14,fix:20},{min:200,max:Infinity,com:.14,fix:26}];
+function vendaPor(liq,faixas,ex=0.08){const sol=faixas.map(f=>(liq+f.fix)/(1-f.com-ex)).filter((p,i)=>p>=faixas[i].min&&p<=faixas[i].max);if(!sol.length)return null;let v=p99(Math.min(...sol));const f=faixas.find(x=>v>=x.min&&v<=x.max)||faixas[faixas.length-1];if(r2(v-(v*f.com+f.fix)-v*ex)<liq-0.005)v=p99(v+0.01);return v}
+const FX_SH=[{min:0,max:79.99,com:.20,fix:4.5},{min:80,max:99.99,com:.14,fix:16},{min:100,max:199.99,com:.14,fix:20},{min:200,max:Infinity,com:.14,fix:26}];
 const FX_TT=[{min:0,max:49.99,com:.10,fix:4},{min:50,max:Infinity,com:.06,fix:6}];
 const MARGENS=[20,30,50];let FONTE='shopee';
 function sugestoes(el,ch){const box=el.querySelector('.sug');if(!box)return;const r=R[ch]||{},c=num(r.custo);
   if(!(c>0)){box.classList.remove('on');box.innerHTML='';return}
   const atual=num(r.receber);const ops=MARGENS.map(m=>Math.ceil(c*(1+m/100)));
-  box.classList.add('on');box.innerHTML=`<div class="sug-t">${t('sugT')}</div><div class="sug-b">${ops.map((v,i)=>{const sh=vendaPor(v,FX_SH),tt=vendaPor(v,FX_TT);const mp=FONTE==='tiktok'?[['TikTok',tt],['Shopee',sh]]:[['Shopee',sh],['TikTok',tt]];
+  box.classList.add('on');box.innerHTML=`<div class="sug-t">${t('sugT')}</div><div class="sug-b">${ops.map((v,i)=>{const sh=vendaPor(v,FX_SH),tt=vendaPor(v,FX_TT,0.18);const mp=FONTE==='tiktok'?[['TikTok',tt],['Shopee',sh]]:[['Shopee',sh],['TikTok',tt]];
     return `<button type="button" data-v="${v}" class="${atual===v?'on':''}">${t('sug')[i]} (+${MARGENS[i]}%)<b>${brl(v)}</b><span>${t('vende')}${brl(mp[0][1])}${t('na')}${mp[0][0]}</span></button>`}).join('')}</div>`;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=String(b.dataset.v);R[ch]={...(R[ch]||{}),receber:v};const i=el.querySelector('input[data-k="receber"]');if(i)i.value=v;guardar();ganho(el,ch);sugestoes(el,ch);el.classList.toggle('feito',preenchido(ch));contar()})}
 function nuevas(el,ch){const box=el.querySelector('.nv');if(!box)return;const it=ITENS.find(x=>x.chave===ch);const td=tallasDe(it);const lst=(R[ch]||{}).nuevas||[];
