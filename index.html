@@ -6203,7 +6203,7 @@ async function ljAjAplicarVenda(c,l){const s=l.sh;const d=ljR2(lj.aj.delta||0);
   if(s&&d&&(s.temVariacao?s.variacoes.map(v=>v.atual||0):[s.precoMin||0]).some(x=>ljR2(x+d)<=1)){lbAvisar('O preço ficaria zerado ou negativo na Shopee.');return;}
   const ttHoje=l.tt?lj.prod?.ttDesc?.[String(l.tt.id)]:null;
   const linhas=[d&&s&&`Shopee: ${s.temVariacao?s.variacoes.length+' variação(ões)':'preço'} ${d<0?'−':'+'} ${fmtR(Math.abs(d))} no desconto fixo (cheio = venda × 1,30)`,d&&l.tt&&`TikTok: ${ttHoje?`${fmtR(ttHoje)} → ${fmtR(ljR2(ttHoje+d))} no desconto fixo`:'fora do desconto fixo — não mexe'}`,d&&l.ml&&`Mercado Livre: ${l.ml.ids.length} anúncio(s) ${d<0?'−':'+'} ${fmtR(Math.abs(d))} cada`,Object.keys(est).length&&`Estoque em ${[s&&'Shopee',l.tt&&'TikTok',l.ml&&'Mercado Livre'].filter(Boolean).join(', ')}`].filter(Boolean);
-  if(!await lbConfirmar(`Aplicar em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${linhas.join('\n')}${s&&d?'\n\nO produto sai das relâmpagos agendadas da Shopee e o robô recoloca na próxima hora com o preço novo.':''}`,{okTxt:'Aplicar'}))return;
+  if(!await lbConfirmar(`Aplicar em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${linhas.join('\n')}${s&&d?'\n\nShopee: a relâmpago de hoje é desligada, o ajuste é gravado e ela é religada na hora; das agendadas o produto sai e o robô recoloca na próxima hora com o preço novo.':''}`,{okTxt:'Aplicar'}))return;
   const btn=document.getElementById('ljAjBtn');if(btn){btn.disabled=true;btn.textContent='Aplicando…';}
   const res=[];let tudoOk=true;const nota=(ok,t)=>{res.push((ok?'✓ ':'✗ ')+t);if(!ok)tudoOk=false;};
   if(s){try{const token=await shopeeGarantirTokenValido(c,'erp');let corpo;
@@ -6289,7 +6289,7 @@ function ljAjHtml(){const l=ljAjLinha();if(!l)return'';const s=l.sh;const vars=s
       <div><span>3</span>${[l.tt&&'TikTok',l.ml&&'Mercado Livre'].filter(Boolean).join(' e ')||'Outros marketplaces'}: ${l.tt||l.ml?'preço novo e o MESMO estoque (casa a variação pela cor/tamanho)':'não tem o produto'}</div>
       <div><span>4</span>Na próxima hora o robô recoloca nas relâmpagos com −5% do preço novo</div></div>
     ${r?`<div class="lj-alerta ${r.ok?'':'ruim'}" style="margin-top:10px"><span class="lj-dot ${r.ok?'ok':'ruim'}"></span><span><b>${r.ok?'Aplicado':'Não deu certo'}</b><small>${esc(r.msg)}</small></span></div>`:''}
-    <div class="lj-aj-acoes" style="display:flex;gap:8px"><button class="btn btn-gold" style="flex:1" id="ljAjBtn" onclick="window.__ljAjAplicar()" ${podeProdutos()?'':'disabled title="Só Lincoln, Carol e Lídia"'} ${!isLincoln()&&podeProdutos()?'title="Você aplica só o estoque (preço é com Lincoln e Carol)"':''}>${!isLincoln()&&podeProdutos()?'Aplicar estoque':'Aplicar'}</button><button class="btn btn-ghost" onclick="window.__ljAjFechar()">Cancelar</button></div></aside>`;}
+    <div class="lj-aj-acoes" style="display:flex;gap:8px"><button class="btn btn-gold" style="flex:1" id="ljAjBtn" onclick="window.__ljAjAplicar()" ${podeProdutos()?'':'disabled title="Só Lincoln, Carol e Lídia"'}>Aplicar</button><button class="btn btn-ghost" onclick="window.__ljAjFechar()">Cancelar</button></div></aside>`;}
 // ---- estoque nos 3 marketplaces (10/11/2026, Lincoln: "zerou na Central da Loja tem que zerar em tudo") ----
 // est = {id da variação da Shopee (ou '0' sem variação): quantidade}. Casa a variação do TikTok/ML pela cor/tamanho (ljCasaVar).
 async function ljEstoqueOutros(c,l,est,nota){
@@ -6316,25 +6316,7 @@ async function ljEstoqueOutros(c,l,est,nota){
 }
 window.__ljAjZerarCampos=()=>{const l=ljAjLinha();if(!l?.sh)return;const s=l.sh;for(const v of (s.temVariacao?s.variacoes:[{id:0}]))lj.aj.est[String(v.id)]=0;
   document.querySelectorAll('.lj-aj-est input').forEach(i=>{i.value=0;i.classList.add('zero');});};
-/* Lídia mexe no estoque pela Central da Loja (07/12/2026, Lincoln): só os campos de estoque, preço não vai junto.
-   Shopee ajustar_produto sem venda/cheio/precos (o servidor confere) + TikTok/ML pelo ljEstoqueOutros. */
-async function ljAjAplicarSoEstoque(c,l){const s=l.sh;
-  if(c.skuCliente||/roma avia/i.test(c.nome||'')){lbAvisar('Roma Aviamentos: o estoque NUNCA é mexido pelo sistema.');return;}
-  const est={};for(const v of (s.temVariacao?s.variacoes:[{id:0,estoque:s.estoque}])){const n=lj.aj.est[String(v.id)];if(n!=null&&n!==(v.estoque??0))est[String(v.id)]=n;}
-  if(!Object.keys(est).length){lbAvisar('Nada mudou no estoque. (Preço só o Lincoln e a Carol mudam.)');return;}
-  const onde=['Shopee',l.tt&&'TikTok',l.ml&&'Mercado Livre'].filter(Boolean).join(', ');
-  if(!await lbConfirmar(`Mudar o estoque em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${Object.keys(est).length} variação(ões) em ${onde}. O preço não muda.`,{okTxt:'Aplicar estoque'}))return;
-  const btn=document.getElementById('ljAjBtn');if(btn){btn.disabled=true;btn.textContent='Aplicando…';}
-  const res=[];let tudoOk=true;const nota=(ok,t)=>{res.push((ok?'✓ ':'✗ ')+t);if(!ok)tudoOk=false;};
-  try{const token=await shopeeGarantirTokenValido(c,'erp');
-    const r=await (await fetch(SHOPEE_API,{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'ajustar_produto',app:'erp',access_token:token,shop_id:c.shopeeErpShopId,item_id:s.id,venda:null,cheio:null,modelos:[],estoque:est})})).json();
-    if(!r.passos)nota(false,'Shopee: '+(r.erro||'erro'));else for(const p of r.passos)nota(p.ok,`Shopee ${p.etapa}: ${p.ok?p.msg:p.erro}`);
-  }catch(e){nota(false,'Shopee: '+e.message);}
-  await ljEstoqueOutros(c,l,est,nota);
-  await log(c.id,c.nome,'ajuste de estoque (Central da Loja)',`${l.nome.slice(0,60)} · ${res.join(' | ')}`).catch(()=>{});
-  if(res.some(x=>/^✓ Shopee estoque/.test(x))){for(const [id,n] of Object.entries(est)){const v=(s.variacoes||[]).find(x=>String(x.id)===id);if(v)v.estoque=n;}s.estoque=s.temVariacao?s.variacoes.reduce((t,v)=>t+(v.estoque||0),0):(est['0']??s.estoque);s.variacoesZeradas=(s.variacoes||[]).filter(v=>(v.estoque||0)<=0).length;}
-  lj.aj.res={ok:tudoOk,msg:res.join(' · ')};if(btn){btn.disabled=false;btn.textContent='Aplicar estoque';}
-  ljRender();if(tudoOk)showToast('Estoque aplicado.');}
+/* Lídia usa o Ajustar inteiro (preço e estoque) e o Zerar (07/12/2026, Lincoln). */
 /* Zerar estoque de uma vez (10/11/2026, Lincoln: "quero zerar o estoque, já zera de todos os marketplaces") */
 window.__ljZerar=async k=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=lj.prod?.linhas.find(x=>x.k===k);if(!c||!l?.sh)return;const s=l.sh;
   if(!podeProdutos()){lbAvisar('Só Lincoln, Carol e Lídia.');return;}
@@ -6353,7 +6335,8 @@ window.__ljZerar=async k=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);con
   ljRender();lbAvisar((ok?'Estoque zerado em tudo.':'Zerado com avisos:')+'\n\n'+res.join('\n'));};
 window.__ljAjAplicar=async()=>{
   const c=(clientesCache||[]).find(x=>x.id===lj.id);const l=ljAjLinha();if(!c||!l?.sh)return;const s=l.sh;
-  if(!isLincoln()){if(podeProdutos())return ljAjAplicarSoEstoque(c,l);lbAvisar('Só Lincoln, Carol e Lídia.');return;}
+  if(!podeProdutos()){lbAvisar('Só Lincoln, Carol e Lídia.');return;}
+  if(c.skuCliente||/roma avia/i.test(c.nome||'')){const est0=Object.entries(lj.aj.est||{}).some(([id,n])=>n!=null&&n!==(((l.sh.variacoes||[]).find(v=>String(v.id)===id)||{estoque:l.sh.estoque}).estoque??0));if(est0){lbAvisar('Roma Aviamentos: o estoque NUNCA é mexido pelo sistema.');return;}}
   if(lj.aj.tipo==='venda')return ljAjAplicarVenda(c,l);
   if(lj.aj.modo==='variacao'&&s.temVariacao)return ljAjAplicarVar(c,l);
   const liq=lj.aj.liq;const pSh=dirPrecosLB(liq),pTt=dirPrecosTT(liq);if(!pSh){lbAvisar('Valor a receber inválido.');return;}
@@ -6361,7 +6344,7 @@ window.__ljAjAplicar=async()=>{
   const mudaPreco=Math.abs(pSh.venda-(s.precoMin||0))>=0.01||(s.temVariacao&&new Set(s.variacoes.map(v=>v.atual)).size>1);
   if(!mudaPreco&&!Object.keys(est).length){lbAvisar('Nada mudou: o preço e o estoque são os mesmos de hoje.');return;}
   const linhas=[mudaPreco&&`Shopee: ${fmtR(s.precoMin)} → ${fmtR(pSh.venda)} (cheio ${fmtR(pSh.cheio)})`,mudaPreco&&l.tt&&pTt&&`TikTok: → ${fmtR(pTt.venda)} no desconto (cheio ${fmtR(pTt.cheio)})`,mudaPreco&&l.ml&&`Mercado Livre: ${l.ml.ids.length} anúncio(s) pela comissão real`,Object.keys(est).length&&`Estoque em ${['Shopee',l.tt&&'TikTok',l.ml&&'Mercado Livre'].filter(Boolean).join(', ')}: ${Object.keys(est).length} variação(ões)`].filter(Boolean);
-  if(!await lbConfirmar(`Aplicar em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${linhas.join('\n')}\n\nO produto sai das relâmpagos agendadas da Shopee e o robô recoloca na próxima hora com o preço novo.`,{okTxt:'Aplicar'}))return;
+  if(!await lbConfirmar(`Aplicar em ${c.nome}?\n${l.nome.slice(0,70)}\n\n${linhas.join('\n')}\n\nShopee: a relâmpago de hoje é desligada, o ajuste é gravado e ela é religada na hora; das agendadas o produto sai e o robô recoloca na próxima hora com o preço novo.`,{okTxt:'Aplicar'}))return;
   const btn=document.getElementById('ljAjBtn');if(btn){btn.disabled=true;btn.textContent='Aplicando…';}
   const res=[];let tudoOk=true;const nota=(ok,t)=>{res.push((ok?'✓ ':'✗ ')+t);if(!ok)tudoOk=false;};
   try{
