@@ -132,7 +132,7 @@ async function enviar(txt, forcar) {
   const tic = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); pens.textContent = s < 8 ? 'Pensando…' : s < 40 ? `Consultando… ${s}s` : `Ainda trabalhando… ${s}s`; }, 1000);
   try {
     const r = await api('enviar', { id: S.id, texto, ...contexto(), ...(forcar ? { forcar: true } : {}) });
-    if (r.limite) {
+    if (!r.ok && r.limite === true) {
       const d = add(`${esc(r.erro)}${S.user.email !== 'lidia@lbmarketplace.com.br' ? '<br><br><button>Seguir mesmo assim</button>' : ''}`, 'as-limite');
       const b = d.querySelector('button'); if (b) b.onclick = () => { d.remove(); enviar(texto, true); };
       return;
