@@ -29,9 +29,8 @@ button:disabled{opacity:.5;cursor:default}
   <h1>Conectar ao sistema da LB</h1>
   <p id="txt">Carregando…</p>
   <ul id="lista" hidden>
-    <li>faturamento de hoje e por cliente</li>
-    <li>resumo da operação (o que precisa de ação)</li>
-    <li>lista de clientes</li>
+    <li>ler: faturamento, resumo da operação, clientes, produtos e pedidos</li>
+    <li>alterar estoque, preço, relâmpago e Shopee Ads — sempre mostrando o antes → depois e só com a sua confirmação</li>
   </ul>
   <div class="acoes" id="acoes" hidden>
     <button id="negar">Negar</button>
@@ -72,7 +71,7 @@ onAuthStateChanged(auth, (u) => {
   const pode = u && ADMIN_EMAILS.includes(String(u.email).toLowerCase());
   $('entrar').hidden = !!pode; $('acoes').hidden = !pode; $('lista').hidden = false;
   $('txt').innerHTML = '';
-  $('txt').append('O app ', Object.assign(document.createElement('b'), { textContent: app }), pode ? ' quer ler do sistema (só leitura, nada é alterado):' : ' quer ler do sistema. Só Lincoln e Carol podem autorizar — entre com o Google.');
+  $('txt').append('O app ', Object.assign(document.createElement('b'), { textContent: app }), pode ? ' quer acessar o sistema da LB:' : ' quer acessar o sistema da LB. Só Lincoln e Carol podem autorizar — entre com o Google.');
   if (u && !pode) msg('Essa conta não tem acesso.', true);
 });
 </script>
