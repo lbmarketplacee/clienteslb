@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Conectar ao sistema — LB Marketplace</title>
+<link rel="stylesheet" href="lb-design.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ds-bg);color:var(--ds-text);font-family:var(--ds-font);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow-pop);padding:32px 28px;max-width:420px;width:100%}
+h1{font-size:19px;font-weight:600;margin-bottom:10px}
+p{color:var(--ds-text);opacity:.8;font-size:14px;line-height:1.55;margin-bottom:14px}
+ul{font-size:14px;line-height:1.7;margin:0 0 18px 18px;opacity:.85}
+b{color:var(--ds-accent-text)}
+.acoes{display:flex;gap:10px;margin-top:6px}
+button{flex:1;border-radius:var(--ds-radius-sm);padding:12px 14px;font:600 14px var(--ds-font);cursor:pointer;border:1px solid var(--ds-border-strong);background:var(--ds-hover);color:var(--ds-text)}
+button.pri{background:var(--ds-accent);color:var(--ds-on-accent);border-color:var(--ds-accent)}
+button:disabled{opacity:.5;cursor:default}
+.msg{font-size:13px;margin-top:14px;min-height:18px}
+.msg.erro{color:var(--ds-neg)}
+.quem{font-size:12px;opacity:.6;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Conectar ao sistema da LB</h1>
+  <p id="txt">Carregando…</p>
+  <ul id="lista" hidden>
+    <li>faturamento de hoje e por cliente</li>
+    <li>resumo da operação (o que precisa de ação)</li>
+    <li>lista de clientes</li>
+  </ul>
+  <div class="acoes" id="acoes" hidden>
+    <button id="negar">Negar</button>
+    <button id="ok" class="pri">Autorizar</button>
+  </div>
+  <div class="acoes" id="entrar" hidden><button id="google" class="pri">Entrar com Google</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="quem" id="quem"></div>
+</div>
+<script type="module">
+// Tela do OAuth do servidor MCP da LB (07/12/2026): o app (Muse, Claude…) manda pra cá; Lincoln/Carol entram com o Google e autorizam.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
+import { getAuth, setPersistence, indexedDBLocalPersistence, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
+const firebaseConfig = { apiKey: 'AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE', authDomain: 'lb-gestao-clientes.firebaseapp.com', projectId: 'lb-gestao-clientes', storageBucket: 'lb-gestao-clientes.firebasestorage.app', messagingSenderId: '344033285587', appId: '1:344033285587:web:fbdae7d44eaf5bac760b26' };
+const ADMIN_EMAILS = ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br'];
+const API = 'https://lb-shopee-gmv.vercel.app/api/mcp?r=aprovar';
+const auth = getAuth(initializeApp(firebaseConfig));
+await setPersistence(auth, indexedDBLocalPersistence);
+const $ = (id) => document.getElementById(id);
+const q = Object.fromEntries(new URLSearchParams(location.search));
+const app = (q.client_name || 'um aplicativo').replace(/[<>&"]/g, '');
+const msg = (t, erro) => { $('msg').textContent = t; $('msg').className = 'msg' + (erro ? ' erro' : ''); };
+if (!q.client_id || !q.redirect_uri || !q.code_challenge) { $('txt').textContent = 'Link incompleto. Comece de novo pelo aplicativo.'; throw new Error('sem params'); }
+async function enviar(negar) {
+  $('ok').disabled = $('negar').disabled = true; msg(negar ? 'Negando…' : 'Autorizando…');
+  try {
+    const tk = await auth.currentUser.getIdToken();
+    const r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ ...q, negar: negar || undefined }) })).json();
+    if (!r.ok || !r.redirect) throw new Error(r.erro || 'não autorizou');
+    msg('Pronto! Voltando pro aplicativo…'); location.href = r.redirect;
+  } catch (e) { msg(e.message, true); $('ok').disabled = $('negar').disabled = false; }
+}
+$('ok').onclick = () => enviar(false);
+$('negar').onclick = () => enviar(true);
+$('google').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { msg(e.message, true); } };
+onAuthStateChanged(auth, (u) => {
+  $('quem').textContent = u ? `Entrou como ${u.email}` : '';
+  const pode = u && ADMIN_EMAILS.includes(String(u.email).toLowerCase());
+  $('entrar').hidden = !!pode; $('acoes').hidden = !pode; $('lista').hidden = false;
+  $('txt').innerHTML = '';
+  $('txt').append('O app ', Object.assign(document.createElement('b'), { textContent: app }), pode ? ' quer ler do sistema (só leitura, nada é alterado):' : ' quer ler do sistema. Só Lincoln e Carol podem autorizar — entre com o Google.');
+  if (u && !pode) msg('Essa conta não tem acesso.', true);
+});
+</script>
+</body>
+</html>
