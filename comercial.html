@@ -340,6 +340,7 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
     <div class="topo"><div><h2 id="tTit"></h2><div class="sub" id="tSub"></div></div><div class="dir"><button class="tema-mini" type="button" onclick="window.__lbTemaTrocar()" title="Modo claro/escuro" aria-label="Modo claro/escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span class="vivo">ao vivo</span></div></div>
     <div class="conteudo" id="conteudo">
       <section class="pg" id="pg-dia"></section>
+      <section class="pg" id="pg-hoje"></section>
       <section class="pg" id="pg-dash"></section>
       <section class="pg" id="pg-chat"></section>
       <section class="pg" id="pg-funil"></section>
@@ -399,6 +400,7 @@ const MOTIVOS = ['Não respondeu mais', 'Achou caro / sem dinheiro agora', 'Não
 
 const PAGINAS = {
   dia: { rot: 'Meu dia', sub: 'O que fazer agora', ic: 'sol', papeis: ['gestor', 'sdr', 'vendedor'] },
+  hoje: { rot: 'Atendidos hoje', sub: 'Todo mundo que você atendeu hoje e os retornos com hora', ic: 'rel', papeis: ['gestor', 'sdr', 'vendedor'] },
   dash: { rot: 'Dashboard', sub: 'KPIs, funil e gargalos do comercial', ic: 'grafico', papeis: ['gestor'] },
   chat: { rot: 'Atendimentos', sub: 'WhatsApp da LB', ic: 'chat', papeis: ['gestor', 'sdr', 'vendedor'] },
   funil: { rot: 'Funil', sub: 'CRM de leads', ic: 'funil', papeis: ['gestor', 'sdr', 'vendedor'] },
@@ -519,7 +521,7 @@ function badges() {
 let rT; function render() { clearTimeout(rT); rT = setTimeout(renderJa, 60); }
 function renderJa() {
   badges();
-  const f = { dia: rDia, dash: rDash, chat: rChat, funil: rFunil, agenda: rAgenda, resp: rResp, prec: rPrec, camp: rCamp, equipe: rEquipe }[S.pagina];
+  const f = { dia: rDia, hoje: rHoje, dash: rDash, chat: rChat, funil: rFunil, agenda: rAgenda, resp: rResp, prec: rPrec, camp: rCamp, equipe: rEquipe }[S.pagina];
   try { f && f(); } catch (e) { console.error(e); }
   if ($('#drawer').classList.contains('on') && S.fichaId) rFicha();
 }
@@ -688,7 +690,7 @@ function filaDia() {
   const L = vendas().filter(meuLead), h = hoje();
   const meusNovos = L.filter((l) => (l.stage || 'novo') === 'novo' && !(l.tentativas > 0)).sort((a, b) => M.criadoMs(b) - M.criadoMs(a));
   const novos = S.papel === 'gestor' ? meusNovos : meusNovos.filter((l) => !vendedor() || low(l.donoEmail) === S.email);
-  const retornos = L.filter((l) => M.ATIVAS.includes(l.stage || 'novo') && (l.stage || 'novo') !== 'novo' && l.proximoContato && l.proximoContato <= h).sort((a, b) => a.proximoContato.localeCompare(b.proximoContato));
+  const retornos = L.filter((l) => M.ATIVAS.includes(l.stage || 'novo') && (l.stage || 'novo') !== 'novo' && l.proximoContato && l.proximoContato <= h).sort((a, b) => a.proximoContato.localeCompare(b.proximoContato) || (a.proximoHora || '99').localeCompare(b.proximoHora || '99'));
   const negoc = L.filter((l) => l.stage === 'negociacao' || (l.stage === 'compareceu' && l.qualificado == null));
   // 30/10/2026: lead já tentado/em contato e sem data de retorno sumia da fila → bloco próprio (o mais esquecido primeiro)
   const ultAtiv = (l) => Math.max(M.ms(l.atualizadoEm), ...(l.atividades || []).map((a) => M.ms(a.quando)), M.criadoMs(l));
@@ -720,9 +722,32 @@ function rDia() {
     return prox.length ? bloco('Próximas reuniões — confirmação', 'o robô manda lembrete na véspera e 1h antes', prox, (l) => { const c = convDoLead(l); const r = l.reuniaoMarcada; const tel = String(l.whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return `<div class="item"><div class="av" style="background:var(--azul2);color:var(--azul)">${hora(r.inicio)}</div><div class="inf"><b data-ficha="${l.id}">${esc(l.nome)}</b><em>${M.diaBR(r.inicio) === h ? 'hoje' : 'amanhã'} às ${hora(r.inicio)} · com ${esc(r.comNome || '—')}</em><div>${confirmacaoTag(l)}</div></div><div class="ac">${tel ? `<a class="btn sm" href="tel:+55${tel}">Ligar</a>` : ''}${c ? `<button class="btn sm zap" data-conv="${c.id}">WhatsApp</button>` : ''}</div></div>`; }, '') : ''; })()}
   ${bloco('Leads novos — chamar agora', `meta: 1º contato em até ${S.metas.respostaMin} min`, f.novos, (l) => linhaLead(l, `<span class="tag ${Date.now() - M.criadoMs(l) < 30 * 60000 ? 've' : 'vm'}">chegou ${quando(M.criadoMs(l))}</span>`), 'Nenhum lead novo esperando. 👏', 'blkNovos')}
   ${bloco('WhatsApp esperando resposta', 'quem escreveu e ninguém respondeu', esp, (c) => { const l = leadDaConv(c); const u = [...(c.mensagens || [])].reverse().find((m) => m.de === 'lead'); return `<div class="item"><div class="av" style="background:#dcfce7;color:#166534">${esc(iniciais(c.nome || c.telefone))}</div><div class="inf"><b data-conv="${c.id}">${esc(c.nome || l?.nome || c.telefone || c.id)}</b><em>"${esc(String(u?.texto || '[' + (u?.tipo || 'mídia') + ']').slice(0, 120))}" · ${quando(u?.em)}</em></div><div class="ac"><button class="btn sm zap" data-conv="${c.id}">Responder</button></div></div>`; }, 'Nenhuma conversa esperando.', 'blkEsp')}
-  ${bloco('Retornos de hoje e atrasados', 'cadência e próximos contatos marcados', f.retornos, (l) => linhaLead(l, `<span class="tag ${l.proximoContato < h ? 'vm' : 'la'}">${l.proximoContato < h ? 'atrasado desde ' + brData(l.proximoContato) : 'hoje'}${l.cadencia && l.cadencia !== 'fim' ? ' · ' + esc(l.cadencia) : ''}</span>`), 'Nada atrasado.', 'blkRet')}
+  ${bloco('Retornos de hoje e atrasados', 'cadência e próximos contatos marcados', f.retornos, (l) => linhaLead(l, `<span class="tag ${l.proximoContato < h ? 'vm' : 'la'}">${l.proximoContato < h ? 'atrasado desde ' + brData(l.proximoContato) : 'hoje' + (l.proximoHora ? ' às ' + esc(l.proximoHora) : '')}${l.cadencia && l.cadencia !== 'fim' ? ' · ' + esc(l.cadencia) : ''}</span>`), 'Nada atrasado.', 'blkRet')}
   ${bloco('Em contato sem retorno marcado', 'ninguém marcou a próxima ligação — o mais esquecido primeiro', f.semRetorno, (l) => linhaLead(l, `<span class="tag la">${l.tentativas ? N(l.tentativas) + ' tentativa' + (l.tentativas > 1 ? 's' : '') : 'sem tentativa'} · último contato ${quando(Math.max(M.ms(l.atualizadoEm), ...(l.atividades || []).map((a) => M.ms(a.quando)), M.criadoMs(l)))}</span>`), 'Todo lead em contato tem retorno marcado.', 'blkSemRet')}
   ${!vendedor() || f.negoc.length ? bloco('Em negociação', 'compareceram e ainda não fecharam', f.negoc, (l) => linhaLead(l, `<span class="tag la">${l.compareceuEm ? 'reunião ' + brData(l.compareceuEm) : 'negociação'}</span>`), 'Ninguém em negociação.') : ''}`;
+}
+
+// ================= ATENDIDOS HOJE =================
+/* 07/12/2026 (Duda): aba com todo mundo que ela atendeu no dia + os "me retorna 18h" em ordem de hora — sem caderno */
+const TIPOS_CONTATO = ['nao_atendeu', 'whatsapp', 'respondeu', 'depois', 'sem_interesse', 'nota', 'etapa'];
+const ROT_CONTATO = { nao_atendeu: 'Ligou — não atendeu', whatsapp: 'WhatsApp', respondeu: 'Respondeu', depois: 'Pediu pra chamar depois', sem_interesse: 'Sem interesse', nota: 'Nota', etapa: 'Mudou de etapa' };
+function rHoje() {
+  const el = $('#pg-hoje'); if (!S.prontoLeads) { el.innerHTML = '<div class="carreg">Lendo o CRM…</div>'; return; }
+  const h = hoje(), agoraHM = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  const quem = S.hojeQuem || (gestor() ? 'todos' : 'eu'); const meu = (a) => quem === 'todos' || String(a.por || '').startsWith(S.nome);
+  const hm = (t) => new Date(M.ms(t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  const atendidos = vendas().map((l) => ({ l, ats: (l.atividades || []).filter((a) => TIPOS_CONTATO.includes(a.tipo) && M.diaBR(a.quando) === h && meu(a)) })).filter((x) => x.ats.length).sort((a, b) => M.ms(b.ats.at(-1).quando) - M.ms(a.ats.at(-1).quando));
+  const meusLeads = vendas().filter((l) => quem === 'todos' || meuLead(l) && (!vendedor() || low(l.donoEmail) === S.email) || (l.atividades || []).some((a) => String(a.por || '').startsWith(S.nome)));
+  const comHora = meusLeads.filter((l) => l.proximoContato === h && l.proximoHora && M.ATIVAS.includes(l.stage || 'novo')).sort((a, b) => a.proximoHora.localeCompare(b.proximoHora));
+  const retTag = (l) => l.proximoContato ? `<span class="tag ${l.proximoContato < h || (l.proximoContato === h && l.proximoHora && l.proximoHora <= agoraHM) ? 'vm' : 'la'}">retorno ${l.proximoContato === h ? 'hoje' : brData(l.proximoContato)}${l.proximoHora ? ' às ' + esc(l.proximoHora) : ''}</span>` : '<span class="tag">sem retorno marcado</span>';
+  const linha = (l, meio) => `<div class="item"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><b data-ficha="${l.id}" style="cursor:pointer">${esc(l.nome || 'Lead')}</b><em>${meio}</em></div></div>`;
+  el.innerHTML = `${gestor() ? `<div class="lin" style="margin-bottom:10px;gap:8px"><button class="btn sm ${quem === 'eu' ? 'pri' : ''}" data-hojequem="eu">Só os meus</button><button class="btn sm ${quem === 'todos' ? 'pri' : ''}" data-hojequem="todos">Equipe toda</button></div>` : ''}
+  <div class="card"><div class="bloco-cab"><b>Retornos com hora — hoje</b><span class="n">${comHora.length}</span><em>em ordem de hora · vermelho = já passou da hora</em></div>
+  ${comHora.length ? comHora.map((l) => linha(l, `${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(l.donoNome || '—') : ''}`)).join('') : '<div class="vazio">Nenhum retorno com hora pra hoje. Na ficha do lead, em Próximo contato, coloque a hora (ou no "Chamar depois" escreva ex: 18h).</div>'}</div>
+  <div class="card" style="margin-top:14px"><div class="bloco-cab"><b>Atendidos hoje</b><span class="n">${atendidos.length}</span><em>todo mundo com contato registrado hoje · o mais recente primeiro</em></div>
+  ${atendidos.length ? atendidos.map(({ l, ats }) => { const u = ats.at(-1); const nota = [...ats].reverse().find((a) => a.nota)?.nota || '';
+    return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">📝 ${esc(nota)}</span>` : ''}`); }).join('') : '<div class="vazio">Ninguém atendido hoje ainda.</div>'}</div>`;
+  el.querySelectorAll('[data-hojequem]').forEach((b) => (b.onclick = () => { S.hojeQuem = b.dataset.hojequem; rHoje(); }));
 }
 
 // ================= ATENDIMENTOS =================
@@ -1085,11 +1110,11 @@ function mudancaEtapa(l, stage, atividades, dono = { email: S.email, nome: S.nom
   if (!l.primeiraRespostaEm && de === 'novo') p.primeiraRespostaEm = agora;
   return p;
 }
-function aplicarAtividade(l, tipo, { nota = '', data = '', motivo = '' } = {}) {
+function aplicarAtividade(l, tipo, { nota = '', data = '', motivo = '', hora = '' } = {}) {
   const h = hoje(), agora = Date.now(); const a = { tipo, quando: agora, por: S.nome }; if (nota) a.nota = nota; if (data) a.data = data; if (motivo) a.motivo = motivo;
   const atividades = [...(l.atividades || []), a]; let p = { atividades, atualizadoEm: h };
-  if (tipo === 'nao_atendeu' || tipo === 'whatsapp') { p.tentativas = (l.tentativas || 0) + 1; const c = M.proximaCadencia(atividades); p.proximoContato = c.data || ''; p.cadencia = c.etapa; }
-  if (tipo === 'respondeu' || tipo === 'depois') { p.proximoContato = data || M.somaDias(h, 1); p.cadencia = null; if ((l.stage || 'novo') === 'novo') p.stage = 'contato'; }
+  if (tipo === 'nao_atendeu' || tipo === 'whatsapp') { p.tentativas = (l.tentativas || 0) + 1; const c = M.proximaCadencia(atividades); p.proximoContato = c.data || ''; p.cadencia = c.etapa; p.proximoHora = ''; }
+  if (tipo === 'respondeu' || tipo === 'depois') { p.proximoContato = data || M.somaDias(h, 1); p.proximoHora = hora || ''; p.cadencia = null; if ((l.stage || 'novo') === 'novo') p.stage = 'contato'; }
   if (tipo === 'sem_interesse') { p.stage = 'perdido'; p.motivoPerda = motivo || 'Não é o momento'; }
   if (p.stage && p.stage !== (l.stage || 'novo')) { const st = p.stage; Object.assign(p, mudancaEtapa(l, st, atividades)); }
   if (!l.primeiraRespostaEm && tipo !== 'nota') p.primeiraRespostaEm = agora;
@@ -1141,7 +1166,7 @@ function fichaHtml(l) {
   ${tv ? '' : `<h4>Etapa</h4><div class="etapas">${M.ETAPAS.map((e) => `<button data-etapa="${e.key}" class="${st === e.key ? 'on' : ''}" style="${st === e.key ? `background:${e.cor}` : ''}">${e.label}</button>`).join('')}</div>
   <h4>Contrato</h4><div class="lin" style="flex-wrap:wrap"><select id="fxTipoC" style="max-width:260px"><option value="">Tipo de contrato…</option>${TIPOS_CONTRATO.map((t) => `<option ${l.tipoContrato === t ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="text" inputmode="decimal" id="fxValorC" placeholder="Valor fixo/mês (R$)" value="${l.valorContrato ? esc(Number(l.valorContrato).toLocaleString('pt-BR')) : ''}" style="max-width:150px"><input type="text" inputmode="decimal" id="fxPctC" placeholder="% variável" value="${l.percentualVariavel ? esc(String(l.percentualVariavel).replace('.', ',')) : ''}" style="max-width:100px;${/variável/.test(l.tipoContrato || '') ? '' : 'display:none'}"></div>`}
   ${M.ATIVAS.includes(st) ? `<h4>Registrar contato</h4><div class="etapas"><button data-tent="nao_atendeu" data-id="${l.id}">Liguei — não atendeu</button><button data-tent="whatsapp" data-id="${l.id}">Mandei WhatsApp</button>${tv ? '' : `<button data-tent="respondeu" data-id="${l.id}">Respondeu</button><button data-tent="depois" data-id="${l.id}">Chamar depois</button><button data-tent="sem_interesse" data-id="${l.id}">Sem interesse</button>`}</div>
-  <h4>Próximo contato</h4><div class="lin">${tv ? `<b style="font-size:13px">${l.proximoContato ? brData(l.proximoContato) : '—'}</b>` : `<input type="date" id="fxProx" value="${esc(l.proximoContato || '')}" style="max-width:180px">`}${l.cadencia ? `<span class="tag">${esc(l.cadencia)}</span>` : ''}${l.tentativas ? `<span class="tag">${l.tentativas} tentativa(s)</span>` : ''}</div>` : ''}
+  <h4>Próximo contato</h4><div class="lin">${tv ? `<b style="font-size:13px">${l.proximoContato ? brData(l.proximoContato) + (l.proximoHora ? ' às ' + esc(l.proximoHora) : '') : '—'}</b>` : `<input type="date" id="fxProx" value="${esc(l.proximoContato || '')}" style="max-width:180px"><input type="time" id="fxHora" value="${esc(l.proximoHora || '')}" title="Hora do retorno (opcional) — aparece em Atendidos hoje" style="max-width:120px">`}${l.cadencia ? `<span class="tag">${esc(l.cadencia)}</span>` : ''}${l.tentativas ? `<span class="tag">${l.tentativas} tentativa(s)</span>` : ''}</div>` : ''}
   ${l.followup && M.ATIVAS.includes(st) ? `<h4>Follow-up automático</h4><div class="lin">${l.followup.enviados ? `<span class="tag az">${l.followup.enviados} de 9 mensagens</span>` : '<span class="tag">começa depois da 1ª ligação</span>'}${l.followup.ligacoes > 1 ? `<span class="tag la">${l.followup.ligacoes}ª ligação avisada</span>` : ''}${l.followup.foraDaJanela ? `<span class="tag vm" title="O lead não escreveu nas últimas 24h: o WhatsApp só deixa mandar template.">${l.followup.foraDaJanela} sem janela</span>` : ''}</div>` : ''}
   ${l.ia?.resumo || l.ia?.proximoPasso ? `<h4>Análise da IA</h4><div class="ia-box">${l.ia.resumo ? esc(l.ia.resumo) + '<br>' : ''}${l.ia.objecao ? `<b>Objeção:</b> ${esc(l.ia.objecao)}<br>` : ''}${l.ia.proximoPasso ? `<b>Próximo passo:</b> ${esc(l.ia.proximoPasso)}` : ''}</div>` : ''}
   <h4>Dados</h4>
@@ -1160,6 +1185,7 @@ function ligarFicha(root, l) {
   const incluirTag = async () => { const i = root.querySelector('#fxTag'); let t = i.value.trim().replace(/\s+/g, ' ').slice(0, 30); if (!t) return; t = todasTags().map(([x]) => x).find((x) => low(x) === low(t)) || t; i.value = ''; await updateDoc(doc(db, 'crmLeads', l.id), { etiquetas: arrayUnion(t), atualizadoEm: hoje() }).then(() => toast('Tag incluída.')).catch((e) => toast('Não incluiu: ' + e.message)); };
   if (root.querySelector('#fxTagOk')) root.querySelector('#fxTagOk').onclick = incluirTag; if (root.querySelector('#fxTag')) root.querySelector('#fxTag').onkeydown = (k) => { if (k.key === 'Enter') { k.preventDefault(); incluirTag(); } };
   root.querySelectorAll('[data-tagrm]').forEach((b) => (b.onclick = () => updateDoc(doc(db, 'crmLeads', l.id), { etiquetas: arrayRemove(b.dataset.tagrm), atualizadoEm: hoje() }).catch((e) => toast('Não tirou: ' + e.message))));
+  const hx = root.querySelector('#fxHora'); if (hx) hx.onchange = () => updateDoc(doc(db, 'crmLeads', l.id), { proximoHora: hx.value || '', ...(hx.value && !l.proximoContato ? { proximoContato: hoje() } : {}), atualizadoEm: hoje() }).then(() => toast(hx.value ? 'Retorno às ' + hx.value + ' salvo.' : 'Hora tirada.')).catch((e) => toast(e.message));
   const px = root.querySelector('#fxProx'); if (px) px.onchange = () => updateDoc(doc(db, 'crmLeads', l.id), { proximoContato: px.value, cadencia: null, atualizadoEm: hoje() }).then(() => toast('Próximo contato salvo.')).catch((e) => toast(e.message));
   /* 25/11/2026 (Lincoln): o Guilherme chamou um lead que caiu pra Duda → ele mesmo assume (Novo/Em contato) e o lead vai pra Em contato */
   const as = root.querySelector('#fxAssumir'); if (as) as.onclick = () => { const de = l.donoNome || l.donoEmail || '—'; const novo = (l.stage || 'novo') === 'novo';
@@ -1346,12 +1372,22 @@ async function acaoReuniao(l, a) {
     if (a === 'desmarcar') { if (!confirm(`Desmarcar a reunião de ${l.nome}? O evento sai da agenda e o lead recebe o cancelamento.`)) return; if (l.reuniaoMarcada?.eventoId) await calWeb('apagar', { id: l.reuniaoMarcada.eventoId }); await updateDoc(doc(db, 'crmLeads', l.id), { reuniaoMarcada: null, atividades: [...(l.atividades || []), { tipo: 'nota', quando: Date.now(), por: S.nome, nota: 'Reunião desmarcada.' }], atualizadoEm: hoje() }); S.agenda = null; carregarAgenda(); toast('Reunião desmarcada.'); }
   } catch (e) { toast('Erro: ' + e.message); }
 }
+// "08/12 18h", "18h", "18:30", "08/12" → { data: 'AAAA-MM-DD', hora: 'HH:MM' | '' }
+function lerRetorno(txt) {
+  const t = String(txt || '').trim().toLowerCase(); let data = '', hora = '';
+  const md = t.match(/(\d{1,2})\/(\d{1,2})/); if (md) { const ano = hoje().slice(0, 4); data = `${ano}-${md[2].padStart(2, '0')}-${md[1].padStart(2, '0')}`; if (data < M.somaDias(hoje(), -60)) data = `${Number(ano) + 1}${data.slice(4)}`; }
+  const resto = md ? t.replace(md[0], ' ') : t; const mh = resto.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/) || (!md && resto.match(/^\s*(\d{1,2})\s*$/));
+  if (mh && Number(mh[1]) < 24) hora = `${mh[1].padStart(2, '0')}:${String(mh[2] || '00').padStart(2, '0')}`;
+  if (!data && !hora) return null; return { data: data || hoje(), hora };
+}
 async function tentativa(id, tipo) {
   const l = S.leads.find((x) => x.id === id); if (!l) return; const o = {};
   if (travado(l) && !['nao_atendeu', 'whatsapp'].includes(tipo)) { avisoTravado(); return; }
-  if (tipo === 'depois') { const d = prompt('Chamar quando? (dd/mm)', brData(M.somaDias(hoje(), 7))); if (!d) return; const [dd, mm] = d.split('/'); o.data = `${hoje().slice(0, 4)}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`; }
+  if (tipo === 'depois') { const d = prompt('Chamar quando? (dd/mm e, se quiser, a hora — ex: 08/12 18h · ou só 18h pra hoje)', brData(M.somaDias(hoje(), 7))); if (!d) return;
+    /* 07/12/2026 (Duda): "me retorna 18h" vira dado (proximoHora) em vez de ficar só na observação */
+    const r = lerRetorno(d); if (!r) { toast('Não entendi a data. Use dd/mm ou 18h.'); return; } o.data = r.data; o.hora = r.hora; }
   if (tipo === 'sem_interesse') { o.motivo = await perguntarMotivo(l); if (!o.motivo) return; }
-  try { const p = aplicarAtividade(l, tipo, o); await updateDoc(doc(db, 'crmLeads', id), p); toast(`Registrado${p.proximoContato ? ' · próximo contato ' + brData(p.proximoContato) + (p.cadencia ? ` (${p.cadencia})` : '') : ''}.`); } catch (e) { toast('Não registrou: ' + e.message); }
+  try { const p = aplicarAtividade(l, tipo, o); await updateDoc(doc(db, 'crmLeads', id), p); toast(`Registrado${p.proximoContato ? ' · próximo contato ' + brData(p.proximoContato) + (p.proximoHora ? ' às ' + p.proximoHora : '') + (p.cadencia ? ` (${p.cadencia})` : '') : ''}.`); } catch (e) { toast('Não registrou: ' + e.message); }
 }
 
 // ================= AGENDA =================
