@@ -6530,7 +6530,7 @@ function ljNovaHtml(){const n=lj.aj.nova;
     <div class="lj-nova-mps"><span class="on">${mpIco('shopee',15)} Shopee</span>
       ${ljAjLinha()?.tt?`<label><input type="checkbox" ${n.tt!==false?'checked':''} onchange="window.__ljNovaCampo('tt',this.checked)">${mpIco('tiktok',15)} TikTok</label>`:''}
       ${ljAjLinha()?.ml?`<label><input type="checkbox" ${n.ml!==false?'checked':''} onchange="window.__ljNovaCampo('ml',this.checked)">${mpIco('ml',15)} Mercado Livre</label>`:''}</div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-gold btn-sm" id="ljNovaBtn" onclick="window.__ljNovaCriar()" ${isLincoln()?'':'disabled title="Só Lincoln e Carol"'}>Criar</button><button class="btn btn-ghost btn-sm" onclick="window.__ljNovaCampo('fechar',0,true)">Cancelar</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-gold btn-sm" id="ljNovaBtn" onclick="window.__ljNovaCriar()" ${podeProdutos()?'':'disabled title="Só Lincoln, Carol e Lídia"'}>Criar</button><button class="btn btn-ghost btn-sm" onclick="window.__ljNovaCampo('fechar',0,true)">Cancelar</button></div>
     <small class="lj-sub" style="display:block;margin-top:6px">TikTok: os SKUs novos passam pela análise da TikTok (a versão de hoje continua à venda). Mercado Livre: 1 anúncio novo por tamanho, na mesma família, validado antes de publicar.</small></div>`;}
 window.__ljNovaCampo=(k,v,render)=>{const n=lj.aj?.nova;if(!n)return;if(k==='fechar'){lj.aj.nova=null;ljRender();return;}n[k]=v;n.erro=null;if(render)ljRender();};
 window.__ljNovaAbrir=async()=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);const s=ljAjLinha()?.sh;if(!c||!s)return;
