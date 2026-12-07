@@ -41,7 +41,7 @@ service cloud.firestore {
 
     // Tudo do sistema: equipe — MENOS financeiro, RH e gastos pessoais
     match /{colecao}/{resto=**} {
-      allow read, write: if equipe() && !(colecao in ['financeiroLB', 'colaboradoras', 'gastosFixos', 'gastosHistorico', 'lbMarketing', 'crmLeads', 'conteudoLB', 'cofre', 'cofreAcessos', 'cofreLog', 'mcpTokens', 'mcpCodigos', 'mcpClientes']);
+      allow read, write: if equipe() && !(colecao in ['financeiroLB', 'colaboradoras', 'gastosFixos', 'gastosHistorico', 'lbMarketing', 'crmLeads', 'conteudoLB', 'cofre', 'cofreAcessos', 'cofreLog', 'mcpTokens', 'mcpCodigos', 'mcpClientes', 'mcpPendentes']);
       // mcp* (07/12/2026): acessos do conector MCP (Muse/Claude) — só o servidor (admin) lê e grava; ninguém pelo navegador
     }
     // Financeiro da LB e RH: só Lincoln e Carol
