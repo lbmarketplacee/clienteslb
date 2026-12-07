@@ -5,9 +5,11 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 
 const API = 'https://lb-shopee-gmv.vercel.app/api/assistente';
 const EQUIPE = ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br', 'lidia@lbmarketplace.com.br'];
-const S = { id: null, enviando: false, aberto: false, user: null };
+const S = { id: null, enviando: false, aberto: false, user: null, tarefa: null, vistos: new Set(), poll: null };
+const ADMINS = ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br'];
+const ehAdmin = () => ADMINS.includes(String(S.user?.email || '').toLowerCase());
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const ROT = { buscar_conhecimento: 'consultou a base', faturamento_hoje: 'faturamento de hoje', faturamento_cliente: 'faturamento do cliente', resumo_operacao: 'resumo da operação', listar_clientes: 'clientes', buscar_produto: 'buscou produto', consultar_pedido: 'consultou pedido', ler_cliente: 'leu a ficha', planejar_alteracao: 'planejou alteração', ler_firestore: 'leu o banco', web_search: 'pesquisou na web' };
+const ROT = { buscar_conhecimento: 'consultou a base', faturamento_hoje: 'faturamento de hoje', faturamento_cliente: 'faturamento do cliente', resumo_operacao: 'resumo da operação', listar_clientes: 'clientes', buscar_produto: 'buscou produto', consultar_pedido: 'consultou pedido', ler_cliente: 'leu a ficha', planejar_alteracao: 'planejou alteração', ler_firestore: 'leu o banco', web_search: 'pesquisou na web', propor_tarefa: 'propôs tarefa pro Executor' };
 
 // markdown simples (seguro: escapa tudo antes)
 function md(t) {
@@ -47,6 +49,18 @@ const CSS = `
 .as-plano pre{white-space:pre-wrap;font:12.5px/1.45 var(--ds-font);margin:0 0 8px;max-height:220px;overflow:auto}
 .as-plano button,.as-limite button{background:var(--ds-accent);color:var(--ds-on-accent);border:0;border-radius:var(--ds-radius-sm);padding:8px 14px;font:600 13px var(--ds-font);cursor:pointer}
 .as-plano button:disabled{opacity:.5;cursor:default}
+.as-tarefa{align-self:stretch;border:1px solid var(--ds-accent);border-radius:var(--ds-radius-sm);padding:10px 12px;font-size:13px;background:var(--ds-surface)}
+.as-tarefa b{display:block;margin-bottom:4px}
+.as-tarefa pre{white-space:pre-wrap;font:12.5px/1.45 var(--ds-font);margin:0 0 8px;max-height:160px;overflow:auto;color:var(--ds-text-2)}
+.as-tarefa button,.as-ok button{background:var(--ds-accent);color:var(--ds-on-accent);border:0;border-radius:var(--ds-radius-sm);padding:8px 14px;font:600 13px var(--ds-font);cursor:pointer;margin-right:6px}
+.as-tarefa button:disabled,.as-ok button:disabled{opacity:.5;cursor:default}
+.as-ok button.neg{background:var(--ds-surface-2);color:var(--ds-text);border:1px solid var(--ds-border)}
+.as-ok{align-self:stretch;border:1px solid var(--ds-warn);border-radius:var(--ds-radius-sm);padding:10px 12px;font-size:13px}
+.as-ok code{display:block;white-space:pre-wrap;margin:6px 0 8px;font-size:12px}
+.as-fer{align-self:flex-start;font-size:12px;color:var(--ds-text-3);font-family:var(--ds-font-mono,monospace);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#asStatus{display:none;padding:7px 14px;border-bottom:1px solid var(--ds-border);font-size:12.5px;color:var(--ds-text-2);align-items:center;gap:8px}
+#asStatus.on{display:flex}#asStatus span{flex:1}
+#asStatus button{background:none;border:1px solid var(--ds-border);color:var(--ds-text-2);border-radius:var(--ds-radius-sm);padding:3px 8px;font:500 12px var(--ds-font);cursor:pointer}
 .as-pens{align-self:flex-start;color:var(--ds-text-3);font-size:13px}
 .as-erro{align-self:stretch;color:var(--ds-neg);font-size:13px}
 .as-limite{align-self:stretch;border:1px solid var(--ds-neg);border-radius:var(--ds-radius-sm);padding:10px 12px;font-size:13px}
@@ -73,13 +87,17 @@ function montar() {
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
   const btn = document.createElement('button'); btn.id = 'asBtn'; btn.title = 'Assistente LB'; btn.setAttribute('aria-label', 'Assistente LB'); btn.innerHTML = ICONE;
   const p = document.createElement('div'); p.id = 'asPainel';
-  p.innerHTML = `<div class="as-cab"><b>Assistente LB</b><button id="asNova" title="Nova conversa">Nova</button><button id="asVerHist" title="Conversas anteriores">Conversas</button><button id="asFechar" aria-label="Fechar">✕</button></div>
-  <div id="asHist"></div><div id="asMsgs"></div>
+  p.innerHTML = `<div class="as-cab"><b>Assistente LB</b><button id="asNova" title="Nova conversa">Nova</button><button id="asVerHist" title="Conversas anteriores">Conversas</button><button id="asVerTar" title="Tarefas do Executor LB na nuvem" style="display:none">Tarefas</button><button id="asFechar" aria-label="Fechar">✕</button></div>
+  <div id="asStatus"><span></span><button id="asParar">Parar</button><button id="asSair">Sair</button></div><div id="asHist"></div><div id="asMsgs"></div>
   <div class="as-rod"><textarea id="asTxt" rows="1" placeholder="Pergunte qualquer coisa da LB ou do ERP…"></textarea><button id="asEnviar">Enviar</button></div>`;
   document.body.append(btn, p);
   btn.onclick = () => { S.aberto = !S.aberto; p.classList.toggle('on', S.aberto); if (S.aberto) { if (!document.getElementById('asMsgs').children.length) vazio(); document.getElementById('asTxt').focus(); } };
   p.querySelector('#asFechar').onclick = () => { S.aberto = false; p.classList.remove('on'); };
-  p.querySelector('#asNova').onclick = () => { S.id = null; document.getElementById('asHist').classList.remove('on'); vazio(); };
+  p.querySelector('#asNova').onclick = () => { sairTarefa(); S.id = null; document.getElementById('asHist').classList.remove('on'); vazio(); };
+  if (ehAdmin()) p.querySelector('#asVerTar').style.display = '';
+  p.querySelector('#asVerTar').onclick = listaTarefas;
+  p.querySelector('#asSair').onclick = () => { sairTarefa(); vazio(); };
+  p.querySelector('#asParar').onclick = async () => { if (!S.tarefa) return; try { await api('tarefa_parar', { id: S.tarefa }); add('Pedido de parar enviado.', 'as-m as-nota'); } catch (e) { add(esc(e.message), 'as-erro'); } };
   p.querySelector('#asVerHist').onclick = historico;
   const ta = p.querySelector('#asTxt');
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; };
@@ -126,6 +144,11 @@ function contexto() {
 async function enviar(txt, forcar) {
   const ta = document.getElementById('asTxt');
   const texto = String(txt ?? ta.value).trim(); if (!texto || S.enviando) return;
+  if (S.tarefa) { // dentro de uma tarefa: a mensagem vai pro Executor
+    ta.value = ''; ta.oninput();
+    try { const r = await api('tarefa_msg', { id: S.tarefa, texto }); if (!r.ok) add(esc(r.erro), 'as-erro'); else puxar(); } catch (e) { add(esc(e.message), 'as-erro'); }
+    return;
+  }
   if (!forcar) { if (caixa().querySelector('.as-vazio')) caixa().innerHTML = ''; add(esc(texto).replace(/\n/g, '<br>'), 'as-m as-eu'); ta.value = ''; ta.oninput(); }
   S.enviando = true; document.getElementById('asEnviar').disabled = true;
   const t0 = Date.now(); const pens = add('Pensando…', 'as-pens');
@@ -141,10 +164,69 @@ async function enviar(txt, forcar) {
     S.id = r.id;
     for (const m of r.respostas || []) if (m.texto || m.usou?.length) add(msgIa(m), 'as-m as-ia');
     for (const pl of r.planos || []) plano(pl);
+    for (const tf of r.tarefas || []) cartaoTarefa(tf);
     if (r.recusou) add('A IA não quis responder isso.', 'as-erro');
     if (r.incompleto) add('Parei no meio (tempo). Mande "continua" que eu sigo.', 'as-m as-nota');
   } catch (e) { add(esc(e.message), 'as-erro'); }
   finally { clearInterval(tic); pens.remove(); S.enviando = false; document.getElementById('asEnviar').disabled = false; }
+}
+
+// ===== Executor LB (agente na nuvem) =====
+function cartaoTarefa(tf) {
+  const d = add(`<b>Tarefa pro Executor LB: ${esc(tf.titulo)}</b><pre>${esc(tf.pedido)}</pre><div style="font-size:12px;color:var(--ds-text-3);margin-bottom:8px">Repositórios: ${esc((tf.repos || []).join(', '))} · limite US$ 15 por tarefa</div><button>Executar na nuvem</button>`, 'as-tarefa');
+  const b = d.querySelector('button');
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = 'Começando…';
+    try {
+      const r = await api('tarefa_criar', { titulo: tf.titulo, pedido: tf.pedido, repos: tf.repos, conversa: S.id });
+      if (!r.ok) { add(esc(r.erro), 'as-erro'); b.disabled = false; b.textContent = 'Executar na nuvem'; return; }
+      b.textContent = 'Rodando'; abrirTarefa(r.id);
+    } catch (e) { add(esc(e.message), 'as-erro'); b.disabled = false; b.textContent = 'Executar na nuvem'; }
+  };
+}
+const STATUS = { running: 'trabalhando…', rescheduling: 'retomando…', end_turn: 'terminou — pode mandar mais coisa', requires_action: 'esperando o seu OK', budget_reached: 'parou no limite de gasto', terminated: 'encerrada', idle: 'parada' };
+function sairTarefa() { S.tarefa = null; clearTimeout(S.poll); S.poll = null; document.getElementById('asStatus')?.classList.remove('on'); }
+function abrirTarefa(id) {
+  sairTarefa(); document.getElementById('asHist').classList.remove('on');
+  S.tarefa = id; S.vistos = new Set(); caixa().innerHTML = '';
+  const st = document.getElementById('asStatus'); st.classList.add('on'); st.querySelector('span').textContent = 'Executor LB · carregando…';
+  puxar();
+}
+function itemTarefa(x) {
+  if (x.tipo === 'msg') return add(md(x.texto), 'as-m as-ia');
+  if (x.tipo === 'eu') return add(esc(x.texto.replace(/<contexto>[\s\S]*?<\/contexto>\s*/g, '')).replace(/\n/g, '<br>'), 'as-m as-eu');
+  if (x.tipo === 'erro') return add(esc(x.texto), 'as-erro');
+  if (x.tipo === 'ferramenta' && x.pedeOk && !x.respondido) {
+    const d = add(`Pede o seu OK pra: <b>${esc(x.nome)}</b><code>${esc(x.det)}</code><button>Permitir</button><button class="neg">Negar</button>`, 'as-ok');
+    const [sim, nao] = d.querySelectorAll('button');
+    const responder = async (permitir) => { sim.disabled = nao.disabled = true; try { const r = await api('tarefa_ok', { id: S.tarefa, tool_use_id: x.id, permitir }); (permitir ? sim : nao).textContent = r.ok ? (permitir ? 'Permitido' : 'Negado') : 'Não deu'; puxar(); } catch (e) { add(esc(e.message), 'as-erro'); sim.disabled = nao.disabled = false; } };
+    sim.onclick = () => responder(true); nao.onclick = () => responder(false);
+    return d;
+  }
+  if (x.tipo === 'ferramenta') return add(esc(`${x.nome}${x.det ? ' · ' + x.det : ''}`), 'as-fer');
+  return null;
+}
+async function puxar() {
+  const id = S.tarefa; if (!id) return; clearTimeout(S.poll);
+  try {
+    const r = await api('tarefa', null, { id });
+    if (S.tarefa !== id) return;
+    if (!r.ok) { add(esc(r.erro), 'as-erro'); return; }
+    for (const x of r.itens || []) { if (S.vistos.has(x.id) || !x.id) continue; S.vistos.add(x.id); itemTarefa(x); }
+    const custo = r.custoUSD != null ? ` · US$ ${r.custoUSD.toFixed(2)} de ${r.orcamentoUSD}` : '';
+    document.querySelector('#asStatus span').textContent = `Executor LB · ${esc(r.titulo)} · ${STATUS[r.status] || r.status}${custo}`;
+    const ativo = ['running', 'rescheduling', 'requires_action'].includes(r.status);
+    S.poll = setTimeout(puxar, ativo ? 4000 : 20000);
+  } catch (e) { if (S.tarefa === id) S.poll = setTimeout(puxar, 10000); }
+}
+async function listaTarefas() {
+  const h = document.getElementById('asHist');
+  h.classList.add('on'); h.innerHTML = '<div class="as-pens" style="padding:10px">Carregando…</div>';
+  try {
+    const r = await api('tarefas');
+    h.innerHTML = (r.tarefas || []).map((c) => `<button data-id="${esc(c.id)}">${esc(c.titulo)}<em>${new Date(c.criadoEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${esc(STATUS[c.status] || c.status)}</em></button>`).join('') || '<div class="as-vazio" style="padding:10px">Nenhuma tarefa ainda. Peça no chat algo de código ou várias etapas que o assistente propõe a tarefa.</div>';
+    h.querySelectorAll('[data-id]').forEach((b) => (b.onclick = () => abrirTarefa(b.dataset.id)));
+  } catch (e) { h.innerHTML = `<div class="as-erro" style="padding:10px">${esc(e.message)}</div>`; }
 }
 
 async function historico() {
@@ -158,7 +240,7 @@ async function historico() {
   } catch (e) { h.innerHTML = `<div class="as-erro" style="padding:10px">${esc(e.message)}</div>`; }
 }
 async function abrir(id) {
-  document.getElementById('asHist').classList.remove('on');
+  sairTarefa(); document.getElementById('asHist').classList.remove('on');
   caixa().innerHTML = '<div class="as-pens">Abrindo…</div>';
   try {
     const r = await api('abrir', null, { id });
