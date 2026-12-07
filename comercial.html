@@ -734,7 +734,8 @@ const ROT_CONTATO = { nao_atendeu: 'Ligou — não atendeu', whatsapp: 'WhatsApp
 function rHoje() {
   const el = $('#pg-hoje'); if (!S.prontoLeads) { el.innerHTML = '<div class="carreg">Lendo o CRM…</div>'; return; }
   const h = hoje(), agoraHM = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-  const quem = S.hojeQuem || (gestor() ? 'todos' : 'eu'); const meu = (a) => quem === 'todos' || String(a.por || '').startsWith(S.nome);
+  const quem = S.hojeQuem || (gestor() ? 'todos' : 'eu'); const meu = (a) => !/^(rob[oô]|ia\b|sistema)/i.test(String(a.por || '')) && (quem === 'todos' || String(a.por || '').startsWith(S.nome));
+  const notaAuto = /^(Lead ficou com|Responsável:|.*assumiu o lead|Follow-up|Lembrete da reunião)/i;
   const hm = (t) => new Date(M.ms(t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
   const atendidos = vendas().map((l) => ({ l, ats: (l.atividades || []).filter((a) => TIPOS_CONTATO.includes(a.tipo) && M.diaBR(a.quando) === h && meu(a)) })).filter((x) => x.ats.length).sort((a, b) => M.ms(b.ats.at(-1).quando) - M.ms(a.ats.at(-1).quando));
   const meusLeads = vendas().filter((l) => quem === 'todos' || meuLead(l) && (!vendedor() || low(l.donoEmail) === S.email) || (l.atividades || []).some((a) => String(a.por || '').startsWith(S.nome)));
@@ -745,7 +746,7 @@ function rHoje() {
   <div class="card"><div class="bloco-cab"><b>Retornos com hora — hoje</b><span class="n">${comHora.length}</span><em>em ordem de hora · vermelho = já passou da hora</em></div>
   ${comHora.length ? comHora.map((l) => linha(l, `${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(l.donoNome || '—') : ''}`)).join('') : '<div class="vazio">Nenhum retorno com hora pra hoje. Na ficha do lead, em Próximo contato, coloque a hora (ou no "Chamar depois" escreva ex: 18h).</div>'}</div>
   <div class="card" style="margin-top:14px"><div class="bloco-cab"><b>Atendidos hoje</b><span class="n">${atendidos.length}</span><em>todo mundo com contato registrado hoje · o mais recente primeiro</em></div>
-  ${atendidos.length ? atendidos.map(({ l, ats }) => { const u = ats.at(-1); const nota = [...ats].reverse().find((a) => a.nota)?.nota || '';
+  ${atendidos.length ? atendidos.map(({ l, ats }) => { const u = ats.at(-1); const nota = [...ats].reverse().find((a) => a.nota && !notaAuto.test(a.nota))?.nota || '';
     return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">📝 ${esc(nota)}</span>` : ''}`); }).join('') : '<div class="vazio">Ninguém atendido hoje ainda.</div>'}</div>`;
   el.querySelectorAll('[data-hojequem]').forEach((b) => (b.onclick = () => { S.hojeQuem = b.dataset.hojequem; rHoje(); }));
 }
