@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central do Cliente · LB Marketplace</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LB Central">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Central do Cliente (08/12/2026, Lincoln: "cliente pedir sem ser no grupo do WhatsApp, no sistema LB, bem top e
+     personalizada, com tópicos"). Link por loja: central.html?t=<clientes.linkProdutosToken>. API: pedido-produto
+     acao=central | central_pedir | precos_lista | foto. Estoque/preço/produto novo abrem os links que já existem.
+     Todo pedido vira TAREFA pro responsável da loja — nada muda na loja sozinho. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lb-design.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--ds-bg);color:var(--ds-text);font-family:var(--ds-font);font-size:15px;line-height:1.5}
+.hidden{display:none!important}
+.top{background:var(--ds-surface);border-bottom:1px solid var(--ds-border)}
+.top .in{max-width:720px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.marca i{font-style:normal;width:30px;height:30px;border-radius:8px;border:1px solid var(--ds-border-strong);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ds-accent)}
+.top .loja{margin-left:auto;text-align:right;font-size:12.5px;color:var(--ds-text-3);line-height:1.3}
+.top .loja b{display:block;color:var(--ds-text);font-size:14px;font-weight:600}
+main{max-width:720px;margin:0 auto;padding:24px 16px 90px}
+.ola h1{font-size:25px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+.ola p{margin:0;color:var(--ds-text-2)}
+.info{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px}
+.pill{font-size:12.5px;border:1px solid var(--ds-border);background:var(--ds-surface);border-radius:999px;padding:4px 11px;color:var(--ds-text-2)}
+.pill b{color:var(--ds-text);font-weight:600}
+h2.sec{font-size:13px;font-weight:600;color:var(--ds-text-3);margin:26px 0 10px;letter-spacing:.01em}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.top-card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:14px;padding:16px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;gap:10px;box-shadow:var(--ds-shadow);min-height:118px}
+.top-card:hover{background:var(--ds-hover)}
+.top-card:active{transform:scale(.985)}
+.top-card .ic{width:38px;height:38px;border-radius:10px;background:var(--ds-accent-soft);color:var(--ds-accent);display:inline-flex;align-items:center;justify-content:center}
+.top-card .ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-card b{font-size:14.5px;font-weight:600;line-height:1.25}
+.top-card small{font-size:12.5px;color:var(--ds-text-2);line-height:1.35}
+.top-card.destaque{border-color:var(--ds-accent)}
+.lista{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:14px;overflow:hidden}
+.ped{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ds-border)}
+.ped:last-child{border-bottom:0}
+.ped .t{flex:1;min-width:0;font-size:14px}
+.ped .t small{display:block;color:var(--ds-text-3);font-size:12px}
+.st{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid var(--ds-border)}
+.st.recebido{color:var(--ds-text-2)}
+.st.andamento{color:var(--ds-warn);border-color:var(--ds-warn)}
+.st.feito{color:var(--ds-pos);border-color:var(--ds-pos)}
+.vazio{padding:18px 14px;color:var(--ds-text-3);font-size:13.5px;text-align:center}
+.dica{margin-top:22px;font-size:13px;color:var(--ds-text-2);border-left:2px solid var(--ds-accent);padding:2px 0 2px 12px}
+/* folha do pedido */
+.fundo{position:fixed;inset:0;background:var(--ds-text);opacity:.35;z-index:20}
+.folha{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--ds-surface);border-radius:18px 18px 0 0;z-index:21;box-shadow:var(--ds-shadow-pop);padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:720px){.folha{left:50%;transform:translateX(-50%);width:680px;bottom:auto;top:6vh;border-radius:18px;max-height:88vh}}
+.folha .cab{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.folha .cab h3{margin:0;font-size:18px;font-weight:600;flex:1}
+.x{border:1px solid var(--ds-border);background:var(--ds-surface);color:var(--ds-text);border-radius:9px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.folha .sub{margin:0 0 14px;color:var(--ds-text-2);font-size:13.5px}
+label.l{display:block;font-weight:500;font-size:13.5px;margin:16px 0 6px}
+label.l .op{font-weight:400;color:var(--ds-text-3)}
+input[type=text],input[type=search],textarea{width:100%;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);padding:11px 12px;font:inherit;font-size:16px;background:var(--ds-surface);color:var(--ds-text)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--ds-accent);border-color:var(--ds-accent)}
+.opcoes{display:flex;gap:6px;flex-wrap:wrap}
+.opcoes button{border:1px solid var(--ds-border);background:var(--ds-surface);color:var(--ds-text);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.opcoes button.on{border-color:var(--ds-accent);background:var(--ds-accent-soft);color:var(--ds-accent-text);font-weight:600}
+.prods{max-height:300px;overflow:auto;border:1px solid var(--ds-border);border-radius:12px;margin-top:8px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--ds-border);cursor:pointer}
+.pr:last-child{border-bottom:0}
+.pr img,.pr .sf{width:40px;height:52px;border-radius:7px;object-fit:cover;background:var(--ds-surface-2);flex:none}
+.pr .n{flex:1;min-width:0;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr .ck{width:22px;height:22px;border-radius:6px;border:1px solid var(--ds-border-strong);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--ds-on-accent)}
+.pr.on{background:var(--ds-accent-soft)}
+.pr.on .ck{background:var(--ds-accent);border-color:var(--ds-accent)}
+.carreg{padding:16px;color:var(--ds-text-3);font-size:13px;text-align:center}
+.escolhidos{font-size:12.5px;color:var(--ds-text-2);margin-top:6px}
+.fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fotos img{width:58px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--ds-border)}
+.addft{width:58px;height:74px;border:1px dashed var(--ds-border-strong);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--ds-text-3);font-size:22px;cursor:pointer}
+.aviso{font-size:13px;border:1px solid var(--ds-warn);color:var(--ds-warn);border-radius:10px;padding:9px 12px;margin-top:12px}
+.bt{border:1px solid var(--ds-border);border-radius:12px;padding:15px;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer;background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent);width:100%;margin-top:18px}
+.bt:disabled{opacity:.55;cursor:default}
+.erro{color:var(--ds-neg);font-size:13.5px;margin-top:10px}
+.ok-box{text-align:center;padding:20px 6px}
+.ok-box .sel{width:56px;height:56px;border-radius:50%;border:2px solid var(--ds-pos);color:var(--ds-pos);display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:10px}
+.ok-box h3{margin:0 0 6px;font-size:19px}
+.ok-box p{margin:0;color:var(--ds-text-2)}
+.inval{max-width:440px;margin:60px auto;text-align:center;color:var(--ds-text-2)}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="marca"><i>LB</i><span id="tMarca">Central do Cliente</span></div><div class="loja"><span id="tLojaL">Loja</span><b id="tLoja">…</b></div></div></div>
+<main id="app"><div class="carreg" id="carreg">Carregando…</div></main>
+<div id="camada"></div>
+
+<script>
+const API='https://lb-shopee-gmv.vercel.app/api/pedido-produto';
+const T=new URLSearchParams(location.search).get('t')||'';
+const SITE='https://sistema.lbmarketplace.com.br/';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,CAT=null,CAT_ERRO='',IDI='pt';
+const TX={pt:{
+  marca:'Central do Cliente',loja:'Loja',ola:'O que você precisa hoje? Escolha um tópico e a equipe LB resolve, sem precisar mandar no grupo.',
+  atend:'Sua responsável',mps:'Marketplaces',topicos:'O que você quer fazer',meus:'Meus pedidos',nenhum:'Você ainda não fez nenhum pedido por aqui.',
+  st:{recebido:'Recebido',andamento:'Em andamento',feito:'Feito'},
+  dica:'Dica: salve esta página na tela inicial do celular (no iPhone: Compartilhar → Adicionar à Tela de Início; no Android: menu ⋮ → Adicionar à tela inicial). Ela vira um ícone igual a um aplicativo.',
+  t:{estoque:['Atualizar estoque','Quantidade de cada cor e tamanho'],preco:['Preço e quanto receber','Diga quanto quer receber por peça'],novo:['Cadastrar produto novo','Fotos, cores, tamanhos e preço'],
+     pausar:['Pausar ou excluir produto','Tirar do ar, voltar ou apagar'],anuncio:['Mudar foto ou anúncio','Foto, título ou descrição'],pedido:['Problema com pedido','Envio, troca, cliente reclamando'],
+     promocao:['Promoção ou campanha','Data especial, queima de estoque'],outro:['Outra coisa ou dúvida','Fale com a equipe'],ml:['Conectar Mercado Livre','Liga sua conta do ML ao sistema']},
+  acao:'O que fazer com o produto?',acoes:{pausar:'Pausar',reativar:'Reativar',excluir:'Excluir'},
+  excluirAviso:'Excluir apaga o anúncio e não tem volta (perde vendas e avaliações). Se for só falta de estoque, prefira pausar.',
+  prods:'Quais produtos?',busca:'Buscar pelo nome…',carregando:'Carregando seus produtos (na primeira vez pode levar até 1 minuto)…',
+  semProd:'Não achou? Escreva o nome do produto aqui embaixo.',outroNome:'Nome do produto (se não achou na lista)',escolhidos:n=>n===1?'1 produto escolhido':`${n} produtos escolhidos`,
+  numPed:'Número do pedido',op:'(se tiver)',texto:{pausar:'Algum detalhe?',anuncio:'O que quer mudar?',pedido:'O que aconteceu?',promocao:'Conte a ideia (produtos, datas, desconto)',outro:'Escreva o que você precisa'},
+  fotos:'Fotos',enviar:'Enviar pedido',enviando:'Enviando…',okT:'Pedido enviado!',okP:r=>`${r} já recebeu e vai cuidar disso. Acompanhe em "Meus pedidos".`,voltar:'Voltar para a Central',
+  inval:'Link inválido ou desativado. Peça um novo link para a equipe LB.',hoje:'Hoje',ontem:'Ontem'},
+es:{
+  marca:'Central del Cliente',loja:'Tienda',ola:'¿Qué necesitas hoy? Elige un tema y el equipo LB lo resuelve, sin mandar mensaje en el grupo.',
+  atend:'Tu responsable',mps:'Marketplaces',topicos:'¿Qué quieres hacer?',meus:'Mis pedidos',nenhum:'Todavía no hiciste ningún pedido por aquí.',
+  st:{recebido:'Recibido',andamento:'En proceso',feito:'Listo'},
+  dica:'Consejo: guarda esta página en la pantalla de inicio del celular (iPhone: Compartir → Agregar a inicio; Android: menú ⋮ → Agregar a la pantalla principal). Queda como un ícono de app.',
+  t:{estoque:['Actualizar stock','Cantidad de cada color y talla'],preco:['Precio y cuánto recibir','Dinos cuánto quieres recibir por prenda'],novo:['Registrar producto nuevo','Fotos, colores, tallas y precio'],
+     pausar:['Pausar o eliminar producto','Sacar, volver o borrar'],anuncio:['Cambiar foto o anuncio','Foto, título o descripción'],pedido:['Problema con un pedido','Envío, cambio, cliente reclamando'],
+     promocao:['Promoción o campaña','Fecha especial, liquidación'],outro:['Otra cosa o duda','Habla con el equipo'],ml:['Conectar Mercado Livre','Conecta tu cuenta de ML']},
+  acao:'¿Qué hacer con el producto?',acoes:{pausar:'Pausar',reativar:'Reactivar',excluir:'Eliminar'},
+  excluirAviso:'Eliminar borra el anuncio y no se puede deshacer (pierde ventas y reseñas). Si es falta de stock, mejor pausar.',
+  prods:'¿Qué productos?',busca:'Buscar por nombre…',carregando:'Cargando tus productos (la primera vez puede tardar hasta 1 minuto)…',
+  semProd:'¿No lo encuentras? Escribe el nombre abajo.',outroNome:'Nombre del producto (si no está en la lista)',escolhidos:n=>n===1?'1 producto elegido':`${n} productos elegidos`,
+  numPed:'Número del pedido',op:'(si tienes)',texto:{pausar:'¿Algún detalle?',anuncio:'¿Qué quieres cambiar?',pedido:'¿Qué pasó?',promocao:'Cuéntanos la idea (productos, fechas, descuento)',outro:'Escribe lo que necesitas'},
+  fotos:'Fotos',enviar:'Enviar pedido',enviando:'Enviando…',okT:'¡Pedido enviado!',okP:r=>`${r} ya lo recibió y se encargará. Síguelo en "Mis pedidos".`,voltar:'Volver a la Central',
+  inval:'Enlace inválido o desactivado. Pide un nuevo enlace al equipo LB.',hoje:'Hoy',ontem:'Ayer'}};
+const tx=()=>TX[IDI]||TX.pt;
+const SAUD={pt:{'Bom dia':'Bom dia','Boa tarde':'Boa tarde','Boa noite':'Boa noite'},es:{'Bom dia':'Buenos días','Boa tarde':'Buenas tardes','Boa noite':'Buenas noches'}};
+const MP={shopee:'Shopee',tiktok:'TikTok Shop',ml:'Mercado Livre',shein:'SHEIN'};
+const IC={
+  estoque:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  preco:'<path d="M20 12l-8 8-9-9V3h8l9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  novo:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  pausar:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+  anuncio:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  pedido:'<path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  promocao:'<path d="M4 14l10-10h6v6L10 20z"/><path d="M15 9h.01"/>',
+  outro:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  ml:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const ic=k=>`<span class="ic"><svg viewBox="0 0 24 24">${IC[k]}</svg></span>`;
+
+function quando(ms){if(!ms)return'';const d=new Date(ms),h=new Date();const dia=x=>x.toDateString();
+  if(dia(d)===dia(h))return tx().hoje;const o=new Date(h-864e5);if(dia(d)===dia(o))return tx().ontem;return d.toLocaleDateString(IDI==='es'?'es':'pt-BR',{day:'2-digit',month:'2-digit'});}
+
+async function iniciar(){
+  if(!/^[A-Za-z0-9_-]{16,64}$/.test(T))return invalido();
+  try{const r=await fetch(`${API}?acao=central&t=${encodeURIComponent(T)}`);D=await r.json();}catch(e){D={ok:false};}
+  if(!D.ok)return invalido();
+  IDI=D.idioma==='es'?'es':'pt';document.documentElement.lang=IDI==='es'?'es':'pt-BR';
+  document.getElementById('tMarca').textContent=tx().marca;document.getElementById('tLojaL').textContent=tx().loja;document.getElementById('tLoja').textContent=D.loja;
+  document.title=`${tx().marca} · ${D.loja}`;
+  home();
+}
+function invalido(){document.getElementById('app').innerHTML=`<div class="inval">${esc(tx().inval)}</div>`;}
+
+function home(){
+  const x=tx(),lk=(m)=>`${SITE}${m}`;
+  const cards=[
+    ['estoque','a',lk(`precos.html?t=${T}&m=estoque&f=ambos`)],
+    ['preco','a',lk(`precos.html?t=${T}&f=ambos`)],
+    ['novo','a',lk(`produto.html?t=${T}`)],
+    ['pausar','b'],['anuncio','b'],['pedido','b'],['promocao','b'],['outro','b'],
+    ...(!D.mlConectado?[['ml','a',lk(`conectar-ml.html?t=${T}`)]]:[])];
+  const card=([k,tipo,url])=>{const [t,s]=x.t[k];const ins=`${ic(k)}<b>${esc(t)}</b><small>${esc(s)}</small>`;
+    return tipo==='a'?`<a class="top-card" href="${esc(url)}">${ins}</a>`:`<button class="top-card" onclick="abrir('${k}')">${ins}</button>`;};
+  document.getElementById('app').innerHTML=`
+    <div class="ola"><h1>${esc((SAUD[IDI]||SAUD.pt)[D.saudacao]||D.saudacao)}, ${esc(D.loja)}!</h1><p>${esc(x.ola)}</p></div>
+    <div class="info"><span class="pill">${esc(x.atend)}: <b>${esc(D.responsavel)}</b></span>${(D.marketplaces||[]).map(m=>`<span class="pill">${esc(MP[m]||m)}</span>`).join('')}</div>
+    <h2 class="sec">${esc(x.topicos)}</h2>
+    <div class="grade">${cards.map(card).join('')}</div>
+    <h2 class="sec">${esc(x.meus)}</h2>
+    <div class="lista">${(D.pedidos||[]).length?D.pedidos.map(p=>`<div class="ped"><div class="t">${esc(p.titulo)}<small>${esc(quando(p.quando))}</small></div><span class="st ${p.status}">${esc(x.st[p.status])}</span></div>`).join(''):`<div class="vazio">${esc(x.nenhum)}</div>`}</div>
+    <div class="dica">${esc(x.dica)}</div>`;
+}
+
+// ---- folha de pedido ----
+let F=null; // {tipo, acao, sel:Map(chave→nome), fotos:[url]}
+function fechar(){document.getElementById('camada').innerHTML='';F=null;document.body.style.overflow='';}
+function abrir(k){
+  const x=tx();F={tipo:k==='pausar'?'pausar':k,topico:k,sel:new Map(),fotos:[],subindo:0};
+  const comProd=['pausar','anuncio'].includes(k);
+  document.body.style.overflow='hidden';
+  document.getElementById('camada').innerHTML=`<div class="fundo" onclick="fechar()"></div><div class="folha" role="dialog">
+    <div class="cab">${ic(k)}<h3>${esc(x.t[k][0])}</h3><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
+    <p class="sub">${esc(x.t[k][1])}</p>
+    ${k==='pausar'?`<label class="l">${esc(x.acao)}</label><div class="opcoes" id="fAcoes">${['pausar','reativar','excluir'].map(a=>`<button data-a="${a}" class="${a==='pausar'?'on':''}" onclick="escolherAcao('${a}')">${esc(x.acoes[a])}</button>`).join('')}</div><div class="aviso hidden" id="fExcl">${esc(x.excluirAviso)}</div>`:''}
+    ${comProd||k==='promocao'?`<label class="l">${esc(x.prods)} ${k==='promocao'?`<span class="op">${esc(x.op)}</span>`:''}</label>
+      <input type="search" id="fBusca" placeholder="${esc(x.busca)}" oninput="listar()">
+      <div class="prods" id="fProds"><div class="carreg">${esc(x.carregando)}</div></div>
+      <div class="escolhidos" id="fEsc"></div>
+      <label class="l">${esc(x.outroNome)} <span class="op">${esc(x.op)}</span></label><input type="text" id="fOutro" maxlength="160">`:''}
+    ${k==='pedido'?`<label class="l">${esc(x.numPed)} <span class="op">${esc(x.op)}</span></label><input type="text" id="fNum" maxlength="40" autocomplete="off">`:''}
+    <label class="l">${esc(x.texto[k]||x.texto.outro)} ${k==='pausar'?`<span class="op">${esc(x.op)}</span>`:''}</label><textarea id="fTexto" maxlength="2000"></textarea>
+    ${k!=='pausar'?`<label class="l">${esc(x.fotos)} <span class="op">${esc(x.op)}</span></label><div class="fotos" id="fFotos"><label class="addft">+<input type="file" accept="image/*" multiple hidden onchange="subirFotos(this.files)"></label></div>`:''}
+    <div class="erro" id="fErro"></div>
+    <button class="bt" id="fEnviar" onclick="enviar()">${esc(x.enviar)}</button></div>`;
+  if(comProd||k==='promocao')carregarCatalogo();
+}
+function escolherAcao(a){F.tipo=a;document.querySelectorAll('#fAcoes button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));document.getElementById('fExcl').classList.toggle('hidden',a!=='excluir');}
+async function carregarCatalogo(){
+  if(!CAT){try{const r=await fetch(`${API}?acao=precos_lista&t=${encodeURIComponent(T)}&fonte=ambos`);const d=await r.json();if(d.ok)CAT=d.itens||[];else CAT_ERRO=d.erro||'';}catch(e){CAT_ERRO='erro';}}
+  listar();
+}
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function listar(){
+  const el=document.getElementById('fProds');if(!el||!F)return;
+  if(!CAT){el.innerHTML=`<div class="carreg">${esc(CAT_ERRO?tx().semProd:tx().carregando)}</div>`;return;}
+  const q=norm(document.getElementById('fBusca').value).split(' ').filter(Boolean);
+  const l=CAT.filter(i=>q.every(w=>norm(i.nome).includes(w))).slice(0,80);
+  el.innerHTML=l.length?l.map(i=>`<div class="pr ${F.sel.has(i.chave)?'on':''}" data-c="${esc(i.chave)}" onclick="marcar(this)">${i.foto?`<img src="${esc(i.foto)}" loading="lazy" alt="">`:'<span class="sf"></span>'}<span class="n">${esc(i.nome)}</span><span class="ck">${F.sel.has(i.chave)?'✓':''}</span></div>`).join(''):`<div class="carreg">${esc(tx().semProd)}</div>`;
+}
+function marcar(el){const c=el.dataset.c,i=CAT.find(x=>x.chave===c);if(!i)return;F.sel.has(c)?F.sel.delete(c):F.sel.set(c,i.nome);
+  el.classList.toggle('on',F.sel.has(c));el.querySelector('.ck').textContent=F.sel.has(c)?'✓':'';
+  document.getElementById('fEsc').textContent=F.sel.size?tx().escolhidos(F.sel.size):'';}
+function reduzir(f){return new Promise((ok,er)=>{const im=new Image();im.onload=()=>{const m=1600,e=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*e);c.height=Math.round(im.height*e);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85));URL.revokeObjectURL(im.src);};im.onerror=er;im.src=URL.createObjectURL(f);});}
+async function subirFotos(files){
+  for(const f of [...files].slice(0,6-F.fotos.length)){
+    F.subindo++;document.getElementById('fEnviar').disabled=true;
+    try{const b=await reduzir(f);const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'foto',t:T,base64:b})});const d=await r.json();
+      if(d.ok){F.fotos.push(d.url);const im=document.createElement('img');im.src=b;document.getElementById('fFotos').prepend(im);}else document.getElementById('fErro').textContent=d.erro||'';}
+    catch(e){document.getElementById('fErro').textContent=e.message;}
+    F.subindo--;if(!F.subindo)document.getElementById('fEnviar').disabled=false;
+  }
+}
+async function enviar(){
+  const x=tx(),b=document.getElementById('fEnviar'),err=document.getElementById('fErro');err.textContent='';
+  const produtos=[...F.sel.keys()].map(chave=>({chave}));const outro=document.getElementById('fOutro')?.value.trim();if(outro)produtos.push({nome:outro});
+  const s={tipo:F.tipo,produtos,texto:document.getElementById('fTexto').value,fotos:F.fotos,pedidoNumero:document.getElementById('fNum')?.value||''};
+  b.disabled=true;b.textContent=x.enviando;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'central_pedir',t:T,solicitacao:s})});const d=await r.json();
+    if(!d.ok){err.textContent=d.erro||'Erro';b.disabled=false;b.textContent=x.enviar;return;}
+    document.querySelector('.folha').innerHTML=`<div class="ok-box"><div class="sel">✓</div><h3>${esc(x.okT)}</h3><p>${esc(x.okP(d.responsavel||D.responsavel))}</p><button class="bt" onclick="fechar();iniciar()">${esc(x.voltar)}</button></div>`;
+  }catch(e){err.textContent=e.message;b.disabled=false;b.textContent=x.enviar;}
+}
+iniciar();
+</script>
+</body>
+</html>
