@@ -15541,6 +15541,9 @@ function ppRender(){
       <button class="btn btn-gold btn-sm" id="ppCopiar" onclick="window.__ppCopiar()" disabled>Copiar link</button>
       <button class="btn btn-ghost btn-sm" id="ppWpp" onclick="window.__ppWpp()" disabled>Mandar no WhatsApp</button>
       <button class="btn btn-ghost btn-sm" id="ppNovo" onclick="window.__ppGerar()" disabled>Gerar link</button></div>
+    <div class="pp-link" style="margin-top:10px"><input type="text" id="ppCentralUrl" readonly placeholder="Central do Cliente (estoque, preço, produto novo, pausar, problema com pedido…)">
+      <button class="btn btn-gold btn-sm" id="ppCentralCopiar" onclick="window.__ppCentral(false)" disabled>Copiar Central do Cliente</button>
+      <button class="btn btn-ghost btn-sm" id="ppCentralWpp" onclick="window.__ppCentral(true)" disabled>Mandar Central no WhatsApp</button></div>
     <div style="font-size:11.5px;color:var(--text-dim);margin-top:8px">"Gerar link" de novo cria outro e o antigo para de funcionar (use se o link vazar).</div></div>
     <div class="prod-box" style="margin-top:14px"><div class="pp-cab"><h3 style="margin:0">Pedidos recebidos</h3>
       <div class="chip-toggle-group">${[['abertos','Abertos'],['feito','Publicados'],['todos','Todos']].map(([k,n])=>`<button type="button" class="${ppFiltro===k?'on':''}" onclick="window.__ppFiltro('${k}')">${n}</button>`).join('')}</div></div>
@@ -15602,13 +15605,21 @@ window.__ppPegarTodos=async id=>{const l=ppCache.filter(p=>(p.clienteId||p.clien
   for(const p of l)await updateDoc(doc(db,'pedidosProduto',p.id),{status:'andamento',atualizadoPor:auth.currentUser?.email||currentUser,atualizadoEm:Date.now()});showToast(`${l.length} pedido(s) com você.`);};
 window.__ppFiltro=f=>{ppFiltro=f;ppRender();};
 window.__ppLoja=()=>{const c=(clientesCache||[]).find(x=>x.id===document.getElementById('ppLoja').value);document.getElementById('ppUrl').value=ppUrl(c);
-  ['ppCopiar','ppWpp'].forEach(i=>document.getElementById(i).disabled=!c?.linkProdutosToken);const g=document.getElementById('ppNovo');g.disabled=!c;g.textContent=c?.linkProdutosToken?'Gerar novo link':'Gerar link';
+  ['ppCopiar','ppWpp','ppCentralCopiar','ppCentralWpp'].forEach(i=>document.getElementById(i).disabled=!c?.linkProdutosToken);document.getElementById('ppCentralUrl').value=ppCentralUrl(c);const g=document.getElementById('ppNovo');g.disabled=!c;g.textContent=c?.linkProdutosToken?'Gerar novo link':'Gerar link';
   if(c&&!c.linkProdutosToken)window.__ppGerar(true);};
 window.__ppGerar=async(semPerguntar)=>{const c=(clientesCache||[]).find(x=>x.id===document.getElementById('ppLoja').value);if(!c)return;
   if(c.linkProdutosToken&&!semPerguntar&&!await lbConfirmar(`Gerar um novo link pra ${c.nome}?\nO link antigo para de funcionar.`,{okTxt:'Gerar'}))return;
   const t=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'[b%56]).join(''); // só letras e números (o WhatsApp formata _ e ~)
   await updateDoc(doc(db,'clientes',c.id),{linkProdutosToken:t,linkProdutosCriadoEm:Date.now(),linkProdutosCriadoPor:currentUser});c.linkProdutosToken=t;
   await log(c.id,c.nome,'link de cadastro de produto',c.linkProdutosToken?'link gerado':'');window.__ppLoja();showToast('Link pronto — copie e mande pra cliente.');};
+// Central do Cliente (08/12/2026): mesmo token, página com todos os tópicos (pedido vira tarefa pro responsável)
+const ppCentralUrl=c=>c?.linkProdutosToken?`https://sistema.lbmarketplace.com.br/central.html?t=${c.linkProdutosToken}`:'';
+window.__ppCentral=wpp=>{const c=(clientesCache||[]).find(x=>x.id===document.getElementById('ppLoja').value);if(!c?.linkProdutosToken)return;
+  if(!wpp){window.__copy(ppCentralUrl(c));showToast('Link da Central copiado.');return;}
+  const tel=String(c.whatsappAvisos||c.whatsappContrato||'').replace(/\D/g,'');
+  const txt=c.linkProdutosIdioma==='es'?`¡Hola! Esta es tu Central del Cliente LB (exclusiva de tu tienda): ${ppCentralUrl(c)}\nAhí puedes pedir cambio de stock y precio, registrar producto nuevo, pausar productos, avisar problemas con pedidos y seguir todo lo que pediste. Guárdala en la pantalla de inicio del celular. 😊`
+    :`Oi! Essa é a sua Central do Cliente LB (exclusiva da sua loja): ${ppCentralUrl(c)}\nPor ela você pede ajuste de estoque e preço, cadastra produto novo, pausa produto, avisa problema com pedido e acompanha tudo o que pediu. Salva na tela inicial do celular que fica igual um aplicativo. 😊`;
+  window.open(`https://wa.me/${tel?(tel.startsWith('55')?tel:'55'+tel):''}?text=${encodeURIComponent(txt)}`,'_blank');};
 window.__ppCopiar=()=>{window.__copy(document.getElementById('ppUrl').value);showToast('Link copiado.');};
 window.__ppWpp=()=>{const c=(clientesCache||[]).find(x=>x.id===document.getElementById('ppLoja').value);if(!c)return;
   const tel=String(c.whatsappAvisos||c.whatsappContrato||'').replace(/\D/g,'');
