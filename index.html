@@ -15646,15 +15646,15 @@ window.__ccLista=()=>{const el=document.getElementById('ccLista');if(!el)return;
   let quem=document.getElementById('ccQuem')?.value??'';if(quem==='eu')quem=['caroline@lbmarketplace.com.br','lidia@lbmarketplace.com.br'].includes(currentEmail)?currentEmail:'';
   const busca=(document.getElementById('ccBusca')?.value||'').toLowerCase().trim(),filtro=document.getElementById('ccFiltro')?.value||'';
   const peds=ccDoCliente(),abertos=id=>peds.filter(t=>t.clienteId===id&&t.coluna!=='feito').length;
-  const ativos=(clientesCache||[]).filter(c=>c.ativo!==false&&c.id!=='teste'&&!/^catolis$/i.test(c.nome||''));
+  const ehTeste=c=>/^catolis$/i.test(c.nome||'');const ativos=(clientesCache||[]).filter(c=>c.ativo!==false&&c.id!=='teste'&&!ehTeste(c)),catolis=(clientesCache||[]).filter(ehTeste);
   const env=c=>!!c.centralEnviadaEm;
   document.getElementById('ccStats').innerHTML=[[ativos.length,'clientes ativos'],[ativos.filter(env).length,'já receberam o link'],[ativos.filter(c=>!ccTel(c)).length,'sem WhatsApp na ficha'],[peds.filter(t=>t.coluna!=='feito').length,'pedidos abertos']].map(([n,t])=>`<div class="cc-stat"><b>${n}</b><span>${t}</span></div>`).join('');
-  const lista=ativos.filter(c=>(!quem||c.responsavelGeral===quem)&&(!busca||String(c.nome).toLowerCase().includes(busca))
+  const lista=[...ativos,...catolis].filter(c=>(!quem||c.responsavelGeral===quem)&&(!busca||String(c.nome).toLowerCase().includes(busca))
     &&(!filtro||(filtro==='naoenviado'&&!env(c))||(filtro==='enviado'&&env(c))||(filtro==='pedidos'&&abertos(c.id)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
   if(!lista.length){el.innerHTML='<div class="empty-state" style="padding:14px">Nenhum cliente nesse filtro.</div>';}
   else el.innerHTML=`<div class="cc-tab">${lista.map(c=>{const link=ppCentralUrl(c),tel=ccTel(c),ab=abertos(c.id);
     const em=c.centralEnviadaEm?new Date(c.centralEnviadaEm).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
-    return `<div class="cc-lin"><div class="n">${esc(c.nome)}<small>${tel?'('+esc(tel.slice(0,2))+') '+esc(tel.slice(2)):'sem WhatsApp na ficha'}</small></div><div class="r">${esc(nome(c.responsavelGeral||'')||'—')}</div>
+    return `<div class="cc-lin"><div class="n">${esc(c.nome)}${ehTeste(c)?' <small style="display:inline">(loja de teste)</small>':''}<small>${tel?'('+esc(tel.slice(0,2))+') '+esc(tel.slice(2)):'sem WhatsApp na ficha'}</small></div><div class="r">${esc(nome(c.responsavelGeral||'')||'—')}</div>
       <div class="st">${em?`<span class="cc-tag ok">enviado ${em}</span>`:'<span class="cc-tag">não enviado</span>'}${ab?` <span class="cc-tag ped">${ab} pedido${ab>1?'s':''}</span>`:''}</div>
       <div class="acs">${link?`<a class="btn btn-ghost btn-sm" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a><button class="btn btn-ghost btn-sm" data-cccopiar="${esc(c.id)}">Copiar</button>${tel?`<a class="btn btn-gold btn-sm" data-ccwpp="${esc(c.id)}" target="_blank" rel="noopener" href="https://wa.me/55${tel}?text=${encodeURIComponent(ccMsg(c))}">WhatsApp</a>`:''}`:`<button class="btn btn-ghost btn-sm" data-ccgerar="${esc(c.id)}">Gerar link</button>`}</div></div>`;}).join('')}</div>`;
   el.querySelectorAll('[data-cccopiar]').forEach(b=>b.onclick=()=>{const c=clientesCache.find(x=>x.id===b.dataset.cccopiar);navigator.clipboard.writeText(ccMsg(c)).then(()=>showToast('✓ Mensagem com o link copiada.'));});
