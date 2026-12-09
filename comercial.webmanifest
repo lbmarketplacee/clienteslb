@@ -1,0 +1,11 @@
+{
+  "name": "LB Comercial",
+  "short_name": "LB Comercial",
+  "id": "/comercial.html",
+  "start_url": "/comercial.html#dia",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
