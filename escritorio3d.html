@@ -66,7 +66,7 @@ const T=THREE;
 
 // ===== a equipe (mesmos agentes do escritório 2D) — pele/cabelo dão cara de pessoa =====
 const AG=[
- {id:'lia',nome:'Lia',cargo:'Promoções',cor:0xe0a352,pele:0xf1c7a3,cab:0x3b2414,longo:1,mesa:[-8,-1.5],tipos:[/oferta_relampago/,/campanha_ml/,/desconto_fixo/,/cupom_fixo/,/promo_giro/,/padronizar/],faz:['Ofertas relâmpago na Shopee, TikTok e ML','Campanhas do Mercado Livre','Renova desconto fixo e cupom']},
+ {id:'lia',nome:'Lia',cargo:'Promoções',cor:0xe0a352,pele:0xf1c7a3,cab:0x3b2414,longo:1,mesa:[-8,-1.5],tipos:[/oferta_relampago/,/campanha_ml/,/campanha_shein/,/desconto_fixo/,/cupom_fixo/,/promo_giro/,/padronizar/],faz:['Ofertas relâmpago na Shopee, TikTok e ML','Campanhas do Mercado Livre','Renova desconto fixo e cupom']},
  {id:'teo',nome:'Téo',cargo:'Tráfego pago',cor:0x4d8ef0,pele:0xc98e64,cab:0x1a1410,mesa:[-4,-1.5],tipos:[/^shopee:ads$/,/impulsionar/,/alerta_ads/],faz:['Produto novo no Ads (ROAS 20)','Impulsiona os mais vendidos','Avisa saldo zerado']},
  {id:'nina',nome:'Nina',cargo:'Catálogo',cor:0xa46bf0,pele:0xe8b48f,cab:0x6b3a1f,longo:1,mesa:[0,-1.5],tipos:[/pedido_produto/,/^shein:produto/,/produto/,/otimizar_anuncio/],faz:['Produtos que a cliente manda pelo link','Cria e copia anúncios','Reescreve anúncio fraco']},
  {id:'davi',nome:'Davi',cargo:'Saúde das lojas',cor:0x4dd6a0,pele:0x8d5a3b,cab:0x111111,mesa:[4,-1.5],tipos:[/saude/],faz:['Saúde das lojas 4x por dia','Pedido atrasado antes da penalidade']},
@@ -84,6 +84,7 @@ function fala(l){
  const n=l.cliente||'';const k=`${l.marketplace}:${l.tipo||l.acao}`;const ruim=l.resultado==='falhou'||l.resultado==='erro';const d=l.detalhes||{};
  if(/oferta_relampago/.test(k))return ruim?`A relâmpago da ${n} travou${l.motivo?': '+String(l.motivo).slice(0,60):''}`:`Relâmpago criada na ${n} (${MP[l.marketplace]||''})!`;
  if(/campanha_ml/.test(k))return `Coloquei a ${n} na campanha do ML`;
+ if(/campanha_shein/.test(k))return `Inscrevi a ${n} nas campanhas da SHEIN`;
  if(/desconto_fixo/.test(k))return ruim?`Desconto da ${n} precisa de atenção`:`Renovei o desconto fixo da ${n}`;
  if(/cupom_fixo/.test(k))return `Cupom da ${n} renovado`;
  if(/promo_giro/.test(k))return `Promo de giro na ${n}`;

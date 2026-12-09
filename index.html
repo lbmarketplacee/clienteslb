@@ -8398,9 +8398,35 @@ function cmRenderShein(){
   const linha=c=>`<div class="cm-item" style="flex-wrap:wrap;gap:10px;align-items:center">
       <span class="nome" style="flex:1;min-width:160px">${esc(c.nome)}${c.sheinOpenKeyId?`<div style="font-size:11px;color:var(--text-dim)">Conectada${data(c)?` em ${data(c)}`:''}${c.sheinConectadoPor?` por ${esc(String(c.sheinConectadoPor).split('@')[0])}`:''}</div>`:''}</span>
       ${c.sheinOpenKeyId?`<span class="cadastro-doc-pill ok">${CM_ICO.ok} API conectada</span><button class="btn btn-ghost btn-sm" onclick="window.__sheinConectar('${c.id}')">Reconectar</button>`:`<button class="btn btn-gold btn-sm" onclick="window.__sheinConectar('${c.id}')">Conectar SHEIN</button>`}
+      ${c.sheinOpenKeyId?`<label class="cm-switch" title="Inscreve sozinho os produtos nas campanhas da SHEIN (lives, 12.12, liquidação), com o desconto mínimo pedido e no máximo 10%"><input type="checkbox" ${c.sheinCampanhaAuto!==false?'checked':''} onchange="window.__sheinCampToggle('${c.id}',this.checked)"><span class="cm-switch-trilho"></span> Robô de campanhas</label>
+      <button class="btn btn-ghost btn-sm" onclick="window.__sheinCampRodar('${c.id}',false)" title="Mostra o que o robô faria, sem inscrever nada">Simular</button>
+      ${isLincoln()?`<button class="btn btn-gold btn-sm" onclick="window.__sheinCampRodar('${c.id}',true)" title="Inscreve agora, de verdade">Rodar agora</button>`:''}
+      ${sheinCampTxt(c)}`:''}
     </div>`;
   el.innerHTML=cmGrupoHtml('sh-on','Lojas conectadas',con.map(linha),false)+cmGrupoHtml('sh-off','Sem conexão',lista.filter(c=>!c.sheinOpenKeyId).map(linha),false);
 }
+// ---- SHEIN: robô de campanhas (09/12/2026) — lb-shopee-gmv/api/shein-campanhas.js ----
+function sheinCampTxt(c){const u=c.sheinCampanhaUltima;if(!u)return '';const d=u.em?.toDate?u.em.toDate():(u.em?new Date(u.em):null);
+  const quando=d&&!isNaN(d)?d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  if(u.erro)return `<div style="width:100%;font-size:11px;color:var(--red)">Campanhas: erro ${esc(String(u.erro).slice(0,90))} (${quando})</div>`;
+  const camp=(u.campanhas||[]).map(x=>`${esc(String(x.nome||'').replace(/【[^】]*】/,'').trim())}${x.inscritos?` +${x.inscritos}`:''}`).join(' · ');
+  return `<div style="width:100%;font-size:11px;color:var(--text-dim)">Campanhas (${quando}): ${u.executou?`${u.inscritos||0} inscrito(s) agora`:'simulação'}${camp?` — ${camp}`:' — nenhuma aberta'}${u.pulados?.total?` · ${u.pulados.total} pulado(s)`:''}</div>`;}
+window.__sheinCampToggle=async(clienteId,ligado)=>{
+  try{await updateDoc(doc(db,"clientes",clienteId),{sheinCampanhaAuto:!!ligado});
+    showToast(ligado?'Robô de campanhas da SHEIN LIGADO.':'Robô de campanhas da SHEIN desligado.');}catch(e){showToast('Erro ao salvar.');console.error(e);}
+};
+const SH_MOTIVOS={pouco_estoque:'pouco estoque',desconto_acima_do_max:'campanha pede mais de 10%',faixa_invalida:'faixa de preço inválida',sem_preco:'sem preço',sem_sku:'sem tamanho'};
+window.__sheinCampRodar=async(clienteId,executar)=>{
+  if(executar&&!await lbConfirmar('Inscrever agora nas campanhas da SHEIN?\nOs produtos entram com o desconto mínimo de cada campanha (no máximo 10%).'))return;
+  showToast(executar?'Inscrevendo nas campanhas da SHEIN...':'Simulando campanhas da SHEIN...');
+  try{const r=await fetch('https://lb-shopee-gmv.vercel.app/api/shein-campanhas',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({clienteId,executar:executar?'1':''})});
+    const d=await r.json();if(!d.ok){showToast('SHEIN: '+(d.erro||'erro'));return;}
+    const lin=(d.campanhas||[]).map(x=>`• ${String(x.nome).replace(/【[^】]*】/,'').trim()}: ${executar?`${x.inscritos} inscrito(s)`:`${x.novos} entrariam`}${x.jaInscritos?`, ${x.jaInscritos} já inscritos`:''}${x.loja?' (loja não apta)':''}`).join('\n');
+    const pul=Object.entries(d.pulados?.porMotivo||{}).map(([k,v])=>`${v} ${SH_MOTIVOS[k]||k}`).join(', ');
+    lbAvisar(`${executar?'Feito':'Simulação'} — campanhas da SHEIN\n${lin||'Nenhuma campanha aberta agora.'}${pul?`\nPulados: ${pul}`:''}${d.falhas?.length?`\nFalhas: ${d.falhas.slice(0,3).map(f=>f.erro).join('; ')}`:''}`);
+    const c=(clientesCache||[]).find(x=>x.id===clienteId);if(c){c.sheinCampanhaUltima={em:new Date(),executou:executar,inscritos:d.inscritos,campanhas:d.campanhas,pulados:d.pulados};cmRenderShein();}
+  }catch(e){showToast('Erro ao rodar o robô da SHEIN.');console.error(e);}
+};
 // ---- SHEIN: abas Produtos e Pedidos (11/10/2026) ----
 const SHEIN_PED_ST={1:'Pendente',2:'A enviar',3:'Aguardando envio SHEIN',4:'Enviado',5:'Entregue',6:'Reembolsado',7:'Aguardando coleta',8:'Avariado',9:'Recusado'};
 window.__sheinTab=t=>{document.querySelectorAll('[data-shtab]').forEach(b=>{b.classList.toggle('btn-gold',b.dataset.shtab===t);b.classList.toggle('btn-ghost',b.dataset.shtab!==t);});
