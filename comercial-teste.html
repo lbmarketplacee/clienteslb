@@ -509,7 +509,6 @@ onAuthStateChanged(auth, (u) => {
 // ---------- notificações no celular (09/12/2026, Lincoln: "app que chega notificação no cel igual ERP") ----------
 // Mesmo esquema do Sistema LB: /sw.js + lb-shopee-gmv/api/push.js (inscrições em pushInscricoes por e-mail).
 // Avisos: lead novo, reunião marcada, reunião em 15 min, retorno na hora, lead passou pra você, como foi a reunião.
-const PUSH_API = 'https://lb-shopee-gmv.vercel.app/api/push';
 const PUSH_CHAVE = 'BNwjen2YsuTE-Vfw2LsZfBpIckGdDvdiG6SniIXx-uSqe1Fq57OTDC-cPuIm3kMn3QUlZMwk6oz5L7h6433vi8c';
 const pushIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const pushApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
