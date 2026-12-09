@@ -85,6 +85,12 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
 input[type=text],input[type=email],input[type=date],input[type=time],input[type=search],select,textarea{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--card);outline:none;width:100%}
 input:focus,select:focus,textarea:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px #e0e7ff}
 .vazio{color:var(--dim);text-align:center;padding:30px 10px;font-size:13px}
+.cal-hoje{padding:12px 14px}.cal-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cal-top b{font-size:14px;min-width:150px;text-align:center}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:460px}.cal-s{font-size:10px;color:var(--mut);text-align:center;font-weight:600}
+.cal-d{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:8px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:40px;font:inherit}
+.cal-d b{font-size:12px}.cal-d small{font-size:10px;color:var(--azul);font-weight:700;min-height:12px}.cal-d:hover{background:var(--soft)}
+.cal-d.hj{border-color:var(--azul)}.cal-d.sel{background:var(--azul);border-color:var(--azul)}.cal-d.sel b,.cal-d.sel small{color:var(--card)}.cal-d.fut{opacity:.55}
+.cal-leg{display:block;font-size:10.5px;color:var(--mut);margin-top:6px;font-style:normal}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--txt);margin:2px 4px 0 0;white-space:nowrap}
 .tag.az{background:var(--azul2);color:var(--azul)}.tag.ve{background:var(--verde2);color:var(--verde)}.tag.vm{background:var(--verm2);color:var(--verm)}.tag.la{background:var(--lar2);color:#b45309}.tag.ou{background:var(--ouro2);color:#7a5a12}.tag.ro{background:var(--roxo2);color:var(--roxo)}
 /* funil do dashboard */
@@ -400,7 +406,7 @@ const MOTIVOS = ['Não respondeu mais', 'Achou caro / sem dinheiro agora', 'Não
 
 const PAGINAS = {
   dia: { rot: 'Meu dia', sub: 'O que fazer agora', ic: 'sol', papeis: ['gestor', 'sdr', 'vendedor'] },
-  hoje: { rot: 'Atendidos hoje', sub: 'Todo mundo que você atendeu hoje e os retornos com hora', ic: 'rel', papeis: ['gestor', 'sdr', 'vendedor'] },
+  hoje: { rot: 'Atendidos hoje', sub: 'Todo mundo que você atendeu no dia (escolha no calendário) e os retornos com hora', ic: 'rel', papeis: ['gestor', 'sdr', 'vendedor'] },
   dash: { rot: 'Dashboard', sub: 'KPIs, funil e gargalos do comercial', ic: 'grafico', papeis: ['gestor'] },
   chat: { rot: 'Atendimentos', sub: 'WhatsApp da LB', ic: 'chat', papeis: ['gestor', 'sdr', 'vendedor'] },
   funil: { rot: 'Funil', sub: 'CRM de leads', ic: 'funil', papeis: ['gestor', 'sdr', 'vendedor'] },
@@ -737,18 +743,40 @@ function rHoje() {
   const quem = S.hojeQuem || (gestor() ? 'todos' : 'eu'); const meu = (a) => !/^(rob[oô]|ia\b|sistema)/i.test(String(a.por || '')) && (quem === 'todos' || String(a.por || '').startsWith(S.nome));
   const notaAuto = /^(Lead ficou com|Responsável:|.*assumiu o lead|Follow-up|Lembrete da reunião)/i;
   const hm = (t) => new Date(M.ms(t)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-  const atendidos = vendas().map((l) => ({ l, ats: (l.atividades || []).filter((a) => TIPOS_CONTATO.includes(a.tipo) && M.diaBR(a.quando) === h && meu(a)) })).filter((x) => x.ats.length).sort((a, b) => M.ms(b.ats.at(-1).quando) - M.ms(a.ats.at(-1).quando));
+  /* 09/12/2026 (Lincoln): calendário — clica no dia e vê todo mundo atendido naquele dia */
+  const dia = S.hojeDia || h; const ehHoje = dia === h;
+  const porDia = {}; for (const l of vendas()) { const ds = new Set(); for (const a of l.atividades || []) if (TIPOS_CONTATO.includes(a.tipo) && meu(a)) ds.add(M.diaBR(a.quando)); for (const d of ds) porDia[d] = (porDia[d] || 0) + 1; }
+  const atendidos = vendas().map((l) => ({ l, ats: (l.atividades || []).filter((a) => TIPOS_CONTATO.includes(a.tipo) && M.diaBR(a.quando) === dia && meu(a)).sort((a, b) => M.ms(a.quando) - M.ms(b.quando)) })).filter((x) => x.ats.length).sort((a, b) => M.ms(b.ats.at(-1).quando) - M.ms(a.ats.at(-1).quando));
   const meusLeads = vendas().filter((l) => quem === 'todos' || meuLead(l) && (!vendedor() || low(l.donoEmail) === S.email) || (l.atividades || []).some((a) => String(a.por || '').startsWith(S.nome)));
-  const comHora = meusLeads.filter((l) => l.proximoContato === h && l.proximoHora && M.ATIVAS.includes(l.stage || 'novo')).sort((a, b) => a.proximoHora.localeCompare(b.proximoHora));
+  const comHora = meusLeads.filter((l) => l.proximoContato === dia && l.proximoHora && M.ATIVAS.includes(l.stage || 'novo')).sort((a, b) => a.proximoHora.localeCompare(b.proximoHora));
   const retTag = (l) => l.proximoContato ? `<span class="tag ${l.proximoContato < h || (l.proximoContato === h && l.proximoHora && l.proximoHora <= agoraHM) ? 'vm' : 'la'}">retorno ${l.proximoContato === h ? 'hoje' : brData(l.proximoContato)}${l.proximoHora ? ' às ' + esc(l.proximoHora) : ''}</span>` : '<span class="tag">sem retorno marcado</span>';
   const linha = (l, meio) => `<div class="item"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><b data-ficha="${l.id}" style="cursor:pointer">${esc(l.nome || 'Lead')}</b><em>${meio}</em></div></div>`;
   el.innerHTML = `${gestor() ? `<div class="lin" style="margin-bottom:10px;gap:8px"><button class="btn sm ${quem === 'eu' ? 'pri' : ''}" data-hojequem="eu">Só os meus</button><button class="btn sm ${quem === 'todos' ? 'pri' : ''}" data-hojequem="todos">Equipe toda</button></div>` : ''}
-  <div class="card"><div class="bloco-cab"><b>Retornos com hora — hoje</b><span class="n">${comHora.length}</span><em>em ordem de hora · vermelho = já passou da hora</em></div>
-  ${comHora.length ? comHora.map((l) => linha(l, `${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(l.donoNome || '—') : ''}`)).join('') : '<div class="vazio">Nenhum retorno com hora pra hoje. Na ficha do lead, em Próximo contato, coloque a hora (ou no "Chamar depois" escreva ex: 18h).</div>'}</div>
-  <div class="card" style="margin-top:14px"><div class="bloco-cab"><b>Atendidos hoje</b><span class="n">${atendidos.length}</span><em>todo mundo com contato registrado hoje · o mais recente primeiro</em></div>
+  ${calHoje(dia, h, porDia)}
+  ${dia >= h ? `<div class="card" style="margin-top:14px"><div class="bloco-cab"><b>Retornos com hora — ${ehHoje ? 'hoje' : brData(dia)}</b><span class="n">${comHora.length}</span><em>em ordem de hora · vermelho = já passou da hora</em></div>
+  ${comHora.length ? comHora.map((l) => linha(l, `${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(l.donoNome || '—') : ''}`)).join('') : `<div class="vazio">Nenhum retorno com hora pra ${ehHoje ? 'hoje' : 'esse dia'}. Na ficha do lead, em Próximo contato, coloque a hora (ou no "Chamar depois" escreva ex: 18h).</div>`}</div>` : ''}
+  <div class="card" style="margin-top:14px"><div class="bloco-cab"><b>${ehHoje ? 'Atendidos hoje' : 'Atendidos em ' + brData(dia)}</b><span class="n">${atendidos.length}</span><em>todo mundo com contato registrado ${ehHoje ? 'hoje' : 'nesse dia'} · o mais recente primeiro</em></div>
   ${atendidos.length ? atendidos.map(({ l, ats }) => { const u = ats.at(-1); const nota = [...ats].reverse().find((a) => a.nota && !notaAuto.test(a.nota))?.nota || '';
-    return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">📝 ${esc(nota)}</span>` : ''}`); }).join('') : '<div class="vazio">Ninguém atendido hoje ainda.</div>'}</div>`;
+    return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">📝 ${esc(nota)}</span>` : ''}`); }).join('') : `<div class="vazio">${ehHoje ? 'Ninguém atendido hoje ainda.' : 'Ninguém atendido nesse dia.'}</div>`}</div>`;
   el.querySelectorAll('[data-hojequem]').forEach((b) => (b.onclick = () => { S.hojeQuem = b.dataset.hojequem; rHoje(); }));
+  el.querySelectorAll('[data-hojedia]').forEach((b) => (b.onclick = () => { S.hojeDia = b.dataset.hojedia; S.hojeMes = S.hojeDia.slice(0, 7); rHoje(); }));
+  el.querySelectorAll('[data-hojemes]').forEach((b) => (b.onclick = () => { S.hojeMes = b.dataset.hojemes; rHoje(); }));
+}
+/* calendário do mês: número = quantos clientes atendidos no dia; dia escolhido em destaque */
+function calHoje(dia, h, porDia) {
+  const mes = S.hojeMes || dia.slice(0, 7); const [y, m] = mes.split('-').map(Number);
+  const desl = (n) => { const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  const nDias = new Date(Date.UTC(y, m, 0)).getUTCDate(); const ini = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const nomeMes = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const ontem = M.diaBR(Date.now() - 86400000);
+  let cel = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<div class="cal-s">${x}</div>`).join('') + '<div></div>'.repeat(ini);
+  for (let d = 1; d <= nDias; d++) {
+    const k = `${mes}-${String(d).padStart(2, '0')}`; const n = porDia[k] || 0;
+    cel += `<button class="cal-d${k === dia ? ' sel' : ''}${k === h ? ' hj' : ''}${k > h ? ' fut' : ''}" data-hojedia="${k}"><b>${d}</b><small>${n ? n : ''}</small></button>`;
+  }
+  return `<div class="card cal-hoje"><div class="cal-top"><button class="btn sm" data-hojemes="${desl(-1)}">‹</button><b>${esc(nomeMes)}</b><button class="btn sm" data-hojemes="${desl(1)}">›</button>
+    <span style="flex:1"></span><button class="btn sm ${dia === ontem ? 'pri' : ''}" data-hojedia="${ontem}">Ontem</button><button class="btn sm ${dia === h ? 'pri' : ''}" data-hojedia="${h}">Hoje</button></div>
+    <div class="cal-g">${cel}</div><em class="cal-leg">número embaixo do dia = clientes atendidos</em></div>`;
 }
 
 // ================= ATENDIMENTOS =================
