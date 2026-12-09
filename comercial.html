@@ -1437,11 +1437,11 @@ async function sincronizarAgenda() {
       const l = leadDoEvento(e); if (!l || !['novo', 'contato', 'agendado'].includes(l.stage || 'novo')) continue;
       const r = l.reuniaoMarcada; if (r?.eventoId === e.id && M.ms(r.inicio) === ini) continue;
       if (r?.inicio && M.ms(r.inicio) > Date.now() && r.eventoId !== e.id) continue; // já tem outra reunião futura marcada pelo sistema
-      const cl = closersDoEvento(e); const com = cl.find((x) => x !== 'lincoln@lbmarketplace.com.br') || donoDaReuniao(l);
+      const cl = closersDoEvento(e); const rod = autoAgendou(e, l); const com = rod ? closerRodizio(e, ini) : (cl.find((x) => x !== 'lincoln@lbmarketplace.com.br') || donoDaReuniao(l));
       const donoAg = com && (gestor() || low(com) === S.email) ? { email: com, nome: CLOSERS.find((c) => c[0] === com)?.[1] || TIME.find((x) => x.email === com)?.nome || '' } : null;
       const p = ['novo', 'contato'].includes(l.stage || 'novo') ? mudancaEtapa(l, 'agendado', null, donoAg) : { atividades: [...(l.atividades || [])] };
       p.atividades.push({ tipo: 'nota', quando: Date.now(), por: 'Agenda', nota: `Reunião na agenda: ${new Date(ini).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` });
-      p.reuniaoMarcada = { inicio: new Date(ini).toISOString(), fim: e.end?.dateTime ? new Date(e.end.dateTime).toISOString() : new Date(ini + 30 * 60000).toISOString(), eventoId: e.id, meet: e.hangoutLink || '', com, comNome: CLOSERS.find((c) => c[0] === com)?.[1] || '', por: 'Agenda Google', em: r?.em || Date.now(), origem: 'agenda' };
+      p.reuniaoMarcada = { inicio: new Date(ini).toISOString(), fim: e.end?.dateTime ? new Date(e.end.dateTime).toISOString() : new Date(ini + 30 * 60000).toISOString(), eventoId: e.id, meet: e.hangoutLink || '', com, comNome: CLOSERS.find((c) => c[0] === com)?.[1] || '', por: 'Agenda Google', em: r?.em || Date.now(), origem: 'agenda' , ...(rod ? { rodizio: true } : {}) };
       if (!l.primeiraRespostaEm) p.primeiraRespostaEm = Date.now();
       await updateDoc(doc(db, 'crmLeads', l.id), p).catch(() => { });
     }
@@ -1460,6 +1460,26 @@ function confirmacaoTag(l) {
 // 30/10/2026 (Lincoln): quem faz as reuniões marcadas pela página do Google (e qualquer evento só com o Lincoln) é o Guilherme.
 // A agenda é da conta lincoln@, por isso ele aparece como convidado em tudo. Reunião marcada pelo sistema com o Lincoln escolhido continua dele.
 const REUNIAO_LINCOLN_VAI_PARA = 'guilherme@lbmarketplace.com.br';
+// 09/12/2026 (Lincoln: "rodízio meio a meio"): lead SEM dono que marcou sozinho pela página do Google (evento só com o
+// Lincoln, sem leadId) não cai mais todo no Guilherme → vai pra quem tem MENOS reuniões do rodízio no mês (rodizio:true, conta a partir de 09/12) (Guilherme × Duda),
+// desde que esteja no horário dela/dele e livre naquele horário. Empate → Guilherme. Ninguém livre → Guilherme (regra antiga).
+const RODIZIO_AUTOAGENDA = ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br'];
+function autoAgendou(e, l) {
+  if (e.extendedProperties?.private?.leadId) return false;
+  const at = (e.attendees || []).map((a) => low(a.email)); const cl = CLOSERS.filter(([em]) => at.includes(em)).map(([em]) => em);
+  if (!(cl.length === 1 && cl[0] === 'lincoln@lbmarketplace.com.br')) return false;
+  const d = low(l?.donoEmail || ''); return !(d && d !== 'lincoln@lbmarketplace.com.br' && CLOSERS.some((c) => c[0] === d));
+}
+function closerRodizio(e, ini) {
+  const mes = new Date(ini).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
+  const conta = (em) => S.leads.filter((x) => x.reuniaoMarcada?.rodizio && low(x.reuniaoMarcada.com) === em && new Date(M.ms(x.reuniaoMarcada.inicio)).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 7) === mes).length;
+  const br = new Date(ini - 3 * 3600000); const sem = br.getUTCDay(); const h = br.getUTCHours() + br.getUTCMinutes() / 60;
+  const fim = M.ms(e.end?.dateTime) || ini + 30 * 60000;
+  const livre = (em) => { const hr = horarioDe(em, sem); if (!hr || h < hr[0] || h >= hr[1]) return false;
+    return !(S.agenda?.eventos || []).some((o) => o.id !== e.id && M.ms(o.start?.dateTime) < fim && (M.ms(o.end?.dateTime) || M.ms(o.start?.dateTime) + 30 * 60000) > ini && ocupaPessoa(o, em)); };
+  const op = RODIZIO_AUTOAGENDA.filter(livre).sort((a, b) => conta(a) - conta(b));
+  return op[0] || REUNIAO_LINCOLN_VAI_PARA;
+}
 function closersDoEvento(e) {
   // reunião passada pra outra pessoa no CRM (ex.: Guilherme → Duda, 16/11/2026) vale mais que o convidado do evento
   const lr = S.leads.find((x) => x.reuniaoMarcada?.eventoId === e.id); if (lr && CLOSERS.some((c) => c[0] === low(lr.reuniaoMarcada.com))) return [low(lr.reuniaoMarcada.com)];
