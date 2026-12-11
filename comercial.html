@@ -306,6 +306,8 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
 .f-bar i{background:var(--ouro)!important;opacity:.9}
 .g7 .kpi>div:last-child span{padding-right:0!important}
 @media(max-width:900px){.mob-bar{background:var(--side)!important;border-top:1px solid var(--line)!important}.mob-bar button{color:var(--dim)}}
+
+.aud h2{margin:0 0 4px}.aud h3{margin:14px 0 6px;font-size:15px}.aud-sub,.aud-obs{color:var(--dim);font-size:12px}.aud-n td{padding:2px 14px 2px 0}.aud ul,.aud ol{margin:0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -354,6 +356,7 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
       <section class="pg" id="pg-funil"></section>
       <section class="pg" id="pg-agenda"></section>
       <section class="pg" id="pg-resp"></section>
+      <section class="pg" id="pg-garimpo"></section>
       <section class="pg" id="pg-prec"></section>
       <section class="pg" id="pg-camp"></section>
       <section class="pg" id="pg-equipe"></section>
@@ -414,6 +417,7 @@ const PAGINAS = {
   funil: { rot: 'Funil', sub: 'CRM de leads', ic: 'funil', papeis: ['gestor', 'sdr', 'vendedor'] },
   agenda: { rot: 'Agenda', sub: 'Reuniões e horários livres', ic: 'agenda', papeis: ['gestor', 'sdr', 'vendedor'] },
   resp: { rot: 'Respostas', sub: 'Tudo que chegou pelo formulário', ic: 'lista', papeis: ['gestor', 'sdr'] },
+  garimpo: { rot: 'Garimpo', sub: 'Lojas do Mercado Livre que precisam de assessoria', ic: 'alvo', papeis: ['gestor', 'sdr', 'vendedor'] },
   prec: { rot: 'LB Precifica', sub: 'Cadastros da calculadora grátis', ic: 'users', papeis: ['gestor', 'sdr'] },
   camp: { rot: 'Campanhas', sub: 'De onde vêm os leads', ic: 'mega', papeis: ['gestor', 'sdr'] },
   equipe: { rot: 'Equipe', sub: 'Produtividade de cada um', ic: 'time', papeis: ['gestor'] },
@@ -558,7 +562,7 @@ function badges() {
 let rT; function render() { clearTimeout(rT); rT = setTimeout(renderJa, 60); }
 function renderJa() {
   badges();
-  const f = { dia: rDia, hoje: rHoje, dash: rDash, chat: rChat, funil: rFunil, agenda: rAgenda, resp: rResp, prec: rPrec, camp: rCamp, equipe: rEquipe }[S.pagina];
+  const f = { dia: rDia, hoje: rHoje, dash: rDash, chat: rChat, funil: rFunil, agenda: rAgenda, resp: rResp, garimpo: rGarimpo, prec: rPrec, camp: rCamp, equipe: rEquipe }[S.pagina];
   try { f && f(); } catch (e) { console.error(e); }
   if ($('#drawer').classList.contains('on') && S.fichaId) rFicha();
 }
@@ -1911,6 +1915,100 @@ function precFiltrada() {
   const f = S.prec, q = f.q.trim().toLowerCase(), h = hoje();
   return (f.lista || []).filter((x) => (f.f === 'todos' || (f.f === 'quente' ? x.quente : f.f === 'fora' ? !x.crmLeadId : f.f === 'hoje' ? x.createdDate === h : true))
     && (!q || [x.nome, x.whatsapp, x.email, x.loja, x.segmento].join(' ').toLowerCase().includes(q))).sort((a, b) => precMs(b) - precMs(a));
+}
+// ---------- GARIMPO (10/12/2026, Lincoln): lojas do ML que precisam de assessoria. Coleta: Claude no Mac (lb-shopee-gmv/coletor-ml.md)
+const GARIMPO_API = 'https://lb-shopee-gmv.vercel.app/api/garimpo';
+const REP_ROT = { '1_red': 'Vermelha', '2_orange': 'Laranja', '3_yellow': 'Amarela', '4_light_green': 'Verde-clara', '5_green': 'Verde' };
+const brl = (v) => (v === null || v === undefined ? '—' : 'R$ ' + Number(v).toFixed(2).replace('.', ','));
+function rGarimpo() {
+  const el = $('#pg-garimpo');
+  if (!S.gar) S.gar = { lista: null, q: '', nicho: '', st: 'novo' };
+  if (!el.dataset.pronto) {
+    el.dataset.pronto = '1';
+    el.innerHTML = `<div class="card painel"><div class="lin" style="flex-wrap:wrap;gap:8px;align-items:center">
+      <input type="search" id="garQ" placeholder="Buscar loja, cidade, nicho…" style="flex:1;min-width:200px">
+      <select id="garN" style="width:auto;flex:0 0 auto"><option value="">Todos os nichos</option></select>
+      <select id="garS" style="width:auto;flex:0 0 auto"><option value="novo">Para abordar</option><option value="funil">Já no funil</option><option value="todos">Todos</option></select>
+      <button class="btn sm" id="garRec">Atualizar</button></div></div>
+    <div id="garKpi" class="grid g4" style="margin-top:12px"></div>
+    <div class="card painel" style="margin-top:12px"><div class="tabw"><table class="tb"><thead><tr><th>Loja</th><th>Reputação</th><th>Vendas na conta</th><th>Anúncios</th><th>Preço médio</th><th>Com desconto</th><th>O que trava</th><th></th></tr></thead><tbody id="garTb"></tbody></table></div>
+    <p style="font-size:12px;color:var(--dim)">Lojas de moda do Mercado Livre lidas na busca pública (só leitura, ninguém foi contatado). Mais fracas primeiro. Clientes da LB, lojas oficiais e vendedores grandes ficam de fora. Vendas de 60 dias e % de reclamação só a própria loja vê.</p></div>`;
+    $('#garQ').addEventListener('input', () => { S.gar.q = $('#garQ').value; garCorpo(); });
+    $('#garN').addEventListener('change', () => { S.gar.nicho = $('#garN').value; garCorpo(); });
+    $('#garS').addEventListener('change', () => { S.gar.st = $('#garS').value; garCorpo(); });
+    $('#garRec').addEventListener('click', garCarregar);
+    el.addEventListener('click', (ev) => {
+      const a = ev.target.closest('[data-garaud]'); if (a) return garAuditoria(a.dataset.garaud);
+      const f = ev.target.closest('[data-garfunil]'); if (f) return garProFunil(f.dataset.garfunil, f);
+      const d = ev.target.closest('[data-gardesc]'); if (d) return garStatus(d.dataset.gardesc, 'descartado');
+    });
+    garCarregar(); return;
+  }
+  garCorpo();
+}
+async function garCarregar() {
+  const tb = $('#garTb'); if (tb) tb.innerHTML = '<tr><td colspan="8">Carregando…</td></tr>';
+  try {
+    const r = await (await fetch(`${GARIMPO_API}?acao=leads&todos=1`, { headers: await authH() })).json();
+    if (!r.ok) throw new Error(r.erro);
+    S.gar.lista = r.leads || [];
+    const nichos = [...new Set(S.gar.lista.map((l) => l.nicho).filter(Boolean))].sort();
+    $('#garN').innerHTML = '<option value="">Todos os nichos</option>' + nichos.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    $('#garN').value = S.gar.nicho;
+  } catch (e) { S.gar.lista = []; toast('Não carregou o garimpo: ' + e.message); }
+  garCorpo();
+}
+function garFiltrados() {
+  const q = low(S.gar.q || '');
+  return (S.gar.lista || []).filter((l) => (S.gar.st === 'todos' ? l.status !== 'descartado' : l.status === S.gar.st) && (!S.gar.nicho || l.nicho === S.gar.nicho)
+    && (!q || low([l.loja, l.nick, l.cidade, l.nicho].join(' ')).includes(q)));
+}
+function garCorpo() {
+  const tb = $('#garTb'); if (!tb || !S.gar.lista) return;
+  const all = S.gar.lista.filter((l) => l.status !== 'descartado'), L = garFiltrados();
+  const ult = Math.max(0, ...all.map((l) => l.coletadoEm || 0));
+  $('#garKpi').innerHTML = kpi('c-ou', 'alvo', 'Para abordar', all.filter((l) => l.status === 'novo').length, 'lojas garimpadas') + kpi('c-vm', 'funil', 'No funil', all.filter((l) => l.status === 'funil').length, 'viraram lead')
+    + kpi('c-az', 'grafico', 'Reputação fraca', all.filter((l) => /^[123]_/.test(l.reputacao || '') || !l.reputacao).length, 'vermelha, laranja, amarela ou sem cor') + kpi('c-ve', 'agenda', 'Última coleta', ult ? new Date(ult).toLocaleDateString('pt-BR') : '—', 'Mercado Livre');
+  tb.innerHTML = L.length ? L.map((l) => `<tr>
+    <td><a href="${esc(l.link || '#')}" target="_blank" rel="noopener"><b>${esc(l.loja || l.nick)}</b></a><div style="font-size:12px;color:var(--dim)">${esc(l.cidade || '')}${l.nicho ? ' · ' + esc(l.nicho) : ''}</div></td>
+    <td>${esc(REP_ROT[l.reputacao] || 'Sem cor')}${l.powerSeller ? `<div style="font-size:12px;color:var(--dim)">MercadoLíder ${esc(l.powerSeller)}</div>` : ''}</td>
+    <td>${l.vendasTotais ?? '—'}</td><td>${l.ativos ?? '—'}</td><td>${brl(l.precoMedio)}</td><td>${l.amostra ? `${l.comDesconto} de ${l.amostra}` : '—'}</td>
+    <td style="max-width:320px">${(l.sinais || []).slice(0, 3).map((s) => `<span class="tag">${esc(s.texto)}</span>`).join('')}</td>
+    <td style="white-space:nowrap"><button class="btn sm" data-garaud="${esc(l.id)}">Auditoria</button>
+      ${l.status === 'funil' ? '<span class="tag">No funil</span>' : `<button class="btn sm ouro" data-garfunil="${esc(l.id)}">Levar pro funil</button> <button class="btn sm" data-gardesc="${esc(l.id)}" title="Não é perfil">Descartar</button>`}</td></tr>`).join('')
+    : '<tr><td colspan="8">Nenhuma loja aqui. A coleta é feita pelo Claude no Mac.</td></tr>';
+}
+function garHtmlAuditoria(l) {
+  const a = l.auditoria || {};
+  return `<div class="aud"><h2>${esc(a.titulo || 'Auditoria grátis')}</h2><p class="aud-sub">Mercado Livre · ${esc(l.nick || '')}${l.cidade ? ' · ' + esc(l.cidade) : ''} · LB Marketplace Assessoria</p>
+    <p><b>${esc(a.resumo || '')}</b></p>
+    <table class="aud-n">${(a.numeros || []).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>
+    <h3>O que encontramos</h3><ul>${(a.achados || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>O que a LB faria</h3><ol>${(a.acoes || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+    ${(a.exemplos || []).length ? `<h3>Anúncios analisados</h3><ul>${a.exemplos.map((e) => `<li>${esc(e.titulo || e.id)} — ${brl(e.preco)}${e.vendidos != null ? ` · +${e.vendidos} vendidos` : ''}${e.fotos != null ? ` · ${e.fotos} fotos` : ''}</li>`).join('')}</ul>` : ''}
+    <p class="aud-obs">${esc(a.obs || '')}</p></div>`;
+}
+function garAuditoria(id) {
+  const l = (S.gar.lista || []).find((x) => x.id === id); if (!l) return;
+  modal(`${garHtmlAuditoria(l)}<div class="lin" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn sm" id="audPrint">Imprimir / PDF</button><button class="btn sm ouro" id="audCopia">Copiar texto</button></div>`, (ov) => {
+    ov.querySelector('#audPrint').onclick = () => { const w = window.open('', '_blank'); if (!w) { toast('Libere pop-up pra imprimir.'); return; } w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(l.auditoria?.titulo || 'Auditoria')}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;font-size:14px;line-height:1.45}h2{margin:0 0 4px}h3{margin:16px 0 6px}.aud-sub,.aud-obs{color:#555;font-size:12px}table{border-collapse:collapse}td{padding:3px 14px 3px 0}</style>${garHtmlAuditoria(l)}`); w.document.close(); w.focus(); w.print(); };
+    ov.querySelector('#audCopia').onclick = async () => { const a = l.auditoria || {}; const t = [a.titulo, '', a.resumo, '', ...(a.numeros || []).map(([k, v]) => `${k}: ${v}`), '', 'O que encontramos:', ...(a.achados || []).map((x) => '• ' + x), '', 'O que a LB faria:', ...(a.acoes || []).map((x, i) => `${i + 1}. ${x}`)].join('\n'); await navigator.clipboard.writeText(t); toast('Auditoria copiada.'); };
+  });
+}
+async function garStatus(id, status, crmLeadId) {
+  try { const r = await (await fetch(GARIMPO_API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authH()) }, body: JSON.stringify({ acao: 'lead_status', sellerId: id, status, crmLeadId }) })).json(); if (!r.ok) throw new Error(r.erro);
+    const l = S.gar.lista.find((x) => x.id === id); if (l) { l.status = status; if (crmLeadId) l.crmLeadId = crmLeadId; } garCorpo(); if (status === 'descartado') toast('Descartada.'); }
+  catch (e) { toast('Não salvou: ' + e.message); }
+}
+async function garProFunil(id, btn) {
+  const l = (S.gar.lista || []).find((x) => x.id === id); if (!l) return;
+  btn.disabled = true; btn.textContent = 'Mandando…';
+  try {
+    const h = hoje(), sinais = (l.sinais || []).map((s) => s.texto).join('; ');
+    const nota = { tipo: 'criado', quando: Date.now(), por: S.nome, nota: `Garimpo do Mercado Livre: ${l.loja || l.nick} (${l.cidade || '—'}). ${l.link || ''}\nO que trava: ${sinais || '—'}. Auditoria grátis pronta na página Garimpo.` };
+    const ref = await addDoc(collection(db, 'crmLeads'), { nome: l.loja || l.nick, whatsapp: '', email: '', empresa: l.loja || l.nick, segmento: l.nicho || 'Moda', stage: 'novo', funil: 'vendas', origem: 'Garimpo ML', etiquetas: ['Garimpo ML'], canalVendas: 'Mercado Livre', vendeMarketplace: 'sim', linkLoja: l.link || '', donoEmail: '', donoNome: '', atividades: [nota], atualizadoEm: h, criadoEm: serverTimestamp(), createdDate: h });
+    await garStatus(id, 'funil', ref.id); toast('Lead criado no funil (sem WhatsApp: o contato é pela loja).');
+  } catch (e) { btn.disabled = false; btn.textContent = 'Levar pro funil'; toast('Não criou: ' + e.message); }
 }
 function rPrec() {
   const el = $('#pg-prec');
