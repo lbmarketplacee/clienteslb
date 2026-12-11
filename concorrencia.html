@@ -43,6 +43,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ds-border);vertical-align:top}
 th{font-weight:600;opacity:.75;font-size:12px}
 td.n{white-space:nowrap}
+tr.fora td{opacity:.45}
 .tabw{overflow-x:auto}
 .obs{font-size:12px;opacity:.7;margin-top:8px}
 @media(max-width:760px){.prod{grid-template-columns:80px 1fr}.cols{grid-template-columns:1fr}}
@@ -109,7 +110,7 @@ function barra(p) {
 function produto(p, soNumeros) {
   const a = p.analisePreco || {};
   const ver = a.veredito ? `<span class="tag ${cls(a.veredito)}">${esc(a.veredito)}${a.diferencaPct != null ? ` (${a.diferencaPct > 0 ? '+' : ''}${a.diferencaPct}% da mediana${a.porPeca ? ', por peça' : ''})` : ''}</span>` : `<span class="tag">sem veredito: ${esc(a.motivo || 'poucos comparáveis')}</span>`;
-  const conc = (p.concorrentes || []).map((c) => `<tr><td>${c.foto ? `<img src="${foto(c.foto)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px" loading="lazy">` : ''}</td>
+  const conc = (p.concorrentes || []).map((c) => `<tr${c.comparavel === false ? ' class="fora" title="Não entrou na conta: produto diferente"' : ''}><td>${c.foto ? `<img src="${foto(c.foto)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px" loading="lazy">` : ''}</td>
     <td><a href="${esc(c.link || '#')}" target="_blank" rel="noopener">${esc(c.titulo)}</a>${c.loja ? `<div class="obs">${esc(c.loja)}</div>` : ''}</td>
     <td class="n">${brl(c.preco)}${c.desconto ? `<div class="obs">-${c.desconto}%</div>` : ''}</td><td class="n">${c.vendidos != null ? '+' + c.vendidos : '—'}</td><td class="n">${c.nota ?? '—'}</td>
     <td class="n">${c.freteGratis === null ? '—' : c.freteGratis ? 'grátis' : 'pago'}${c.full ? ' · Full' : ''}</td></tr>`).join('');
@@ -122,7 +123,7 @@ function produto(p, soNumeros) {
     ${soNumeros ? '' : `<div class="cols"><div><h3>Título</h3><ul>${(ti?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Título já tem as palavras dos que mais vendem.</li>'}</ul></div>
       <div><h3>Capa</h3><ul>${(ca?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${(ca?.referencias || []).length ? `<h3>Capas dos que mais vendem</h3><div class="refs">${ca.referencias.map((r) => `<div><img src="${foto(r.foto)}" alt="" loading="lazy">${r.vendidos != null ? '+' + r.vendidos : ''}</div>`).join('')}</div>` : ''}</div></div>`}
   </div></div>
-  <h3>Concorrentes na busca "${esc(p.termo || '')}"</h3>
+  <h3>Concorrentes na busca "${esc(p.termo || '')}"</h3><p class="obs">Apagados = produto diferente, não entram no veredito.</p>
   <div class="tabw"><table><thead><tr><th></th><th>Anúncio</th><th>Preço</th><th>Vendidos</th><th>Nota</th><th>Frete</th></tr></thead><tbody>${conc || '<tr><td colspan="6">não consegui ler</td></tr>'}</tbody></table></div></div>`;
 }
 function cliente(x, id) {
