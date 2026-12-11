@@ -415,15 +415,26 @@ const VOZES={lia:['Luciana',1.05],teo:['Eddy',1],nina:['Flo',1.1],davi:['Reed',.
 let vozesPt=[];const carregarVozes=()=>{vozesPt=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));};carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes;
 const semAcento=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const limpar=t=>String(t||'').replace(/\*\*|__|`|#+ /g,'').replace(/^[-•]\s*/gm,'').replace(/R\$\s?/g,'R$ ').trim();
-let falando=0,tFala=null;
-function falar(a,texto){texto=limpar(texto);if(!texto)return Promise.resolve();
- return new Promise(ok=>{const u=new SpeechSynthesisUtterance(texto.replace(/R\$ /g,'').replace(/\bLB\b/g,'L B'));u.lang='pt-BR';
-  const[nome,tom]=VOZES[a.id]||['Luciana',1];u.voice=vozesPt.find(v=>v.name.startsWith(nome))||vozesPt.find(v=>/Luciana/.test(v.name))||vozesPt[0]||null;u.pitch=tom;u.rate=1.08;
-  const fim=()=>{falando=Math.max(0,falando-1);a.falando=false;a.tag.classList.remove('fala');if(a.estado==='mesa')a.p.rotation.y=Math.PI;setTimeout(()=>{if(foco===a&&!a.falando)foco=null;},3000);clearTimeout(tFala);tFala=setTimeout(()=>{if(!falando)$('legenda').style.display='none';},2500);ok();};
-  u.onstart=()=>{a.falando=true;a.tag.classList.add('fala');if(a.estado==='mesa')a.p.rotation.y=Math.atan2(cam.position.x-a.p.position.x,cam.position.z-a.p.position.z);};u.onend=fim;u.onerror=fim;falando++;
-  $('legenda').innerHTML=`<b>${a.nome} · ${a.cargo}</b>${texto.replace(/</g,'&lt;').replace(/\n+/g,'<br>')}`;$('legenda').style.display='block';
-  foco=a;ocioso=99;bolha(a,texto.length>140?texto.slice(0,137)+'…':texto,Math.max(4000,texto.length*70));speechSynthesis.speak(u);});}
-const NOMES={lia:'lia',teo:'teo|teu|theo',nina:'nina',davi:'davi',iris:'iris',rafa:'rafa|rafael',leo:'leo',mel:'mel',otto:'otto|oto',max:'max|escritorio|equipe|pessoal|alfred'};
+let falando=0,tFala=null,audioAtual=null;
+// 11/12/2026 (Lincoln: "a voz do Max ficou ruim… passar pro Max responder"): quem fala é SEMPRE o Max, com voz natural
+// do Gemini TTS (diretor-criativo acao=voz, Charon). Se a voz falhar, cai na Luciana do Mac.
+const MAXA=()=>AG.find(x=>x.id==='max');
+async function vozGemini(texto){const tk=await auth.currentUser.getIdToken();
+ const r=await(await fetch('https://lb-diretor-criativo.vercel.app/api/diretor-criativo',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},
+  body:JSON.stringify({acao:'voz',texto,voz:'Charon',estilo:'gerente brasileiro, voz firme e simpática, ritmo natural de conversa, português do Brasil'})})).json();
+ if(!r.ok||!r.audio)throw new Error(r.erro||'sem voz');return`data:${r.mime||'audio/wav'};base64,${r.audio}`;}
+function falarMac(texto){return new Promise(ok=>{const u=new SpeechSynthesisUtterance(texto);u.lang='pt-BR';u.voice=vozesPt.find(v=>/Luciana/.test(v.name))||vozesPt[0]||null;u.rate=1.05;u.onend=u.onerror=()=>ok();speechSynthesis.speak(u);});}
+function calar(){speechSynthesis.cancel();if(audioAtual){audioAtual.pause();audioAtual=null;}}
+async function falar(_quem,texto){texto=limpar(texto);if(!texto)return;const a=MAXA();calar();
+ falando++;a.falando=true;a.tag.classList.add('fala');clearTimeout(tFala);foco=a;ocioso=99;
+ if(a.estado==='mesa')a.p.rotation.y=Math.atan2(cam.position.x-a.p.position.x,cam.position.z-a.p.position.z);
+ $('legenda').innerHTML=`<b>${a.nome} · ${a.cargo}</b>${texto.replace(/</g,'&lt;').replace(/\n+/g,'<br>')}`;$('legenda').style.display='block';
+ bolha(a,texto.length>140?texto.slice(0,137)+'…':texto,Math.max(4000,texto.length*70));
+ try{const src=await vozGemini(texto.replace(/R\$ ?/g,'R$ '));await new Promise((ok,erro)=>{const au=new Audio(src);audioAtual=au;au.onended=ok;au.onpause=ok;au.onerror=()=>erro(new Error('áudio'));au.play().catch(erro);});}
+ catch(e){await falarMac(texto.replace(/R\$ /g,'').replace(/\bLB\b/g,'L B'));}
+ falando=Math.max(0,falando-1);a.falando=false;a.tag.classList.remove('fala');if(a.estado==='mesa')a.p.rotation.y=Math.PI;
+ setTimeout(()=>{if(foco===a&&!a.falando)foco=null;},3000);tFala=setTimeout(()=>{if(!falando)$('legenda').style.display='none';},2500);}
+const NOMES={lia:'lia',teo:'teo|teu|theo',nina:'nina',davi:'davi',iris:'iris',rafa:'rafa|rafael',leo:'leo',mel:'mel',otto:'otto|oto',max:'max|maxi|mex|marx|macs|escritorio|equipe|pessoal|alfred'};
 const ASSUNTO=[['lia',/relampago|promo|cupom|desconto|campanha/],['teo',/\bads\b|trafego|roas|impulsion/],['nina',/anuncio|produto|catalogo|link/],['davi',/saude|atras|penalidade|nota da loja/],
  ['iris',/relatorio|faturamento|vend|gmv|ranking/],['rafa',/meta|facebook|instagram/],['leo',/lead|comercial|agend|reuniao com/],['mel',/criativo|video|foto/],['otto',/financeiro|mensalidade|caixa|cobranca/]];
 function quemChamou(t){for(const a of AG){const m=t.match(new RegExp('^(ei |e ai |oi |fala |ola )?('+NOMES[a.id]+')\\b[ ,]*'));if(m)return{a,resto:t.slice(m[0].length).trim()};}return null;}
@@ -435,17 +446,17 @@ function briefing(){const max=AG.find(a=>a.id==='max');const hoje=logs.filter(l=
  t+=num.apr>0?` Tem ${num.apr} proposta${num.apr>1?'s':''} esperando a sua aprovação.`:' Nada esperando aprovação.';
  if(ruins.length)t+=` Atenção: ${ruins.length} trabalho${ruins.length>1?'s':''} travou hoje, ${[...new Set(ruins.slice(0,3).map(l=>l.cliente).filter(Boolean))].join(', ')}.`;
  return falar(max,t+' É só me chamar pelo nome.');}
-async function perguntar(a,pergunta){bolha(a,'Deixa eu olhar os dados…',3500);foco=a;ocioso=99;
+async function perguntar(a,pergunta){bolha(MAXA(),a.id==='max'?'Deixa eu olhar os dados…':`Vou ver com ${a.id==='lia'||a.id==='nina'||a.id==='iris'||a.id==='mel'?'a':'o'} ${a.nome}…`,3500);if(a.id!=='max')bolha(a,'Puxando os dados…',3500);
  try{const tk=await auth.currentUser.getIdToken();const H={'Content-Type':'application/json',Authorization:'Bearer '+tk};
   const ctx=await(await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:H,body:JSON.stringify({acao:'contexto',agente:a.id,pergunta})})).json();
   if(!ctx.ok)throw new Error(ctx.erro||'sem dados');
-  const p=pergunta+'\n\n(Você está respondendo POR VOZ ao Lincoln, chamado de patrão: no máximo 3 frases curtas, números arredondados, sem lista, sem markdown, sem emoji.)';
+  const p=pergunta+'\n\n(Quem fala com o Lincoln é o Max, o gerente, repassando o que você levantou. Você está respondendo POR VOZ ao Lincoln, chamado de patrão: no máximo 3 frases curtas, números arredondados, sem lista, sem markdown, sem emoji.)';
   const r=await(await fetch('https://lb-diretor-criativo.vercel.app/api/diretor-criativo',{method:'POST',headers:H,body:JSON.stringify({acao:'agente_chat',agente:{nome:a.nome,cargo:a.cargo,faz:a.faz},contexto:ctx.contexto,historico:[],pergunta:p})})).json();
   try{const hj=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hj,mes:hj.slice(0,7),quando:serverTimestamp(),tipo:'agente_voz',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||''});}catch(e){}
   await falar(a,r.resposta||('Não consegui responder agora: '+(r.erro||'erro')));
  }catch(e){await falar(a,'Deu erro pra buscar os dados: '+e.message);}}
 async function comando(frase){const t=semAcento(frase).replace(/[?!.]/g,'').trim();if(!t)return;
- if(/^(para|chega|silencio|cala a boca|pode parar)\b/.test(t)||/\b(para de falar|fica quieto)\b/.test(t)){speechSynthesis.cancel();return;}
+ if(/^(para|chega|silencio|cala a boca|pode parar)\b/.test(t)||/\b(para de falar|fica quieto)\b/.test(t)){calar();return;}
  const c=quemChamou(t);if(!c)return; // conversa do escritório sem nome de agente: ignora
  let{a,resto}=c;$('vozTxt').textContent='“'+frase+'”';
  if(!resto)return falar(a,['Oi, patrão! Pode falar.','Tô aqui. Manda.','Fala, patrão!'][Math.floor(Math.random()*3)]);
@@ -454,7 +465,7 @@ async function comando(frase){const t=semAcento(frase).replace(/[?!.]/g,'').trim
  if(/daily|reuniao da equipe|chama (a )?equipe/.test(resto)){dailyLB();return falar(a,'Chamando a equipe pra daily.');}
  if(/aprova/.test(resto)){const ag=AG.find(x=>x.id==='max');if(!aprov.length)return falar(ag,'Nada esperando aprovação agora.');
   return falar(ag,`Tem ${aprov.length} esperando aprovação. `+aprov.slice(0,3).map(x=>`${x.titulo||x.tipo}${x.cliente?', da '+x.cliente:''}`).join('. ')+(aprov.length>3?'. E mais '+(aprov.length-3)+'.':'.'));}
- const mostra=resto.match(/^(mostra|abre|foca|cade|olha)( a| o)? ?(\w+)?/);if(mostra){const alvo=AG.find(x=>new RegExp('^('+NOMES[x.id]+')$').test(mostra[3]||''))||a;ficha(alvo);return falar(alvo,alvo.hoje?`Oi, patrão! Hoje já fiz ${alvo.hoje} trabalho${alvo.hoje===1?'':'s'}. Cuido de: ${alvo.faz.join(', ').toLowerCase()}.`:`Oi, patrão! Hoje ainda não teve trabalho pra mim. Cuido de: ${alvo.faz.join(', ').toLowerCase()}.`);}
+ const mostra=resto.match(/^(mostra|abre|foca|cade|olha)( a| o)? ?(\w+)?/);if(mostra){const alvo=AG.find(x=>new RegExp('^('+NOMES[x.id]+')$').test(mostra[3]||''))||a;ficha(alvo);const art=/^(lia|nina|iris|mel)$/.test(alvo.id)?'A':'O';return falar(alvo,`${art} ${alvo.nome} cuida de ${alvo.faz.join(', ').toLowerCase()}. `+(alvo.hoje?`Hoje já fez ${alvo.hoje} trabalho${alvo.hoje===1?'':'s'}.`:'Hoje ainda não teve trabalho pra ele.'.replace('ele',art==='A'?'ela':'ele')));}
  if(a.id==='max'){const assunto=ASSUNTO.find(([,r])=>r.test(resto));if(assunto)a=AG.find(x=>x.id===assunto[0]);}
  return perguntar(a,frase.replace(/^\s*(ei |e ai |oi |fala )?\S+[ ,]*/i,'')||frase);}
 // reconhecimento contínuo (Chrome); enquanto um agente fala, ignora o que ouvir (não se ouvir a si mesmo)
