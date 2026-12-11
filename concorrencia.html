@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Concorrência no Mercado Livre — LB Marketplace</title>
+<link rel="stylesheet" href="lb-design.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--ds-bg);color:var(--ds-text);font-family:var(--ds-font);font-size:14px;line-height:1.45}
+a{color:var(--ds-accent-text)}
+.topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid var(--ds-border);background:var(--ds-surface)}
+.topo h1{font-size:18px;font-weight:600;flex:1;min-width:220px}
+.topo small{display:block;font-weight:400;font-size:12px;opacity:.7}
+select,button{font:500 14px var(--ds-font);border-radius:var(--ds-radius-sm);border:1px solid var(--ds-border-strong);background:var(--ds-hover);color:var(--ds-text);padding:9px 12px}
+button{cursor:pointer}button.pri{background:var(--ds-accent);color:var(--ds-on-accent);border-color:var(--ds-accent)}
+main{max-width:1180px;margin:0 auto;padding:20px 22px 60px}
+.card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow);padding:18px;margin-bottom:16px}
+.msg{opacity:.75;padding:30px 0;text-align:center}
+.resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.resumo button{text-align:left;display:block;width:100%;background:var(--ds-surface);border-color:var(--ds-border);padding:12px 14px}
+.resumo button:hover{background:var(--ds-hover)}
+.resumo b{display:block;margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--ds-border-strong);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.caro{color:var(--ds-neg);border-color:var(--ds-neg)}.tag.barato{color:var(--ds-pos);border-color:var(--ds-pos)}.tag.media{color:var(--ds-accent-text);border-color:var(--ds-accent)}
+.prod{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.prod img,.refs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--ds-radius-sm);border:1px solid var(--ds-border);background:var(--ds-hover)}
+.prod h2{font-size:16px;font-weight:600;margin-bottom:6px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;font-size:13px}
+.nums span{opacity:.7}
+.barra{position:relative;height:8px;border-radius:999px;background:var(--ds-grid);margin:14px 0 22px}
+.barra i{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ds-text)}
+.barra i.eu{background:var(--ds-accent);width:5px}
+.barra em{position:absolute;top:14px;font-size:11px;font-style:normal;opacity:.7;transform:translateX(-50%);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+h3{font-size:13px;font-weight:600;margin:12px 0 6px;opacity:.85}
+ul{padding-left:18px}li{margin:3px 0}
+.refs{display:grid;grid-template-columns:repeat(3,90px);gap:8px}
+.refs div{font-size:11px;opacity:.75;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ds-border);vertical-align:top}
+th{font-weight:600;opacity:.75;font-size:12px}
+td.n{white-space:nowrap}
+.tabw{overflow-x:auto}
+.obs{font-size:12px;opacity:.7;margin-top:8px}
+@media(max-width:760px){.prod{grid-template-columns:80px 1fr}.cols{grid-template-columns:1fr}}
+@media print{.topo button,.topo select,#voltar{display:none}.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="topo">
+  <h1 id="tit">Concorrência no Mercado Livre<small id="sub">Os 3 mais vendidos de cada cliente contra os concorrentes da busca</small></h1>
+  <button id="voltar" hidden>Todos os clientes</button>
+  <select id="cli" hidden></select>
+  <button id="imp" hidden>Imprimir / PDF</button>
+  <button id="google" class="pri" hidden>Entrar com Google</button>
+</div>
+<main id="main"><p class="msg">Carregando…</p></main>
+<script type="module">
+// Concorrência de preço no ML (10/12/2026, Lincoln). Dados coletados pelo Claude no Mac (lb-shopee-gmv/coletor-ml.md), gravados em
+// concorrencia/{clienteId} e lidos pelo backend (api/garimpo.js) — só leitura. Roma e Aviamentos SP: só números (sem ideias).
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
+import { getAuth, setPersistence, indexedDBLocalPersistence, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
+const firebaseConfig = { apiKey: 'AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE', authDomain: 'lb-gestao-clientes.firebaseapp.com', projectId: 'lb-gestao-clientes' };
+const API = 'https://lb-shopee-gmv.vercel.app/api/garimpo';
+const auth = getAuth(initializeApp(firebaseConfig));
+await setPersistence(auth, indexedDBLocalPersistence);
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = (v) => (v === null || v === undefined ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const foto = (id) => (id ? `https://http2.mlstatic.com/D_NQ_NP_${encodeURIComponent(id)}-O.webp` : '');
+const dt = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const cls = (v) => (v === 'caro' ? 'caro' : v === 'barato' ? 'barato' : 'media');
+let resumo = [];
+async function api(q) {
+  const tk = await auth.currentUser.getIdToken();
+  const r = await (await fetch(`${API}?${new URLSearchParams(q)}`, { headers: { Authorization: 'Bearer ' + tk } })).json();
+  if (!r.ok) throw new Error(r.erro || 'erro');
+  return r;
+}
+function ir(c) { const u = new URL(location.href); if (c) u.searchParams.set('c', c); else u.searchParams.delete('c'); history.pushState(null, '', u); abrir(); }
+async function abrir() {
+  const c = new URLSearchParams(location.search).get('c');
+  $('voltar').hidden = !c; $('imp').hidden = !c; $('cli').hidden = !resumo.length;
+  $('cli').value = c || '';
+  if (!c) return lista();
+  $('main').innerHTML = '<p class="msg">Carregando…</p>';
+  try { cliente((await api({ acao: 'concorrencia', clienteId: c })).analise, c); }
+  catch (e) { $('main').innerHTML = `<p class="msg">Não carregou: ${esc(e.message)}</p>`; }
+}
+function lista() {
+  $('tit').firstChild.textContent = 'Concorrência no Mercado Livre';
+  $('sub').textContent = 'Os 3 mais vendidos de cada cliente contra os concorrentes da busca';
+  $('main').innerHTML = resumo.length ? `<div class="resumo">${resumo.map((r) => `<button data-c="${esc(r.clienteId)}"><b>${esc(r.nome || r.clienteId)}</b>
+    ${r.semMl ? '<span class="tag">sem ML conectado</span>' : `${r.caro ? `<span class="tag caro">${r.caro} caro</span>` : ''}${r.media ? `<span class="tag media">${r.media} na média</span>` : ''}${r.barato ? `<span class="tag barato">${r.barato} barato</span>` : ''}${!r.caro && !r.media && !r.barato ? '<span class="tag">sem veredito</span>' : ''}`}
+    <div class="obs">Atualizado ${dt(r.atualizadoEm)}</div></button>`).join('')}</div>`
+    : '<p class="msg">Nenhuma análise ainda. A coleta é feita pelo Claude no Mac.</p>';
+}
+function barra(p) {
+  const a = p.analisePreco; if (!a || !a.minimo || !a.maximo || p.preco == null) return '';
+  const eu = a.porPeca ? p.preco / a.pecas : p.preco;
+  const lo = Math.min(a.minimo, eu), hi = Math.max(a.maximo, eu), pos = (v) => ((v - lo) / (hi - lo || 1)) * 100;
+  return `<div class="barra" title="Do mais barato ao mais caro dos comparáveis"><i style="left:${pos(a.minimo)}%"></i><em style="left:${pos(a.minimo)}%">${brl(a.minimo)}</em>
+    <i style="left:${pos(a.mediana)}%"></i><em style="left:${pos(a.mediana)}%">mediana ${brl(a.mediana)}</em><i style="left:${pos(a.maximo)}%"></i><em style="left:${pos(a.maximo)}%">${brl(a.maximo)}</em>
+    <i class="eu" style="left:${pos(eu)}%" title="Seu preço${a.porPeca ? ' por peça' : ''}"></i></div>`;
+}
+function produto(p, soNumeros) {
+  const a = p.analisePreco || {};
+  const ver = a.veredito ? `<span class="tag ${cls(a.veredito)}">${esc(a.veredito)}${a.diferencaPct != null ? ` (${a.diferencaPct > 0 ? '+' : ''}${a.diferencaPct}% da mediana${a.porPeca ? ', por peça' : ''})` : ''}</span>` : `<span class="tag">sem veredito: ${esc(a.motivo || 'poucos comparáveis')}</span>`;
+  const conc = (p.concorrentes || []).map((c) => `<tr><td>${c.foto ? `<img src="${foto(c.foto)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px" loading="lazy">` : ''}</td>
+    <td><a href="${esc(c.link || '#')}" target="_blank" rel="noopener">${esc(c.titulo)}</a>${c.loja ? `<div class="obs">${esc(c.loja)}</div>` : ''}</td>
+    <td class="n">${brl(c.preco)}${c.desconto ? `<div class="obs">-${c.desconto}%</div>` : ''}</td><td class="n">${c.vendidos != null ? '+' + c.vendidos : '—'}</td><td class="n">${c.nota ?? '—'}</td>
+    <td class="n">${c.freteGratis === null ? '—' : c.freteGratis ? 'grátis' : 'pago'}${c.full ? ' · Full' : ''}</td></tr>`).join('');
+  const ti = p.titulo_ideias, ca = p.capa_ideias;
+  return `<div class="card"><div class="prod"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${p.foto ? `<img src="${foto(p.foto)}" alt="">` : ''}</a><div>
+    <h2>${esc(p.titulo)}</h2>${ver}${p.status && p.status !== 'active' ? ` <span class="tag caro">anúncio ${esc(p.status === 'paused' ? 'pausado' : p.status)}</span>` : ''}
+    <div class="nums"><div><span>Preço de venda</span> <b>${brl(p.preco)}</b>${p.precoCheio && p.precoCheio !== p.preco ? ` <span>(cheio ${brl(p.precoCheio)})</span>` : ''}</div>
+      ${a.porPeca ? `<div><span>Por peça (kit ${a.pecas})</span> <b>${brl(p.preco / a.pecas)}</b></div>` : ''}<div><span>Vendeu em 30 dias</span> <b>${p.unidades ?? '—'} un.</b></div><div><span>Fotos</span> <b>${p.fotos ?? '—'}</b></div><div><span>Comparáveis</span> <b>${a.comparaveis ?? 0}</b></div></div>
+    ${barra(p)}
+    ${soNumeros ? '' : `<div class="cols"><div><h3>Título</h3><ul>${(ti?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Título já tem as palavras dos que mais vendem.</li>'}</ul></div>
+      <div><h3>Capa</h3><ul>${(ca?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${(ca?.referencias || []).length ? `<h3>Capas dos que mais vendem</h3><div class="refs">${ca.referencias.map((r) => `<div><img src="${foto(r.foto)}" alt="" loading="lazy">${r.vendidos != null ? '+' + r.vendidos : ''}</div>`).join('')}</div>` : ''}</div></div>`}
+  </div></div>
+  <h3>Concorrentes na busca "${esc(p.termo || '')}"</h3>
+  <div class="tabw"><table><thead><tr><th></th><th>Anúncio</th><th>Preço</th><th>Vendidos</th><th>Nota</th><th>Frete</th></tr></thead><tbody>${conc || '<tr><td colspan="6">não consegui ler</td></tr>'}</tbody></table></div></div>`;
+}
+function cliente(x, id) {
+  const r = resumo.find((y) => y.clienteId === id);
+  $('tit').firstChild.textContent = (x?.nome || r?.nome || 'Cliente') + ' · concorrência no ML';
+  if (!x) { $('sub').textContent = ''; $('main').innerHTML = '<p class="msg">Ainda não tem análise desse cliente.</p>'; return; }
+  $('sub').textContent = `Vendas de ${x.periodo ? x.periodo.de.split('-').reverse().join('/') + ' a ' + x.periodo.ate.split('-').reverse().join('/') : '—'} · ${x.pedidos ?? '—'} pedidos pagos · atualizado ${dt(x.atualizadoEm)}`;
+  if (x.semMl) { $('main').innerHTML = '<p class="msg">Conta do Mercado Livre não conectada.</p>'; return; }
+  $('main').innerHTML = (x.soNumeros ? '<p class="obs" style="margin-bottom:12px">Este cliente: só os números (sem sugestão de promoção, desconto ou cupom).</p>' : '')
+    + ((x.produtos || []).map((p) => produto(p, x.soNumeros)).join('') || '<p class="msg">Sem venda no ML no período.</p>')
+    + `<p class="obs">${x.cortado ? 'O ML só mostra os primeiros 1.000 pedidos por janela: o ranking pode ter ficado incompleto. ' : ''}Veredito: até 15% da mediana (kit: preço por peça) dos anúncios comparáveis = na média (precisa de 3 comparáveis; kits e preços fora de 1/3 a 3x da mediana ficam de fora). Leitura pública do ML, sem estimativa.</p>`;
+}
+$('main').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) ir(b.dataset.c); });
+$('voltar').onclick = () => ir(null);
+$('cli').onchange = () => ir($('cli').value || null);
+$('imp').onclick = () => print();
+window.addEventListener('popstate', abrir);
+$('google').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('main').innerHTML = `<p class="msg">${esc(e.message)}</p>`; } };
+onAuthStateChanged(auth, async (u) => {
+  $('google').hidden = !!u;
+  if (!u) { $('main').innerHTML = '<p class="msg">Entre com a conta da LB.</p>'; return; }
+  try {
+    resumo = ((await api({ acao: 'concorrencia_resumo' })).lista || []).sort((a, b) => (b.caro - a.caro) || String(a.nome).localeCompare(String(b.nome)));
+    $('cli').innerHTML = '<option value="">Escolha o cliente…</option>' + resumo.map((r) => `<option value="${esc(r.clienteId)}">${esc(r.nome || r.clienteId)}</option>`).join('');
+  } catch (e) { $('main').innerHTML = `<p class="msg">Sem acesso: ${esc(e.message)}</p>`; return; }
+  abrir();
+});
+</script>
+</body>
+</html>
