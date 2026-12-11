@@ -100,14 +100,15 @@ function lista() {
 }
 function barra(p) {
   const a = p.analisePreco; if (!a || !a.minimo || !a.maximo || p.preco == null) return '';
-  const lo = Math.min(a.minimo, p.preco), hi = Math.max(a.maximo, p.preco), pos = (v) => ((v - lo) / (hi - lo || 1)) * 100;
+  const eu = a.porPeca ? p.preco / a.pecas : p.preco;
+  const lo = Math.min(a.minimo, eu), hi = Math.max(a.maximo, eu), pos = (v) => ((v - lo) / (hi - lo || 1)) * 100;
   return `<div class="barra" title="Do mais barato ao mais caro dos comparáveis"><i style="left:${pos(a.minimo)}%"></i><em style="left:${pos(a.minimo)}%">${brl(a.minimo)}</em>
     <i style="left:${pos(a.mediana)}%"></i><em style="left:${pos(a.mediana)}%">mediana ${brl(a.mediana)}</em><i style="left:${pos(a.maximo)}%"></i><em style="left:${pos(a.maximo)}%">${brl(a.maximo)}</em>
-    <i class="eu" style="left:${pos(p.preco)}%" title="Seu preço"></i></div>`;
+    <i class="eu" style="left:${pos(eu)}%" title="Seu preço${a.porPeca ? ' por peça' : ''}"></i></div>`;
 }
 function produto(p, soNumeros) {
   const a = p.analisePreco || {};
-  const ver = a.veredito ? `<span class="tag ${cls(a.veredito)}">${esc(a.veredito)}${a.diferencaPct != null ? ` (${a.diferencaPct > 0 ? '+' : ''}${a.diferencaPct}% da mediana)` : ''}</span>` : `<span class="tag">sem veredito: ${esc(a.motivo || 'poucos comparáveis')}</span>`;
+  const ver = a.veredito ? `<span class="tag ${cls(a.veredito)}">${esc(a.veredito)}${a.diferencaPct != null ? ` (${a.diferencaPct > 0 ? '+' : ''}${a.diferencaPct}% da mediana${a.porPeca ? ', por peça' : ''})` : ''}</span>` : `<span class="tag">sem veredito: ${esc(a.motivo || 'poucos comparáveis')}</span>`;
   const conc = (p.concorrentes || []).map((c) => `<tr><td>${c.foto ? `<img src="${foto(c.foto)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px" loading="lazy">` : ''}</td>
     <td><a href="${esc(c.link || '#')}" target="_blank" rel="noopener">${esc(c.titulo)}</a>${c.loja ? `<div class="obs">${esc(c.loja)}</div>` : ''}</td>
     <td class="n">${brl(c.preco)}${c.desconto ? `<div class="obs">-${c.desconto}%</div>` : ''}</td><td class="n">${c.vendidos != null ? '+' + c.vendidos : '—'}</td><td class="n">${c.nota ?? '—'}</td>
@@ -116,7 +117,7 @@ function produto(p, soNumeros) {
   return `<div class="card"><div class="prod"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${p.foto ? `<img src="${foto(p.foto)}" alt="">` : ''}</a><div>
     <h2>${esc(p.titulo)}</h2>${ver}${p.status && p.status !== 'active' ? ` <span class="tag caro">anúncio ${esc(p.status === 'paused' ? 'pausado' : p.status)}</span>` : ''}
     <div class="nums"><div><span>Preço de venda</span> <b>${brl(p.preco)}</b>${p.precoCheio && p.precoCheio !== p.preco ? ` <span>(cheio ${brl(p.precoCheio)})</span>` : ''}</div>
-      <div><span>Vendeu em 30 dias</span> <b>${p.unidades ?? '—'} un.</b></div><div><span>Fotos</span> <b>${p.fotos ?? '—'}</b></div><div><span>Comparáveis</span> <b>${a.comparaveis ?? 0}</b></div></div>
+      ${a.porPeca ? `<div><span>Por peça (kit ${a.pecas})</span> <b>${brl(p.preco / a.pecas)}</b></div>` : ''}<div><span>Vendeu em 30 dias</span> <b>${p.unidades ?? '—'} un.</b></div><div><span>Fotos</span> <b>${p.fotos ?? '—'}</b></div><div><span>Comparáveis</span> <b>${a.comparaveis ?? 0}</b></div></div>
     ${barra(p)}
     ${soNumeros ? '' : `<div class="cols"><div><h3>Título</h3><ul>${(ti?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Título já tem as palavras dos que mais vendem.</li>'}</ul></div>
       <div><h3>Capa</h3><ul>${(ca?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${(ca?.referencias || []).length ? `<h3>Capas dos que mais vendem</h3><div class="refs">${ca.referencias.map((r) => `<div><img src="${foto(r.foto)}" alt="" loading="lazy">${r.vendidos != null ? '+' + r.vendidos : ''}</div>`).join('')}</div>` : ''}</div></div>`}
@@ -132,7 +133,7 @@ function cliente(x, id) {
   if (x.semMl) { $('main').innerHTML = '<p class="msg">Conta do Mercado Livre não conectada.</p>'; return; }
   $('main').innerHTML = (x.soNumeros ? '<p class="obs" style="margin-bottom:12px">Este cliente: só os números (sem sugestão de promoção, desconto ou cupom).</p>' : '')
     + ((x.produtos || []).map((p) => produto(p, x.soNumeros)).join('') || '<p class="msg">Sem venda no ML no período.</p>')
-    + `<p class="obs">${x.cortado ? 'O ML só mostra os primeiros 1.000 pedidos por janela: o ranking pode ter ficado incompleto. ' : ''}Veredito: até 15% da mediana dos anúncios comparáveis = na média (precisa de 3 comparáveis; kits e preços fora de 1/3 a 3x da mediana ficam de fora). Leitura pública do ML, sem estimativa.</p>`;
+    + `<p class="obs">${x.cortado ? 'O ML só mostra os primeiros 1.000 pedidos por janela: o ranking pode ter ficado incompleto. ' : ''}Veredito: até 15% da mediana (kit: preço por peça) dos anúncios comparáveis = na média (precisa de 3 comparáveis; kits e preços fora de 1/3 a 3x da mediana ficam de fora). Leitura pública do ML, sem estimativa.</p>`;
 }
 $('main').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) ir(b.dataset.c); });
 $('voltar').onclick = () => ir(null);
