@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Concorrência no Mercado Livre — LB Marketplace</title>
+<title>Concorrência — LB Marketplace</title>
 <link rel="stylesheet" href="lb-design.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -53,6 +53,7 @@ tr.fora td{opacity:.45}
 <body>
 <div class="topo">
   <h1 id="tit">Concorrência no Mercado Livre<small id="sub">Os 3 mais vendidos de cada cliente contra os concorrentes da busca</small></h1>
+  <select id="mp"><option value="ml">Mercado Livre</option><option value="shopee">Shopee</option></select>
   <button id="voltar" hidden>Todos os clientes</button>
   <select id="cli" hidden></select>
   <button id="imp" hidden>Imprimir / PDF</button>
@@ -71,17 +72,25 @@ await setPersistence(auth, indexedDBLocalPersistence);
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const brl = (v) => (v === null || v === undefined ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-const foto = (id) => (id ? `https://http2.mlstatic.com/D_NQ_NP_${encodeURIComponent(id)}-O.webp` : '');
+const foto = (id) => (!id ? '' : /^https:\/\//.test(id) ? id : `https://http2.mlstatic.com/D_NQ_NP_${encodeURIComponent(id)}-O.webp`);
+// 11/12/2026: Shopee também (?mp=shopee → concorrenciaShopee, coleta lenta pelo coletor-shopee.js)
+const MP = () => (new URLSearchParams(location.search).get('mp') === 'shopee' ? 'shopee' : 'ml');
+const NOME_MP = () => (MP() === 'shopee' ? 'Shopee' : 'Mercado Livre');
+const SIGLA_MP = () => (MP() === 'shopee' ? 'Shopee' : 'ML');
 const dt = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 const cls = (v) => (v === 'caro' ? 'caro' : v === 'barato' ? 'barato' : 'media');
 let resumo = [];
 async function api(q) {
   const tk = await auth.currentUser.getIdToken();
-  const r = await (await fetch(`${API}?${new URLSearchParams(q)}`, { headers: { Authorization: 'Bearer ' + tk } })).json();
+  const r = await (await fetch(`${API}?${new URLSearchParams({ ...q, mp: MP() })}`, { headers: { Authorization: 'Bearer ' + tk } })).json();
   if (!r.ok) throw new Error(r.erro || 'erro');
   return r;
 }
 function ir(c) { const u = new URL(location.href); if (c) u.searchParams.set('c', c); else u.searchParams.delete('c'); history.pushState(null, '', u); abrir(); }
+async function carregarResumo() {
+  resumo = ((await api({ acao: 'concorrencia_resumo' })).lista || []).sort((a, b) => (b.caro - a.caro) || String(a.nome).localeCompare(String(b.nome)));
+  $('cli').innerHTML = '<option value="">Escolha o cliente…</option>' + resumo.map((r) => `<option value="${esc(r.clienteId)}">${esc(r.nome || r.clienteId)}</option>`).join('');
+}
 async function abrir() {
   const c = new URLSearchParams(location.search).get('c');
   $('voltar').hidden = !c; $('imp').hidden = !c; $('cli').hidden = !resumo.length;
@@ -92,10 +101,10 @@ async function abrir() {
   catch (e) { $('main').innerHTML = `<p class="msg">Não carregou: ${esc(e.message)}</p>`; }
 }
 function lista() {
-  $('tit').firstChild.textContent = 'Concorrência no Mercado Livre';
+  $('tit').firstChild.textContent = 'Concorrência no ' + NOME_MP();
   $('sub').textContent = 'Os 3 mais vendidos de cada cliente contra os concorrentes da busca';
   $('main').innerHTML = resumo.length ? `<div class="resumo">${resumo.map((r) => `<button data-c="${esc(r.clienteId)}"><b>${esc(r.nome || r.clienteId)}</b>
-    ${r.semMl ? '<span class="tag">sem ML conectado</span>' : `${r.caro ? `<span class="tag caro">${r.caro} caro</span>` : ''}${r.media ? `<span class="tag media">${r.media} na média</span>` : ''}${r.barato ? `<span class="tag barato">${r.barato} barato</span>` : ''}${!r.caro && !r.media && !r.barato ? '<span class="tag">sem veredito</span>' : ''}`}
+    ${r.semMl || r.semShopee ? `<span class="tag">sem ${SIGLA_MP()} conectado</span>` : `${r.caro ? `<span class="tag caro">${r.caro} caro</span>` : ''}${r.media ? `<span class="tag media">${r.media} na média</span>` : ''}${r.barato ? `<span class="tag barato">${r.barato} barato</span>` : ''}${!r.caro && !r.media && !r.barato ? '<span class="tag">sem veredito</span>' : ''}`}
     <div class="obs">Atualizado ${dt(r.atualizadoEm)}</div></button>`).join('')}</div>`
     : '<p class="msg">Nenhuma análise ainda. A coleta é feita pelo Claude no Mac.</p>';
 }
@@ -113,7 +122,7 @@ function produto(p, soNumeros) {
   const conc = (p.concorrentes || []).map((c) => `<tr${c.comparavel === false ? ' class="fora" title="Não entrou na conta: produto diferente"' : ''}><td>${c.foto ? `<img src="${foto(c.foto)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px" loading="lazy">` : ''}</td>
     <td><a href="${esc(c.link || '#')}" target="_blank" rel="noopener">${esc(c.titulo)}</a>${c.loja ? `<div class="obs">${esc(c.loja)}</div>` : ''}</td>
     <td class="n">${brl(c.preco)}${c.desconto ? `<div class="obs">-${c.desconto}%</div>` : ''}</td><td class="n">${c.vendidos != null ? '+' + c.vendidos : '—'}</td><td class="n">${c.nota ?? '—'}</td>
-    <td class="n">${c.freteGratis === null ? '—' : c.freteGratis ? 'grátis' : 'pago'}${c.full ? ' · Full' : ''}</td></tr>`).join('');
+    <td class="n">${c.freteGratis == null ? '—' : c.freteGratis ? 'grátis' : 'pago'}${c.full ? ' · Full' : ''}</td></tr>`).join('');
   const ti = p.titulo_ideias, ca = p.capa_ideias;
   return `<div class="card"><div class="prod"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${p.foto ? `<img src="${foto(p.foto)}" alt="">` : ''}</a><div>
     <h2>${esc(p.titulo)}</h2>${ver}${p.status && p.status !== 'active' ? ` <span class="tag caro">anúncio ${esc(p.status === 'paused' ? 'pausado' : p.status)}</span>` : ''}
@@ -128,26 +137,27 @@ function produto(p, soNumeros) {
 }
 function cliente(x, id) {
   const r = resumo.find((y) => y.clienteId === id);
-  $('tit').firstChild.textContent = (x?.nome || r?.nome || 'Cliente') + ' · concorrência no ML';
+  $('tit').firstChild.textContent = (x?.nome || r?.nome || 'Cliente') + ' · concorrência no ' + SIGLA_MP();
   if (!x) { $('sub').textContent = ''; $('main').innerHTML = '<p class="msg">Ainda não tem análise desse cliente.</p>'; return; }
   $('sub').textContent = `Vendas de ${x.periodo ? x.periodo.de.split('-').reverse().join('/') + ' a ' + x.periodo.ate.split('-').reverse().join('/') : '—'} · ${x.pedidos ?? '—'} pedidos pagos · atualizado ${dt(x.atualizadoEm)}`;
-  if (x.semMl) { $('main').innerHTML = '<p class="msg">Conta do Mercado Livre não conectada.</p>'; return; }
+  if (x.semMl || x.semShopee) { $('main').innerHTML = `<p class="msg">Conta do ${NOME_MP()} não conectada.</p>`; return; }
   $('main').innerHTML = (x.soNumeros ? '<p class="obs" style="margin-bottom:12px">Este cliente: só os números (sem sugestão de promoção, desconto ou cupom).</p>' : '')
-    + ((x.produtos || []).map((p) => produto(p, x.soNumeros)).join('') || '<p class="msg">Sem venda no ML no período.</p>')
-    + `<p class="obs">${x.cortado ? 'O ML só mostra os primeiros 1.000 pedidos por janela: o ranking pode ter ficado incompleto. ' : ''}Veredito: até 15% da mediana (kit: preço por peça) dos anúncios comparáveis = na média (precisa de 3 comparáveis; kits e preços fora de 1/3 a 3x da mediana ficam de fora). Leitura pública do ML, sem estimativa.</p>`;
+    + ((x.produtos || []).map((p) => produto(p, x.soNumeros)).join('') || `<p class="msg">Sem venda no ${SIGLA_MP()} no período.</p>`)
+    + `<p class="obs">${x.cortado ? (MP() === 'shopee' ? 'Parte dos pedidos não foi lida: o ranking pode ter ficado incompleto. ' : 'O ML só mostra os primeiros 1.000 pedidos por janela: o ranking pode ter ficado incompleto. ') : ''}Veredito: até 15% da mediana (kit: preço por peça) dos anúncios comparáveis = na média (precisa de 3 comparáveis; kits e preços fora de 1/3 a 3x da mediana ficam de fora). Leitura pública do ${SIGLA_MP()}, sem estimativa.</p>`;
 }
 $('main').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) ir(b.dataset.c); });
 $('voltar').onclick = () => ir(null);
 $('cli').onchange = () => ir($('cli').value || null);
 $('imp').onclick = () => print();
-window.addEventListener('popstate', abrir);
+$('mp').value = MP();
+$('mp').onchange = async () => { const u = new URL(location.href); u.searchParams.delete('c'); if ($('mp').value === 'shopee') u.searchParams.set('mp', 'shopee'); else u.searchParams.delete('mp'); history.pushState(null, '', u); $('main').innerHTML = '<p class="msg">Carregando…</p>'; try { await carregarResumo(); } catch (e) { $('main').innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; } abrir(); };
+window.addEventListener('popstate', async () => { if ($('mp').value !== MP()) { $('mp').value = MP(); await carregarResumo().catch(() => {}); } abrir(); });
 $('google').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('main').innerHTML = `<p class="msg">${esc(e.message)}</p>`; } };
 onAuthStateChanged(auth, async (u) => {
   $('google').hidden = !!u;
   if (!u) { $('main').innerHTML = '<p class="msg">Entre com a conta da LB.</p>'; return; }
   try {
-    resumo = ((await api({ acao: 'concorrencia_resumo' })).lista || []).sort((a, b) => (b.caro - a.caro) || String(a.nome).localeCompare(String(b.nome)));
-    $('cli').innerHTML = '<option value="">Escolha o cliente…</option>' + resumo.map((r) => `<option value="${esc(r.clienteId)}">${esc(r.nome || r.clienteId)}</option>`).join('');
+    await carregarResumo();
   } catch (e) { $('main').innerHTML = `<p class="msg">Sem acesso: ${esc(e.message)}</p>`; return; }
   abrir();
 });
