@@ -25,6 +25,8 @@ header{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:1
 #nucleoTag b{display:block;font:700 40px Oswald;letter-spacing:0;color:#fff;text-shadow:0 0 18px #f0d791}
 .bolha b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
 .nome{position:absolute;transform:translate(-50%,0);font:800 12px Inter;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#0b0a08cc;border:1px solid #fff2;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.nome small{font-weight:600;color:#a39d8c;letter-spacing:0;margin-left:3px}.nome em{font-style:normal;color:#f0d791;margin-left:6px}.nome em:empty{display:none}
+.nome.fala{background:#d4a94a;color:#1a1307;border-color:#f0d791;box-shadow:0 0 18px #d4a94a}.nome.fala small{color:#3b2a0c}
 .nome i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #feed{position:fixed;left:18px;bottom:18px;width:380px;max-height:42vh;overflow:hidden;z-index:5;display:flex;flex-direction:column;gap:8px}
 #feed div{background:#141310e6;border:1px solid var(--borda);border-radius:12px;padding:9px 12px;font-size:13px;animation:ent .5s}
@@ -33,10 +35,18 @@ header{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:1
 #ficha{position:fixed;right:18px;top:80px;width:320px;background:#141310f2;border:1px solid var(--borda);border-radius:18px;padding:18px;z-index:6;display:none}
 #ficha h3{font-family:Oswald;font-size:26px}#ficha .c{color:var(--dim);font-size:13px;margin-bottom:10px}
 #ficha li{font-size:13px;color:#d8d2c4;margin:6px 0 0 16px}#ficha .x{position:absolute;right:14px;top:10px;cursor:pointer;color:var(--dim);font-size:20px}
-#dica{position:fixed;right:18px;bottom:18px;font-size:12px;color:var(--dim);z-index:5}
+#dica{position:fixed;right:18px;bottom:86px;font-size:12px;color:var(--dim);z-index:5}
 #login{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);z-index:20}
 #login button{background:var(--gold);color:#1a1307;border:0;border-radius:99px;padding:12px 26px;font:800 15px Inter;cursor:pointer}
 body.tv header .links,body.tv #dica{display:none}
+#voz{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:7;background:#141310ee;border:1px solid var(--borda);border-radius:99px;padding:8px 18px 8px 8px;max-width:min(720px,70vw)}
+#mic{width:46px;height:46px;border-radius:50%;border:0;background:#2b2822;color:var(--txt);font-size:20px;cursor:pointer;flex:none}
+#voz.on #mic{background:var(--gold);color:#1a1307;animation:pul 1.6s infinite}#voz.ouve #mic{background:var(--verde)}
+@keyframes pul{50%{box-shadow:0 0 0 10px #d4a94a33}}
+#vozTxt{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#voz.on #vozTxt{color:var(--txt)}
+#legenda{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:min(860px,80vw);background:#0b0a08e6;border:1px solid var(--gold);border-radius:16px;padding:14px 20px;font:500 17px/1.45 Inter;z-index:7;display:none}
+#legenda b{color:var(--gold2);display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+body.tv #feed{bottom:90px}
 </style>
 </head>
 <body>
@@ -48,6 +58,8 @@ body.tv header .links,body.tv #dica{display:none}
 </header>
 <div id="feed"></div>
 <div id="ficha"><span class="x" id="fx">×</span><h3 id="fn"></h3><div class="c" id="fc"></div><div id="fs" style="font-size:14px;margin-bottom:8px"></div><ul id="fl"></ul></div>
+<div id="voz"><button id="mic" title="Ligar o microfone">🎙</button><div id="vozTxt">Toque no microfone e fale: "Max, como está o dia?"</div></div>
+<div id="legenda"></div>
 <div id="dica">Arraste pra girar · roda do mouse pra zoom · clique no nome pra ver o agente</div>
 <div id="login"><div class="logo" style="font-size:40px">LB<small>MARKETPLACE</small></div><button id="btnLogin">Entrar com Google</button></div>
 
@@ -55,7 +67,7 @@ body.tv header .links,body.tv #dica{display:none}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import{getFirestore,collection,query,orderBy,limit,where,onSnapshot}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import{getFirestore,collection,query,orderBy,limit,where,onSnapshot,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",storageBucket:"lb-gestao-clientes.firebasestorage.app",messagingSenderId:"344033285587",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -66,16 +78,16 @@ const T=THREE;
 
 // ===== a equipe (mesmos agentes do escritório 2D) — pele/cabelo dão cara de pessoa =====
 const AG=[
- {id:'lia',nome:'Lia',cargo:'Promoções',cor:0xe0a352,pele:0xf1c7a3,cab:0x3b2414,longo:1,mesa:[-8,-1.5],tipos:[/oferta_relampago/,/campanha_ml/,/campanha_shein/,/desconto_fixo/,/cupom_fixo/,/promo_giro/,/padronizar/],faz:['Ofertas relâmpago na Shopee, TikTok e ML','Campanhas do Mercado Livre','Renova desconto fixo e cupom']},
- {id:'teo',nome:'Téo',cargo:'Tráfego pago',cor:0x4d8ef0,pele:0xc98e64,cab:0x1a1410,mesa:[-4,-1.5],tipos:[/^shopee:ads$/,/impulsionar/,/alerta_ads/],faz:['Produto novo no Ads (ROAS 20)','Impulsiona os mais vendidos','Avisa saldo zerado']},
- {id:'nina',nome:'Nina',cargo:'Catálogo',cor:0xa46bf0,pele:0xe8b48f,cab:0x6b3a1f,longo:1,mesa:[0,-1.5],tipos:[/pedido_produto/,/^shein:produto/,/produto/,/otimizar_anuncio/],faz:['Produtos que a cliente manda pelo link','Cria e copia anúncios','Reescreve anúncio fraco']},
- {id:'davi',nome:'Davi',cargo:'Saúde das lojas',cor:0x4dd6a0,pele:0x8d5a3b,cab:0x111111,mesa:[4,-1.5],tipos:[/saude/],faz:['Saúde das lojas 4x por dia','Pedido atrasado antes da penalidade']},
- {id:'iris',nome:'Íris',cargo:'Relatórios',cor:0xf06bb0,pele:0xf3d2b5,cab:0xd8b25a,longo:1,mesa:[8,-1.5],tipos:[/relatorio/,/resumo/],faz:['Resumo diário às 8h','Relatório mensal e semanal']},
- {id:'rafa',nome:'Rafa',cargo:'Tráfego da LB',cor:0x0866ff,pele:0xd9a07a,cab:0x2b1a10,mesa:[-6,3.5],tipos:[/^meta:/],faz:['Anúncios da LB no Meta','Propõe escalar ou pausar']},
- {id:'leo',nome:'Léo',cargo:'Comercial',cor:0x25d366,pele:0xb47a52,cab:0x161010,mesa:[-2,3.5],tipos:[/^comercial:/],faz:['Responde lead novo','Manda o link da agenda']},
- {id:'mel',nome:'Mel',cargo:'Criativos',cor:0xff7a59,pele:0xf0c09a,cab:0xa0301e,longo:1,mesa:[2,3.5],tipos:[/criativo/,/marketing/],faz:['Fotos e vídeos com IA','Criativos da LB']},
- {id:'otto',nome:'Otto',cargo:'Financeiro',cor:0xd4a94a,pele:0xe2b28a,cab:0x777777,mesa:[6,3.5],tipos:[/^financeiro:/],faz:['Financeiro da LB','Caixa das lojas']},
- {id:'max',nome:'Max',cargo:'Gerente',cor:0xf0d791,pele:0xd8a47c,cab:0x221812,mesa:[10.5,4.5],gerente:1,tipos:[],faz:['Acompanha a equipe','Problema vira tarefa','Briefing da manhã']},
+ {id:'lia',acc:'tiara',nome:'Lia',cargo:'Promoções',cor:0xe0a352,pele:0xf1c7a3,cab:0x3b2414,longo:1,mesa:[-8,-1.5],tipos:[/oferta_relampago/,/campanha_ml/,/campanha_shein/,/desconto_fixo/,/cupom_fixo/,/promo_giro/,/padronizar/],faz:['Ofertas relâmpago na Shopee, TikTok e ML','Campanhas do Mercado Livre','Renova desconto fixo e cupom']},
+ {id:'teo',acc:'bone',nome:'Téo',cargo:'Tráfego pago',cor:0x4d8ef0,pele:0xc98e64,cab:0x1a1410,mesa:[-4,-1.5],tipos:[/^shopee:ads$/,/impulsionar/,/alerta_ads/],faz:['Produto novo no Ads (ROAS 20)','Impulsiona os mais vendidos','Avisa saldo zerado']},
+ {id:'nina',acc:'coque',nome:'Nina',cargo:'Catálogo',cor:0xa46bf0,pele:0xe8b48f,cab:0x6b3a1f,longo:1,mesa:[0,-1.5],tipos:[/pedido_produto/,/^shein:produto/,/produto/,/otimizar_anuncio/],faz:['Produtos que a cliente manda pelo link','Cria e copia anúncios','Reescreve anúncio fraco']},
+ {id:'davi',acc:'esteto',nome:'Davi',cargo:'Saúde das lojas',cor:0x4dd6a0,pele:0x8d5a3b,cab:0x111111,mesa:[4,-1.5],tipos:[/saude/],faz:['Saúde das lojas 4x por dia','Pedido atrasado antes da penalidade']},
+ {id:'iris',acc:'oculos',nome:'Íris',cargo:'Relatórios',cor:0xf06bb0,pele:0xf3d2b5,cab:0xd8b25a,longo:1,mesa:[8,-1.5],tipos:[/relatorio/,/resumo/],faz:['Resumo diário às 8h','Relatório mensal e semanal']},
+ {id:'rafa',acc:'fone',nome:'Rafa',cargo:'Tráfego da LB',cor:0x0866ff,pele:0xd9a07a,cab:0x2b1a10,mesa:[-6,3.5],tipos:[/^meta:/],faz:['Anúncios da LB no Meta','Propõe escalar ou pausar']},
+ {id:'leo',acc:'fone',nome:'Léo',cargo:'Comercial',cor:0x25d366,pele:0xb47a52,cab:0x161010,mesa:[-2,3.5],tipos:[/^comercial:/],faz:['Responde lead novo','Manda o link da agenda']},
+ {id:'mel',acc:'boina',nome:'Mel',cargo:'Criativos',cor:0xff7a59,pele:0xf0c09a,cab:0xa0301e,longo:1,mesa:[2,3.5],tipos:[/criativo/,/marketing/],faz:['Fotos e vídeos com IA','Criativos da LB']},
+ {id:'otto',acc:'oculos',nome:'Otto',cargo:'Financeiro',cor:0xd4a94a,pele:0xe2b28a,cab:0x777777,mesa:[6,3.5],tipos:[/^financeiro:/],faz:['Financeiro da LB','Caixa das lojas']},
+ {id:'max',acc:'gravata',nome:'Max',cargo:'Gerente',cor:0xf0d791,pele:0xd8a47c,cab:0x221812,mesa:[10.5,4.5],gerente:1,tipos:[],faz:['Acompanha a equipe','Problema vira tarefa','Briefing da manhã']},
 ];
 const agenteDe=l=>{const k=`${l.marketplace||''}:${l.tipo||l.acao||''}`;return AG.find(a=>a.tipos.some(r=>r.test(k)));};
 const PARA={lia:'teo',nina:'lia',teo:'max',davi:'max',iris:'max',rafa:'mel',leo:'max',mel:'rafa',otto:'max'};
@@ -242,13 +254,34 @@ function pessoa(a){
  const cabeca=new T.Mesh(new T.SphereGeometry(.24,20,16),pele);cabeca.position.y=1.88;cabeca.castShadow=true;g.add(cabeca);
  const cabelo=new T.Mesh(new T.SphereGeometry(.255,20,16,0,Math.PI*2,0,Math.PI*.55),cab);cabelo.position.y=1.9;cabelo.rotation.x=-.25;g.add(cabelo);
  if(a.longo){const rabo=new T.Mesh(new T.CylinderGeometry(.2,.14,.5,12),cab);rabo.position.set(0,1.7,-.17);g.add(rabo);}
- for(const dx of[-.08,.08]){const o=new T.Mesh(new T.SphereGeometry(.03,8,6),M(0x111111));o.position.set(dx,1.9,.22);g.add(o);}
- if(a.gerente){const gr=new T.Mesh(new T.BoxGeometry(.07,.35,.02),M(0x8e1d1d));gr.position.set(0,1.32,.21);g.add(gr);}
- g.userData={pE,pD,bE,bD,cabeca};sc.add(g);return g;
+ for(const dx of[-.08,.08]){const o=new T.Mesh(new T.SphereGeometry(.03,8,6),M(0x111111));o.position.set(dx,1.9,.22);g.add(o);
+  const sb=new T.Mesh(new T.BoxGeometry(.07,.014,.01),cab);sb.position.set(dx,1.96,.225);sb.rotation.z=dx>0?-.15:.15;g.add(sb);}
+ // boca (abre quando o agente fala) e bochechas
+ const boca=new T.Mesh(new T.SphereGeometry(.045,12,8,0,Math.PI*2,Math.PI*.5,Math.PI*.5),M(0x5a1a1a));boca.position.set(0,1.81,.215);boca.scale.set(1,.35,.5);g.add(boca);
+ for(const dx of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.035,8,6),add(0xff8a8a,.25));b.position.set(dx,1.84,.19);g.add(b);}
+ // acessório que mostra a função de cada um
+ const ac=a.acc,cin=M(0x1b1b1b,{r:.4,m:.5}),cor=M(a.cor,{r:.5});
+ if(ac==='gravata'||a.gerente){const gr=new T.Mesh(new T.BoxGeometry(.07,.35,.02),M(0x8e1d1d));gr.position.set(0,1.32,.21);g.add(gr);}
+ if(ac==='fone'){const ar=new T.Mesh(new T.TorusGeometry(.26,.022,8,24,Math.PI),cin);ar.position.set(0,1.9,0);g.add(ar);
+  for(const dx of[-.26,.26]){const c=new T.Mesh(new T.CylinderGeometry(.07,.07,.06,14),cor);c.rotation.z=Math.PI/2;c.position.set(dx,1.86,0);g.add(c);}
+  const mic=new T.Mesh(new T.CylinderGeometry(.01,.01,.22,6),cin);mic.rotation.set(0,0,Math.PI/2.6);mic.position.set(-.2,1.78,.13);g.add(mic);}
+ if(ac==='oculos'){for(const dx of[-.085,.085]){const l=new T.Mesh(new T.TorusGeometry(.055,.012,6,18),cin);l.position.set(dx,1.9,.235);g.add(l);}
+  const pt=new T.Mesh(new T.BoxGeometry(.06,.012,.012),cin);pt.position.set(0,1.9,.24);g.add(pt);}
+ if(ac==='bone'){const cp=new T.Mesh(new T.SphereGeometry(.262,18,12,0,Math.PI*2,0,Math.PI*.5),cor);cp.position.y=1.92;g.add(cp);
+  const ab=new T.Mesh(new T.BoxGeometry(.3,.025,.2),cor);ab.position.set(0,1.95,.26);g.add(ab);}
+ if(ac==='boina'){const bo=new T.Mesh(new T.CylinderGeometry(.27,.24,.08,20),cor);bo.position.set(.04,2.1,0);bo.rotation.z=-.2;g.add(bo);}
+ if(ac==='tiara'){const ti=new T.Mesh(new T.TorusGeometry(.245,.025,8,24,Math.PI),cor);ti.position.set(0,1.97,.02);ti.rotation.x=-.35;g.add(ti);}
+ if(ac==='coque'){const cq=new T.Mesh(new T.SphereGeometry(.13,14,10),cab);cq.position.set(0,2.15,-.08);g.add(cq);
+  const tb=new T.Mesh(new T.BoxGeometry(.32,.22,.03),M(0x222222,{r:.3}));tb.position.set(.42,1.05,.12);tb.rotation.y=-.4;g.add(tb);}
+ if(ac==='esteto'){const es=new T.Mesh(new T.TorusGeometry(.18,.018,6,24,Math.PI),M(0x333a40,{m:.6}));es.position.set(0,1.55,.12);es.rotation.x=Math.PI*.55;g.add(es);
+  const di=new T.Mesh(new T.CylinderGeometry(.04,.04,.02,12),M(0xc0c6cc,{m:.8}));di.position.set(.12,1.3,.22);di.rotation.x=Math.PI/2;g.add(di);}
+ // anel de status no chão (verde = trabalhando, dourado = em dia, vermelho = precisa de atenção)
+ const anel=new T.Mesh(new T.RingGeometry(.42,.5,32),add(0xd4a94a,.55));anel.rotation.x=-Math.PI/2;anel.position.y=.02;g.add(anel);
+ g.userData={pE,pD,bE,bD,cabeca,boca,anel};sc.add(g);return g;
 }
 const posMesa=a=>new T.Vector3(a.mesa[0],0,a.mesa[1]+.35);
 AG.forEach(a=>{mesa(a);a.p=pessoa(a);a.p.position.copy(posMesa(a));a.p.rotation.y=Math.PI;a.estado='mesa';a.fila=[];
- const n=document.createElement('div');n.className='nome';n.innerHTML=`<i style="background:#${a.cor.toString(16).padStart(6,'0')}"></i>${a.nome}`;n.onclick=()=>ficha(a);$('bolhas').appendChild(n);a.tag=n;});
+ const n=document.createElement('div');n.className='nome';n.innerHTML=`<i style="background:#${a.cor.toString(16).padStart(6,'0')}"></i>${a.nome} <small>${a.cargo}</small><em></em>`;n.onclick=()=>ficha(a);$('bolhas').appendChild(n);a.tag=n;});
 
 // ===== caminhar: sai da mesa → corredor (z=1) → mesa do outro =====
 // corredor A (z=1) entre as fileiras; corredor B (z=5.9) atrás da 2ª fileira, ligado pelos vãos entre as bancadas;
@@ -331,6 +364,7 @@ function loop(){const dt=Math.min(rel.getDelta(),.05),t=rel.elapsedTime;ocioso+=
    if(a.estado==='mesa'){u.bE.rotation.x=-1+Math.sin(t*14+a.mesa[0])*.08;u.bD.rotation.x=-1+Math.cos(t*13+a.mesa[0])*.08;u.cabeca.rotation.y=Math.sin(t*.7+a.mesa[0])*.15;}
    else if(a.xicara){u.bE.rotation.x=Math.sin(t*2)*.08;u.bD.rotation.x=-1.25+Math.sin(t*1.3)*.15;}
    else{u.bE.rotation.x=Math.sin(t*3)*.15;u.bD.rotation.x=-.4+Math.sin(t*4)*.3;}}
+  u.boca.scale.y=a.falando?.35+Math.abs(Math.sin(t*16))*1.1:.35;u.anel.scale.setScalar(a.falando?1.15+Math.sin(t*6)*.12:1);u.anel.material.opacity=a.status==='ativo'||a.falando?.5+Math.sin(t*3)*.25:.4;
   const q=projetar(a.p,2.35);a.tag.style.display=q.vis?'block':'none';a.tag.style.left=q.x+'px';a.tag.style.top=q.y+'px';}
  if(Math.floor(t*6)!==Math.floor((t-dt)*6))pintarMonitor(AG[tick++%AG.length],t);
  for(const b of bolhas){const q=projetar(b.a.p,2.75);b.d.style.left=q.x+'px';b.d.style.top=(q.y-6)+'px';}
@@ -352,7 +386,7 @@ function loop(){const dt=Math.min(rel.getDelta(),.05),t=rel.elapsedTime;ocioso+=
  ren.render(sc,cam);requestAnimationFrame(loop);}
 
 // ===== dados ao vivo =====
-let logs=[],num={acoes:'—',rel:'—',apr:'—'},ultimo='',vistos=new Set(),primeira=true,fila=[];
+let aprov=[],prontos=false,logs=[],num={acoes:'—',rel:'—',apr:'—'},ultimo='',vistos=new Set(),primeira=true,fila=[];
 function feed(l){const d=document.createElement('div');d.innerHTML=`<small>${new Date(l._t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small><b style="color:#${l._ag.cor.toString(16).padStart(6,'0')}">${l._ag.nome}</b> · ${fala(l).replace(/</g,'&lt;')}`;
  $('feed').prepend(d);while($('feed').children.length>5)$('feed').lastChild.remove();}
 function ouvir(){
@@ -360,19 +394,87 @@ function ouvir(){
   logs=snap.docs.map(d=>{const l=d.data();l._id=d.id;l._t=ms(l.quando);l._ag=agenteDe(l);return l;}).filter(l=>l._ag&&!/financeiro/.test(l.marketplace||''));
   const hoje=logs.filter(l=>l._t>=inicioHoje());num.acoes=hoje.length;num.rel=hoje.filter(l=>/oferta_relampago/.test(l.tipo||l.acao||'')&&l.resultado!=='falhou'&&l.resultado!=='erro').length;
   $('nAcoes').textContent=num.acoes;$('nRel').textContent=num.rel;$('nucleoN').textContent=num.acoes;
-  AG.forEach(a=>a.hoje=hoje.filter(l=>l._ag===a).length);porMp={};hoje.forEach(l=>{const k=l.marketplace;if(k)porMp[k]=(porMp[k]||0)+1;});pintarPaineis();
+  AG.forEach(a=>{const meus=hoje.filter(l=>l._ag===a);a.hoje=meus.length;a.tag.querySelector('em').textContent=a.hoje||'';
+   a.status=meus[0]&&(meus[0].resultado==='falhou'||meus[0].resultado==='erro')?'ruim':meus[0]&&Date.now()-meus[0]._t<40*60000?'ativo':'ok';
+   a.p.userData.anel.material.color.set(a.status==='ruim'?0xe0525a:a.status==='ativo'?0x5fbf7a:0xd4a94a);});porMp={};hoje.forEach(l=>{const k=l.marketplace;if(k)porMp[k]=(porMp[k]||0)+1;});pintarPaineis();
   const novos=logs.filter(l=>!vistos.has(l._id));novos.forEach(l=>vistos.add(l._id));
-  if(primeira){primeira=false;fila=logs.slice(0,12).reverse();}else fila.push(...novos.reverse());
+  prontos=true;if(primeira){primeira=false;fila=logs.slice(0,12).reverse();}else fila.push(...novos.reverse());
  });
- onSnapshot(query(collection(db,'aprovacoes'),where('status','==','pendente')),s=>{num.apr=s.size;$('nApr').textContent=s.size;});
+ onSnapshot(query(collection(db,'aprovacoes'),where('status','==','pendente')),s=>{num.apr=s.size;aprov=s.docs.map(d=>d.data());$('nApr').textContent=s.size;});
 }
 // a cada poucos segundos um trabalho vira conversa (novos primeiro; sem novidade, repassa os do dia)
 setInterval(()=>{let l=fila.shift();if(!l){const hoje=logs.filter(x=>x._t>=inicioHoje());if(!hoje.length)return;l=hoje[Math.floor(Math.random()*Math.min(hoje.length,25))];}
  if(!l._ag||l._ag.estado!=='mesa'){return;}ultimo=`${l._ag.nome}: ${fala(l)}`;feed(l);conversa(l._ag,fala(l),l);},7000);
 setInterval(cafe,38000);setTimeout(dailyLB,25000);setInterval(dailyLB,180000);setInterval(ajustarLuz,600000);
 
+
+// ===== VOZ (11/12/2026, Lincoln: "comando de voz, já abrir o escritório e ficar funcional") =====
+// Fala: cada agente tem a sua voz do Mac (pt-BR). Ouvido: reconhecimento do Chrome, sempre ligado; só age quando a frase
+// começa com o nome de um agente (ou "escritório"/"equipe"). Pergunta livre → dados reais (agentes?acao=contexto) + IA.
+const VOZES={lia:['Luciana',1.05],teo:['Eddy',1],nina:['Flo',1.1],davi:['Reed',.95],iris:['Shelley',1],rafa:['Rocko',1],leo:['Eddy',1.15],mel:['Sandy',1.05],otto:['Grandpa',1],max:['Reed',.85]};
+let vozesPt=[];const carregarVozes=()=>{vozesPt=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang));};carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes;
+const semAcento=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const limpar=t=>String(t||'').replace(/\*\*|__|`|#+ /g,'').replace(/^[-•]\s*/gm,'').replace(/R\$\s?/g,'R$ ').trim();
+let falando=0,tFala=null;
+function falar(a,texto){texto=limpar(texto);if(!texto)return Promise.resolve();
+ return new Promise(ok=>{const u=new SpeechSynthesisUtterance(texto.replace(/R\$ /g,'').replace(/\bLB\b/g,'L B'));u.lang='pt-BR';
+  const[nome,tom]=VOZES[a.id]||['Luciana',1];u.voice=vozesPt.find(v=>v.name.startsWith(nome))||vozesPt.find(v=>/Luciana/.test(v.name))||vozesPt[0]||null;u.pitch=tom;u.rate=1.08;
+  const fim=()=>{falando=Math.max(0,falando-1);a.falando=false;a.tag.classList.remove('fala');if(a.estado==='mesa')a.p.rotation.y=Math.PI;setTimeout(()=>{if(foco===a&&!a.falando)foco=null;},3000);clearTimeout(tFala);tFala=setTimeout(()=>{if(!falando)$('legenda').style.display='none';},2500);ok();};
+  u.onstart=()=>{a.falando=true;a.tag.classList.add('fala');if(a.estado==='mesa')a.p.rotation.y=Math.atan2(cam.position.x-a.p.position.x,cam.position.z-a.p.position.z);};u.onend=fim;u.onerror=fim;falando++;
+  $('legenda').innerHTML=`<b>${a.nome} · ${a.cargo}</b>${texto.replace(/</g,'&lt;').replace(/\n+/g,'<br>')}`;$('legenda').style.display='block';
+  foco=a;ocioso=99;bolha(a,texto.length>140?texto.slice(0,137)+'…':texto,Math.max(4000,texto.length*70));speechSynthesis.speak(u);});}
+const NOMES={lia:'lia',teo:'teo|teu|theo',nina:'nina',davi:'davi',iris:'iris',rafa:'rafa|rafael',leo:'leo',mel:'mel',otto:'otto|oto',max:'max|escritorio|equipe|pessoal|alfred'};
+const ASSUNTO=[['lia',/relampago|promo|cupom|desconto|campanha/],['teo',/\bads\b|trafego|roas|impulsion/],['nina',/anuncio|produto|catalogo|link/],['davi',/saude|atras|penalidade|nota da loja/],
+ ['iris',/relatorio|faturamento|vend|gmv|ranking/],['rafa',/meta|facebook|instagram/],['leo',/lead|comercial|agend|reuniao com/],['mel',/criativo|video|foto/],['otto',/financeiro|mensalidade|caixa|cobranca/]];
+function quemChamou(t){for(const a of AG){const m=t.match(new RegExp('^(ei |e ai |oi |fala |ola )?('+NOMES[a.id]+')\\b[ ,]*'));if(m)return{a,resto:t.slice(m[0].length).trim()};}return null;}
+const saudacao=()=>{const h=hora();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';};
+function briefing(){const max=AG.find(a=>a.id==='max');const hoje=logs.filter(l=>l._t>=inicioHoje());const ruins=hoje.filter(l=>l.resultado==='falhou'||l.resultado==='erro');
+ const top=[...AG].filter(a=>a.hoje).sort((x,y)=>y.hoje-x.hoje)[0];
+ let t=`${saudacao()}, patrão. Escritório aberto. Hoje a equipe já fez ${num.acoes||0} trabalhos`+(num.rel?`, com ${num.rel} relâmpagos no ar`:'')+'.';
+ if(top)t+=` Quem mais trabalhou foi ${top.id==='lia'?'a':'o'} ${top.nome}, com ${top.hoje}.`;
+ t+=num.apr>0?` Tem ${num.apr} proposta${num.apr>1?'s':''} esperando a sua aprovação.`:' Nada esperando aprovação.';
+ if(ruins.length)t+=` Atenção: ${ruins.length} trabalho${ruins.length>1?'s':''} travou hoje, ${[...new Set(ruins.slice(0,3).map(l=>l.cliente).filter(Boolean))].join(', ')}.`;
+ return falar(max,t+' É só me chamar pelo nome.');}
+async function perguntar(a,pergunta){bolha(a,'Deixa eu olhar os dados…',3500);foco=a;ocioso=99;
+ try{const tk=await auth.currentUser.getIdToken();const H={'Content-Type':'application/json',Authorization:'Bearer '+tk};
+  const ctx=await(await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:H,body:JSON.stringify({acao:'contexto',agente:a.id,pergunta})})).json();
+  if(!ctx.ok)throw new Error(ctx.erro||'sem dados');
+  const p=pergunta+'\n\n(Você está respondendo POR VOZ ao Lincoln, chamado de patrão: no máximo 3 frases curtas, números arredondados, sem lista, sem markdown, sem emoji.)';
+  const r=await(await fetch('https://lb-diretor-criativo.vercel.app/api/diretor-criativo',{method:'POST',headers:H,body:JSON.stringify({acao:'agente_chat',agente:{nome:a.nome,cargo:a.cargo,faz:a.faz},contexto:ctx.contexto,historico:[],pergunta:p})})).json();
+  try{const hj=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hj,mes:hj.slice(0,7),quando:serverTimestamp(),tipo:'agente_voz',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||''});}catch(e){}
+  await falar(a,r.resposta||('Não consegui responder agora: '+(r.erro||'erro')));
+ }catch(e){await falar(a,'Deu erro pra buscar os dados: '+e.message);}}
+async function comando(frase){const t=semAcento(frase).replace(/[?!.]/g,'').trim();if(!t)return;
+ if(/^(para|chega|silencio|cala a boca|pode parar)\b/.test(t)||/\b(para de falar|fica quieto)\b/.test(t)){speechSynthesis.cancel();return;}
+ const c=quemChamou(t);if(!c)return; // conversa do escritório sem nome de agente: ignora
+ let{a,resto}=c;$('vozTxt').textContent='“'+frase+'”';
+ if(!resto)return falar(a,['Oi, patrão! Pode falar.','Tô aqui. Manda.','Fala, patrão!'][Math.floor(Math.random()*3)]);
+ if(/desliga (o )?microfone|para de (me )?ouvir/.test(resto)){pararMic();return falar(a,'Microfone desligado. Toque no botão pra me chamar de novo.');}
+ if(/^(resumo|bom dia|boa tarde|boa noite|como (esta|ta|foi) o dia|abre o escritorio|status)/.test(resto))return briefing();
+ if(/daily|reuniao da equipe|chama (a )?equipe/.test(resto)){dailyLB();return falar(a,'Chamando a equipe pra daily.');}
+ if(/aprova/.test(resto)){const ag=AG.find(x=>x.id==='max');if(!aprov.length)return falar(ag,'Nada esperando aprovação agora.');
+  return falar(ag,`Tem ${aprov.length} esperando aprovação. `+aprov.slice(0,3).map(x=>`${x.titulo||x.tipo}${x.cliente?', da '+x.cliente:''}`).join('. ')+(aprov.length>3?'. E mais '+(aprov.length-3)+'.':'.'));}
+ const mostra=resto.match(/^(mostra|abre|foca|cade|olha)( a| o)? ?(\w+)?/);if(mostra){const alvo=AG.find(x=>new RegExp('^('+NOMES[x.id]+')$').test(mostra[3]||''))||a;ficha(alvo);return falar(alvo,alvo.hoje?`Oi, patrão! Hoje já fiz ${alvo.hoje} trabalho${alvo.hoje===1?'':'s'}. Cuido de: ${alvo.faz.join(', ').toLowerCase()}.`:`Oi, patrão! Hoje ainda não teve trabalho pra mim. Cuido de: ${alvo.faz.join(', ').toLowerCase()}.`);}
+ if(a.id==='max'){const assunto=ASSUNTO.find(([,r])=>r.test(resto));if(assunto)a=AG.find(x=>x.id===assunto[0]);}
+ return perguntar(a,frase.replace(/^\s*(ei |e ai |oi |fala )?\S+[ ,]*/i,'')||frase);}
+// reconhecimento contínuo (Chrome); enquanto um agente fala, ignora o que ouvir (não se ouvir a si mesmo)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+function ligarMic(){if(!SR){$('vozTxt').textContent='Comando de voz precisa do Google Chrome.';return;}if(micOn)return;
+ rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;micOn=true;$('voz').classList.add('on');$('vozTxt').textContent='Ouvindo… chame pelo nome: "Max, como está o dia?"';
+ rec.onresult=e=>{if(falando)return;for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],tx=r[0].transcript.trim();
+  if(!r.isFinal){$('voz').classList.add('ouve');$('vozTxt').textContent=tx;}else{$('voz').classList.remove('ouve');comando(tx);}}};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micOn=false;$('voz').classList.remove('on');$('vozTxt').textContent='Libere o microfone pro escritório (cadeado ao lado do endereço).';}};
+ rec.onend=()=>{if(micOn)setTimeout(()=>{try{rec.start();}catch(e){}},250);};
+ try{rec.start();}catch(e){}}
+function pararMic(){micOn=false;$('voz').classList.remove('on','ouve');try{rec&&rec.stop();}catch(e){}$('vozTxt').textContent='Microfone desligado. Toque pra ligar.';}
+$('mic').onclick=()=>{if(micOn)pararMic();else{speechSynthesis.speak(new SpeechSynthesisUtterance(''));ligarMic();}};
+window.__escComando=comando;
+// aberto pela voz (Siri / app "Escritório LB"): já liga o microfone e o Max dá o resumo
+const ABRIU_VOZ=!!new URLSearchParams(location.search).get('voz');
+function boasVindas(){if(!prontos)return setTimeout(boasVindas,800);setTimeout(()=>briefing(),1200);}
+
 if(new URLSearchParams(location.search).get('tv'))document.body.classList.add('tv');
-onAuthStateChanged(auth,u=>{if(!u){$('login').style.display='flex';return;}$('login').style.display='none';ouvir();});
+onAuthStateChanged(auth,u=>{if(!u){$('login').style.display='flex';return;}$('login').style.display='none';ouvir();if(ABRIU_VOZ){ligarMic();boasVindas();}});
 $('btnLogin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.message));
 ajustarLuz();pintarPaineis();AG.forEach(a=>pintarMonitor(a,0));pintarTelao(0);loop();
 </script>
