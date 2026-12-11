@@ -118,7 +118,7 @@ function produto(p, soNumeros) {
   return `<div class="card"><div class="prod"><a href="${esc(p.link || '#')}" target="_blank" rel="noopener">${p.foto ? `<img src="${foto(p.foto)}" alt="">` : ''}</a><div>
     <h2>${esc(p.titulo)}</h2>${ver}${p.status && p.status !== 'active' ? ` <span class="tag caro">anúncio ${esc(p.status === 'paused' ? 'pausado' : p.status)}</span>` : ''}
     <div class="nums"><div><span>Preço de venda</span> <b>${brl(p.preco)}</b>${p.precoCheio && p.precoCheio !== p.preco ? ` <span>(cheio ${brl(p.precoCheio)})</span>` : ''}</div>
-      ${a.porPeca ? `<div><span>Por peça (kit ${a.pecas})</span> <b>${brl(p.preco / a.pecas)}</b></div>` : ''}<div><span>Vendeu em 30 dias</span> <b>${p.unidades ?? '—'} un.</b></div><div><span>Fotos</span> <b>${p.fotos ?? '—'}</b></div><div><span>Comparáveis</span> <b>${a.comparaveis ?? 0}</b></div></div>
+      ${a.porPeca && a.pecas > 1 ? `<div><span>Por peça (${a.pecas} no anúncio)</span> <b>${brl(p.preco / a.pecas)}</b></div>` : ''}<div><span>Vendeu em 30 dias</span> <b>${p.unidades ?? '—'} un.</b></div><div><span>Fotos</span> <b>${p.fotos ?? '—'}</b></div><div><span>Comparáveis</span> <b>${a.comparaveis ?? 0}</b></div></div>
     ${barra(p)}
     ${soNumeros ? '' : `<div class="cols"><div><h3>Título</h3><ul>${(ti?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Título já tem as palavras dos que mais vendem.</li>'}</ul></div>
       <div><h3>Capa</h3><ul>${(ca?.ideias || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${(ca?.referencias || []).length ? `<h3>Capas dos que mais vendem</h3><div class="refs">${ca.referencias.map((r) => `<div><img src="${foto(r.foto)}" alt="" loading="lazy">${r.vendidos != null ? '+' + r.vendidos : ''}</div>`).join('')}</div>` : ''}</div></div>`}
