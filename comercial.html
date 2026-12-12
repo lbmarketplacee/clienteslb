@@ -1538,7 +1538,10 @@ function donoDaReuniao(l) {
 function meuEvento(e) { if (!vendedor()) return true; const cl = closersDoEvento(e); return cl.length ? cl.includes(S.email) : S.email === REUNIAO_LINCOLN_VAI_PARA; }
 function leadDoEvento(e) {
   const id = e.extendedProperties?.private?.leadId; if (id) { const l = S.leads.find((x) => x.id === id); if (l) return l; }
-  const ems = (e.attendees || []).map((a) => low(a.email)); const porEmail = S.leads.find((l) => l.email && ems.includes(low(l.email))); if (porEmail) return porEmail;
+  // 12/12/2026: e-mail da equipe (dono da agenda, Guilherme, Lincoln…) está em TODO evento → não serve pra achar o lead
+  // (um lead de teste com lincoln@lbmarketplace.com.br "roubou" a reunião das 10h do Guilherme)
+  const daEquipe = (x) => !x || /@lbmarketplace\.com\.br$/.test(x) || /^lbgestaomarketplace@/.test(x);
+  const ems = (e.attendees || []).filter((a) => !a.self && !a.organizer).map((a) => low(a.email)).filter((x) => !daEquipe(x)); const porEmail = S.leads.find((l) => l.email && !daEquipe(low(l.email)) && ems.includes(low(l.email))); if (porEmail) return porEmail;
   const t = String(e.description || '').match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/); if (t) { const l = leadPorTel.get(chaveTel(t[0])); if (l) return l; }
   // 30/10/2026: evento criado à mão na agenda ("Reunião Jeiuson - LB MARKETPLACE"), sem convidado nem telefone → pelo nome no título,
   // só se UM lead aberto tiver esse nome (1º nome com 4+ letras; nome completo vale mais)
