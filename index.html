@@ -5823,9 +5823,9 @@ async function jrSincTarefas(lista){
 /* ===== CALENDÁRIO DA LB (10/11/2026, Lincoln + Carol) — rotinas fixas da operação, dias de escritório e datas do varejo.
    Config: configuracoes/calendarioLB {rotinas:[...]}. Feito: calendarioFeitos/{AAAA-MM-DD}_{rotina}. Cada rotina do dia vira tarefa
    (tarefas/cal_{data}_{rotina}_{pessoa}); marcar no calendário fecha as tarefas e tarefas feitas marcam o calendário. ===== */
-const CLB_PESSOAS=['Caroline','Guilherme','Duda','Lincoln'];
+const CLB_PESSOAS=['Caroline','Lídia','Guilherme','Duda','Lincoln']; /* 14/12/2026: Lídia com rotina própria */
 const CLB_INICIO='2026-11-10'; /* o calendário começou aqui: antes disso nada conta como atrasado */
-const CLB_COR={Caroline:'#c9a24a',Guilherme:'#3b82f6',Duda:'#a855f7',Lincoln:'#10b981'};
+const CLB_COR={Caroline:'#c9a24a','Lídia':'#ef6c8f',Guilherme:'#3b82f6',Duda:'#a855f7',Lincoln:'#10b981'};
 const CLB_PADRAO=[
   {id:'campanhas_duplas',titulo:'Nomear as campanhas das datas duplas / Spike Days do mês',desc:'Criar e nomear as campanhas do mês (data dupla e Spike Days) nas lojas dos clientes.',quem:['Caroline'],regra:{t:'mensal',dia:1,util:true},como:'manual',onde:''},
   {id:'relatorios',titulo:'Mandar os relatórios mensais pros clientes no WhatsApp',desc:'Central de Marketing → Relatório Mensal → "Relatórios do mês — todos os clientes": abrir, conferir e mandar pelo WhatsApp.',quem:['Caroline','Lídia'],regra:{t:'mensal',dia:1,util:true},como:'ajuda',onde:'marketing'}, /* 27/11/2026: cada uma manda os dos clientes dela */
