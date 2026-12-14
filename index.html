@@ -5968,19 +5968,29 @@ setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&c
 function clbEhMinha(p){return JR_EMAIL[p]===currentEmail||(p==='Lincoln'&&isLincoln()&&currentEmail!==JR_EMAIL.Caroline);}
 async function clbAvisoDoDia(forcar){try{if(!window.__clb.rotinas)await clbCarregar();const ds=clbHoje();const chave='clbAviso_'+ds+'_'+currentEmail;
   if(!forcar){try{if(localStorage.getItem(chave))return;}catch(e){}}
-  const minhas=clbDoDia(ds).filter(o=>(o.r.quem||[]).some(clbEhMinha));if(!minhas.length)return;
+  const minhas=clbDoDia(ds).filter(o=>(o.r.quem||[]).some(clbEhMinha));
   const pend=[];for(const o of minhas){const sn=await getDoc(doc(db,'calendarioFeitos',`${ds}_${o.r.id}`));if(!(sn.exists()&&sn.data().feito))pend.push(o);}
-  if(!pend.length)return;try{localStorage.setItem(chave,'1');}catch(e){}
+  /* 14/12/2026 (Lincoln: "o pessoal não olha as tarefas; lembrete todo dia quando entrar"): junta as TAREFAS abertas da pessoa
+     (atrasadas + vencendo hoje) no mesmo aviso; as do calendário (cal_…) já aparecem como rotina. Fica na tela até clicar. */
+  let tAtr=[],tHoje=[],tAbertas=0;
+  try{const sn=await getDocs(query(collection(db,'tarefas'),where('responsavelEmail','==',currentEmail)));
+    const ab=sn.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.coluna!=='feito'&&!String(t.id).startsWith('cal_'));tAbertas=ab.length;
+    const pz=t=>String(t.prazo||'').slice(0,10);
+    tAtr=ab.filter(t=>pz(t)&&pz(t)<ds).sort((x,y)=>pz(x).localeCompare(pz(y)));tHoje=ab.filter(t=>pz(t)===ds);}catch(e){console.warn('[aviso → tarefas]',e);}
+  if(!pend.length&&!tAtr.length&&!tHoje.length)return;try{localStorage.setItem(chave,'1');}catch(e){}
+  const tLi=(t,atr)=>`<li${atr?' style="border-left-color:var(--ds-danger,#e5484d)"':''}>${atr?'⏰ ':''}${esc(t.titulo||'')}${atr?` <small style="opacity:.7">(desde ${esc(String(t.prazo).slice(8,10)+'/'+String(t.prazo).slice(5,7))})</small>`:''}</li>`;
+  const tLista=[...tAtr.map(t=>tLi(t,true)),...tHoje.map(t=>tLi(t,false))];
+  const tHtml=tLista.length?`<div class="clb-av-sub" style="text-align:left;font-weight:600;margin:4px 0 8px">Tarefas: ${tAtr.length?tAtr.length+' atrasada'+(tAtr.length>1?'s':''):''}${tAtr.length&&tHoje.length?' · ':''}${tHoje.length?tHoje.length+' pra hoje':''} <small style="opacity:.7;font-weight:400">(${tAbertas} aberta${tAbertas>1?'s':''} no total)</small></div><ul>${tLista.slice(0,8).join('')}${tLista.length>8?`<li>… e mais ${tLista.length-8}</li>`:''}</ul>`:'';
   document.getElementById('clbAvisoBox')?.remove();
   const nome=(USERS_MAP[currentEmail]||'').split(' ')[0];
   const box=document.createElement('div');box.id='clbAvisoBox';
-  box.innerHTML=`<div class="clb-av-card" role="alertdialog" aria-label="Pendências de hoje"><div class="clb-av-ico">📅</div><div class="clb-av-tit">${nome?esc(nome)+', ':''}pendência${pend.length>1?'s':''} de hoje</div>
-    <ul>${pend.map(o=>`<li>${o.r.regra?.t==='escritorio'?'🏢 ':''}${esc(o.titulo)}</li>`).join('')}</ul>
-    <div class="clb-av-btns"><button class="btn btn-gold" id="clbAvVer">Ver no calendário</button><button class="btn" id="clbAvOk">Ok, entendi</button></div><div class="clb-av-barra"></div></div>`;
+  box.innerHTML=`<div class="clb-av-card" role="alertdialog" aria-label="Pendências de hoje"><div class="clb-av-ico">📅</div><div class="clb-av-tit">${nome?esc(nome)+', ':''}pendência${pend.length+tLista.length>1?'s':''} de hoje</div>
+    ${pend.length?`<div class="clb-av-sub" style="text-align:left;font-weight:600;margin:4px 0 8px">Rotina</div><ul>${pend.map(o=>`<li>${o.r.regra?.t==='escritorio'?'🏢 ':''}${esc(o.titulo)}</li>`).join('')}</ul>`:''}${tHtml}
+    <div class="clb-av-btns">${tLista.length?'<button class="btn btn-gold" id="clbAvTar">Ver minhas tarefas</button>':''}${pend.length?`<button class="btn${tLista.length?'':' btn-gold'}" id="clbAvVer">Ver no calendário</button>`:''}<button class="btn" id="clbAvOk">Ok, entendi</button></div></div>`;
   document.body.appendChild(box);const fechar=()=>{box.classList.add('sai');setTimeout(()=>box.remove(),400);};
   box.querySelector('#clbAvOk').onclick=fechar;box.onclick=e=>{if(e.target===box)fechar();};
-  box.querySelector('#clbAvVer').onclick=()=>{fechar();document.querySelector('.nav-item[data-page="calendario"]')?.click();};
-  setTimeout(fechar,15000);
+  const bv=box.querySelector('#clbAvVer');if(bv)bv.onclick=()=>{fechar();document.querySelector('.nav-item[data-page="calendario"]')?.click();};
+  const bt=box.querySelector('#clbAvTar');if(bt)bt.onclick=()=>{fechar();document.querySelector('.nav-item[data-page="tarefas"]')?.click();};
 }catch(e){console.warn('[calendário → aviso]',e);}}
 window.__clbAvisoDoDia=clbAvisoDoDia;
 setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor'))setTimeout(()=>clbAvisoDoDia(),2500);}},3000);},5000);
