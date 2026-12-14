@@ -470,7 +470,11 @@ const vendedor = () => S.papel === 'vendedor';
 // ---------- telefone → lead / cliente ----------
 function chaveTel(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length >= 10 ? d.slice(0, 2) + d.slice(-8) : ''; }
 let leadPorTel = new Map();
-function reindexar() { leadPorTel = new Map(); for (const l of S.leads) { const k = chaveTel(l.whatsapp); if (k && !leadPorTel.has(k)) leadPorTel.set(k, l); } }
+// 14/12/2026 (Lincoln: "agendados com o meu nome de novo"): lead de TESTE (e-mail da LB ou telefone da equipe) nunca entra no índice por telefone —
+// o telefone do Lincoln aparece na descrição dos convites e 2 leads de teste ("Lincoln", +55 11 97451-6613) roubavam as reuniões.
+const TEL_EQUIPE = new Set(['1174516613']);
+const leadDeTeste = (l) => /@lbmarketplace\.com\.br$/i.test(l?.email || '') || /^lbgestaomarketplace@/i.test(l?.email || '') || TEL_EQUIPE.has(chaveTel(l?.whatsapp)) || l?.teste === true;
+function reindexar() { leadPorTel = new Map(); for (const l of S.leads) { if (leadDeTeste(l)) continue; const k = chaveTel(l.whatsapp); if (k && !leadPorTel.has(k)) leadPorTel.set(k, l); } }
 const leadDaConv = (c) => leadPorTel.get(chaveTel(c.telefone || c.id)) || null;
 const convDoLead = (l) => { const k = chaveTel(l?.whatsapp); return k ? S.convs.find((c) => chaveTel(c.telefone || c.id) === k) : null; };
 const ehCliente = (c) => !!S.clientesTel[chaveTel(c.telefone || c.id)] || c.qualificacao === 'cliente';
@@ -1541,8 +1545,8 @@ function leadDoEvento(e) {
   // 12/12/2026: e-mail da equipe (dono da agenda, Guilherme, Lincoln…) está em TODO evento → não serve pra achar o lead
   // (um lead de teste com lincoln@lbmarketplace.com.br "roubou" a reunião das 10h do Guilherme)
   const daEquipe = (x) => !x || /@lbmarketplace\.com\.br$/.test(x) || /^lbgestaomarketplace@/.test(x);
-  const ems = (e.attendees || []).filter((a) => !a.self && !a.organizer).map((a) => low(a.email)).filter((x) => !daEquipe(x)); const porEmail = S.leads.find((l) => l.email && !daEquipe(low(l.email)) && ems.includes(low(l.email))); if (porEmail) return porEmail;
-  const t = String(e.description || '').match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/); if (t) { const l = leadPorTel.get(chaveTel(t[0])); if (l) return l; }
+  const ems = (e.attendees || []).filter((a) => !a.self && !a.organizer).map((a) => low(a.email)).filter((x) => !daEquipe(x)); const porEmail = S.leads.find((l) => l.email && !leadDeTeste(l) && !daEquipe(low(l.email)) && ems.includes(low(l.email))); if (porEmail) return porEmail;
+  for (const t of String(e.description || '').match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g) || []) { const k = chaveTel(t); if (TEL_EQUIPE.has(k)) continue; const l = leadPorTel.get(k); if (l) return l; }
   // 30/10/2026: evento criado à mão na agenda ("Reunião Jeiuson - LB MARKETPLACE"), sem convidado nem telefone → pelo nome no título,
   // só se UM lead aberto tiver esse nome (1º nome com 4+ letras; nome completo vale mais)
   const tit = ' ' + low(e.summary || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
