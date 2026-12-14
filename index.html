@@ -13000,8 +13000,19 @@ window.__dirShCriar=async()=>{
       <span>Item ${r.item_id}${r.reaproveitado?' (já existia — nada foi duplicado)':` · formato ${esc(r.formato||'')} · ${(r.modelos||[]).length} variações · ${atributos.length} especificações · ${imagens.length} fotos`}</span>
       ${faltam}<span style="font-size:12px;color:var(--text-dim)">Confira no Seller Center (Meus Produtos → Não listados). Depois:</span>
       <button class="btn btn-gold btn-sm" onclick="window.__dirShPublicar()">Publicar + desconto fixo (${fmtR(precos.venda)}) + Shopee Ads</button></div>`);
-  }catch(e){passo(`<span style="color:var(--red)">Não deu certo: ${esc(e.message)}</span>`);}
+  }catch(e){passo(`<span style="color:var(--red)">Não deu certo: ${esc(e.message)}</span>${dirBotaoPularShopee()}`);}
   btn.disabled=false;
+};
+/* 14/12/2026 (Lincoln, ABBA): Shopee barrada (cadastro incompleto etc.) não pode travar ML/TikTok/SHEIN → botão pra seguir sem ela */
+function dirBotaoPularShopee(){
+  const pl=window.__dirUltimo?.plataformas||[];const outros=[pl.includes('ml')&&'Mercado Livre',pl.includes('tiktok')&&'TikTok',pl.includes('shein')&&'SHEIN'].filter(Boolean);
+  return outros.length?`<br><button class="btn btn-gold btn-sm" style="margin-top:8px" onclick="window.__dirPularShopee()">Pular a Shopee e criar no ${outros.join(' e ')}</button>`:'';
+}
+window.__dirPularShopee=async()=>{
+  const pl=window.__dirUltimo?.plataformas||[];
+  if(pl.includes('ml'))return window.__cpCriarMl();
+  if(pl.includes('tiktok')){await window.__cpCriarTt();if(pl.includes('shein'))await window.__cpCriarSh(true);return;}
+  if(pl.includes('shein'))return window.__cpCriarSh();
 };
 window.__dirShPublicar=async()=>{
   const it=window.__dirShItem;const st=document.getElementById('dirShStatus');if(!it)return;
