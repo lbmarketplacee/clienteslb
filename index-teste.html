@@ -12880,6 +12880,13 @@ async function shGarantirObrigatorios(arvore,atributos,produto){
 // should use leaf category". category_recommend às vezes devolve a categoria-pai (ex.: 100017 Roupas Femininas).
 // get_category (confirmado ao vivo): {category_list:[{category_id, parent_category_id, display_category_name, has_children}]}.
 window.__shCats=window.__shCats||{};
+/* 14/12/2026 (ABBA): sem categoria quase sempre é a Shopee recusando a loja — mostra o motivo real */
+function shMotivoSemCategoria(rec,padrao){
+  const e=String(rec?.error||'');if(!e)return padrao;
+  if(e==='error_kyc_auth')return 'a Shopee bloqueou a loja: a cliente precisa terminar o cadastro de vendedor (Seller Registration / verificação de identidade) no Seller Center. Não é o título.';
+  if(/token|auth|permission/i.test(e))return 'a conexão da Shopee caiu ('+e+'): reconecte a loja.';
+  return padrao+' (Shopee: '+e+(rec.message?' — '+rec.message:'')+')';
+}
 async function shCategoriaFolha(lerFn,ids,titulo){
   ids=(ids||[]).map(Number).filter(Boolean);if(!ids.length)return null;
   const chave='pt';let lista=window.__shCats[chave];
@@ -12936,7 +12943,7 @@ window.__dirShCriar=async()=>{
     const ler=(caminho,query)=>dirShApi('produto_ler_api',c,token,{caminho,query});
     passo('Escolhendo a categoria...');
     const rec=await ler('/api/v2/product/category_recommend',{item_name:u.titulo});const catId=await shCategoriaFolha(ler,rec?.response?.category_id,u.titulo);
-    if(!catId)throw new Error('a Shopee não sugeriu categoria pro título');
+    if(!catId)throw new Error(shMotivoSemCategoria(rec,'a Shopee não sugeriu categoria pro título'));
     const arvR=await ler('/api/v2/product/get_attribute_tree',{category_id_list:String(catId),language:'pt-br'});
     const pt=x=>(x.multi_lang||[]).find(m=>/pt/i.test(m.language))?.value||x.name||x.display_value_name||x.original_value_name;
     const arvore=(arvR?.response?.list?.[0]?.attribute_tree||[]).map(a=>({id:a.attribute_id,nome:pt(a),obrigatorio:!!a.mandatory,valores:(a.attribute_value_list||[]).map(v=>({id:v.value_id,nome:pt(v)}))}));
@@ -15337,7 +15344,7 @@ const pxCriar={
     linha('Shopee: categoria...');
     const pt=x=>(x.multi_lang||[]).find(m=>/pt/i.test(m.language))?.value||x.name||x.display_value_name||x.original_value_name;
     const rec=await dirShApi('produto_ler_api',c,token,{caminho:'/api/v2/product/category_recommend',query:{item_name:titulo}});const catId=await shCategoriaFolha((caminho,query)=>dirShApi('produto_ler_api',c,token,{caminho,query}),rec?.response?.category_id,titulo);
-    if(!catId)throw new Error('a Shopee não sugeriu categoria');
+    if(!catId)throw new Error(shMotivoSemCategoria(rec,'a Shopee não sugeriu categoria'));
     const arvR=await dirShApi('produto_ler_api',c,token,{caminho:'/api/v2/product/get_attribute_tree',query:{category_id_list:String(catId),language:'pt-br'}});
     const arvore=(arvR?.response?.list?.[0]?.attribute_tree||[]).map(a=>({id:a.attribute_id,nome:pt(a),obrigatorio:!!a.mandatory,valores:(a.attribute_value_list||[]).map(v=>({id:v.value_id,nome:pt(v)}))}));
     let atributos=[];if(arvore.length){const ra=await iaFetch(DIRETOR_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao:'atributos_shopee',produto:`${titulo}\n${P.atributosTxt||String(P.descricao).slice(0,400)}`,arvore})}).then(r=>r.json()).catch(()=>({}));atributos=ra.atributos||ra.attribute_list||[];}atributos=await shGarantirObrigatorios(arvore,atributos,titulo);
