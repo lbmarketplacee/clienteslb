@@ -9,9 +9,9 @@ service cloud.firestore {
         'guilherme@lbmarketplace.com.br',
         'caroline@lbmarketplace.com.br',
         'duda@lbmarketplace.com.br',
-        'felipesoares@potencialmidia.com',
         'lidia@lbmarketplace.com.br'
       ];
+      // 15/12/2026 (Lincoln): Felipe (Potencial) saiu da equipe — só a Central Comercial (gestorComercial + comercialFreela)
     }
     function diretoria() {
       return request.auth != null && request.auth.token.email in ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br'];
@@ -33,7 +33,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email in ['isalbmarketplace@gmail.com', 'lidia@lbmarketplace.com.br'];
     }
     function comercialFreela() {
-      return request.auth != null && request.auth.token.email in ['isalbmarketplace@gmail.com'];
+      return request.auth != null && request.auth.token.email in ['isalbmarketplace@gmail.com', 'felipesoares@potencialmidia.com'];
     }
     function soLincoln() {
       return request.auth != null && request.auth.token.email == 'lincoln@lbmarketplace.com.br';
@@ -60,8 +60,8 @@ service cloud.firestore {
     match /crmLeads/{id} {
       // 29/10/2026: todo o comercial e a equipe VEEM e atualizam todos os leads (a Isa é dona de Novo/Em contato; quem faz a reunião
       // marca Compareceu) — só não trocam o dono (troca de dono = servidor ou diretoria)
-      allow read: if diretoria() || sdrTodos() || vendedor() || equipe();
-      allow create: if diretoria() || sdrTodos() || vendedor() || equipe();
+      allow read: if diretoria() || sdrTodos() || vendedor() || equipe() || gestorComercial();
+      allow create: if diretoria() || sdrTodos() || vendedor() || equipe() || gestorComercial();
       allow update: if diretoria() || gestorComercial() || ((sdrTodos() || vendedor() || equipe()) && request.resource.data.donoEmail == resource.data.donoEmail)
         // 25/11/2026: vendedor/SDR ASSUME um lead de Novo/Em contato pra si mesmo (botão "Assumir este lead")
         || ((sdrTodos() || vendedor() || equipe()) && resource.data.get('stage', 'novo') in ['novo', 'contato'] && request.resource.data.donoEmail == request.auth.token.email)
@@ -76,6 +76,9 @@ service cloud.firestore {
     match /whatsappRespostasRapidas/{resto=**} { allow read, write: if comercialFreela(); }
     match /comercialDiario/{resto=**} { allow read, write: if comercialFreela(); }
     match /historico/{id} { allow create: if comercialFreela(); }
+    // Felipe na Central Comercial (15/12/2026): config do comercial e leads do LB Precifica
+    match /configuracoes/comercial { allow read, write: if gestorComercial(); }
+    match /precificaLeads/{resto=**} { allow read, write: if gestorComercial(); }
     // Gastos pessoais do Lincoln: só ele
     match /gastosFixos/{resto=**} { allow read, write: if soLincoln(); }
     match /gastosHistorico/{resto=**} { allow read, write: if soLincoln(); }
