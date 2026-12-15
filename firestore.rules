@@ -20,9 +20,9 @@ service cloud.firestore {
     function vendedor() {
       return request.auth != null && request.auth.token.email in ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br', 'isalbmarketplace@gmail.com', 'lidia@lbmarketplace.com.br'];
     }
-    // Gestores do comercial (16/11/2026): trocam o dono e apagam leads no CRM — Lincoln, Carol, Felipe e Duda (sem acesso ao financeiro)
+    // Gestores do comercial (16/11/2026): trocam o dono e apagam leads no CRM — Lincoln, Carol, Felipe, Duda e Guilherme (15/12/2026) (sem acesso ao financeiro)
     function gestorComercial() {
-      return request.auth != null && request.auth.token.email in ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br', 'felipesoares@potencialmidia.com', 'duda@lbmarketplace.com.br'];
+      return request.auth != null && request.auth.token.email in ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br', 'felipesoares@potencialmidia.com', 'duda@lbmarketplace.com.br', 'guilherme@lbmarketplace.com.br'];
     }
     function cofreLB() {
       return request.auth != null && request.auth.token.email in ['lincoln@lbmarketplace.com.br', 'caroline@lbmarketplace.com.br', 'lidia@lbmarketplace.com.br'];

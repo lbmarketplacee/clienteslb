@@ -389,7 +389,7 @@ const EQUIPE = {
   'caroline@lbmarketplace.com.br': { nome: 'Caroline', papel: 'gestor' },
   'lidia@lbmarketplace.com.br': { nome: 'Lídia', papel: 'sdr' },
   'isalbmarketplace@gmail.com': { nome: 'Isa', papel: 'sdr', email: 'lidia@lbmarketplace.com.br' },
-  'guilherme@lbmarketplace.com.br': { nome: 'Guilherme', papel: 'vendedor' },
+  'guilherme@lbmarketplace.com.br': { nome: 'Guilherme', papel: 'gestor' }, // 15/12/2026 (Lincoln): CRM igual ao da Duda
   'duda@lbmarketplace.com.br': { nome: 'Duda', papel: 'gestor' }, // 18/11/2026: o Workspace da Mirella virou da Duda — mesmos leads
 };
 const PAPEL_ROT = { gestor: 'Gestor comercial', sdr: 'SDR', vendedor: 'Vendedor(a)' };
@@ -483,7 +483,7 @@ const FUNIL_SO_MEUS = ['duda@lbmarketplace.com.br']; // Duda (16/11/2026): o fun
 const VE_TODOS_AGENDADOS = ['guilherme@lbmarketplace.com.br'];
 // 16/11/2026 (Lincoln): Novo e Em contato ficam abertos pra todo mundo (ver, ligar, mandar mensagem, marcar reunião);
 // alterar (mover etapa, tags, nota, contrato, responsável, retorno) nessas etapas só Lincoln, Felipe e Carol.
-const EDITA_INICIO = ['lincoln@lbmarketplace.com.br', 'felipesoares@potencialmidia.com', 'caroline@lbmarketplace.com.br', 'duda@lbmarketplace.com.br'];
+const EDITA_INICIO = ['lincoln@lbmarketplace.com.br', 'felipesoares@potencialmidia.com', 'caroline@lbmarketplace.com.br', 'duda@lbmarketplace.com.br', 'guilherme@lbmarketplace.com.br'];
 const etapaAberta = (l) => ['novo', 'contato'].includes(l?.stage || 'novo');
 // 01/12/2026 (Lincoln): Duda e Gui assumem lead um do outro em QUALQUER etapa (regra do Firestore liberada pro par)
 const PAR_VENDAS = ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br'];
