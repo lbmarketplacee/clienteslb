@@ -1787,6 +1787,64 @@ html[data-theme="light"] #page-dre details{border-color:var(--fx-borda)}
 @supports(padding:env(safe-area-inset-top)){.sidebar{padding-top:max(24px,env(safe-area-inset-top))}}
 #clbAvisoBox{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);animation:clbAvIn .35s ease}
 #clbAvisoBox.sai{opacity:0;transition:opacity .4s}
+
+/* 15/12/2026 (Lincoln): LB Marketing virou CENTRAL (layout da Central de Tráfego da Atena) — cores só --ds-* */
+#page-lbmk .lbmkc-cab{display:flex;flex-direction:column;gap:4px;margin:6px 0 18px}
+#page-lbmk .lbmkc-rot{font-size:13px;font-weight:600;color:var(--ds-accent-text)}
+#page-lbmk .lbmkc-tit{font-size:26px;font-weight:650;line-height:1.2;letter-spacing:-.01em;color:var(--ds-text);margin:0}
+#page-lbmk .lbmkc-tit em{font-style:italic;font-weight:400;color:var(--ds-accent-text)}
+#page-lbmk .lbmkc-sub{font-size:14px;color:var(--ds-text-2);margin:0}
+#page-lbmk .lbmkc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+#page-lbmk .lbmkc-card{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius,14px);padding:16px;position:relative;overflow:hidden;min-width:0}
+#page-lbmk .lbmkc-card.destaque{border-color:var(--ds-accent)}
+#page-lbmk .lbmkc-k-rot{font-size:13px;color:var(--ds-text-2)}
+#page-lbmk .lbmkc-k-val{font-size:24px;font-weight:600;margin-top:6px;color:var(--ds-text);font-variant-numeric:tabular-nums}
+#page-lbmk .lbmkc-k-sub{font-size:12px;color:var(--ds-text-3);margin-top:8px}
+#page-lbmk .lbmkc-barra{height:6px;border-radius:99px;background:var(--ds-surface-2);margin-top:10px;overflow:hidden}
+#page-lbmk .lbmkc-barra i{display:block;height:100%;border-radius:99px;background:var(--ds-accent)}
+#page-lbmk .lbmkc-meio{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start;margin-bottom:22px}
+#page-lbmk .lbmkc-h2{font-size:16px;font-weight:600;margin:0 0 10px;color:var(--ds-text)}
+#page-lbmk .lbmkc-h2 span{font-weight:400;color:var(--ds-text-3)}
+#page-lbmk .lbmkc-ferr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#page-lbmk .lbmkc-f{display:flex;gap:12px;align-items:flex-start;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius,14px);padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:border-color .15s,transform .15s}
+#page-lbmk .lbmkc-f:hover{border-color:var(--ds-border-strong);transform:translateY(-1px)}
+#page-lbmk .lbmkc-f-ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--ds-accent-soft);color:var(--ds-accent-text)}
+#page-lbmk .lbmkc-f b{display:block;font-size:14px;color:var(--ds-text)}
+#page-lbmk .lbmkc-f small{display:block;font-size:12px;color:var(--ds-text-2);margin-top:3px;line-height:1.4}
+#page-lbmk .lbmkc-f .lbmkc-num{margin-left:auto;font-size:12px;color:var(--ds-text-3);white-space:nowrap}
+#page-lbmk .lbmkc-acoes{padding:0}
+#page-lbmk .lbmkc-acoes-cab{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 6px}
+#page-lbmk .lbmkc-selo{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--ds-surface-2);color:var(--ds-text-2)}
+#page-lbmk .lbmkc-selo.alta{background:var(--ds-neg);color:var(--ds-on-accent)}
+#page-lbmk .lbmkc-acoes ul{list-style:none;margin:0;padding:0}
+#page-lbmk .lbmkc-acoes li{display:flex;gap:10px;padding:11px 16px;border-top:1px solid var(--ds-border)}
+#page-lbmk .lbmkc-ponto{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px;background:var(--ds-text-3)}
+#page-lbmk .lbmkc-ponto.alta{background:var(--ds-neg)}#page-lbmk .lbmkc-ponto.media{background:var(--ds-warn)}
+#page-lbmk .lbmkc-acoes li p{margin:0}
+#page-lbmk .lbmkc-a-cli{font-size:12px;color:var(--ds-text-3)}
+#page-lbmk .lbmkc-a-tit{font-size:13.5px;font-weight:600;color:var(--ds-text)}
+#page-lbmk .lbmkc-a-txt{font-size:12.5px;color:var(--ds-text-2);line-height:1.4}
+#page-lbmk .lbmkc-acoes li button{margin-left:auto;align-self:center}
+#page-lbmk .lbmkc-vazio{padding:22px 16px;text-align:center;font-size:13px;color:var(--ds-text-2)}
+#page-lbmk .lbmkc-rod{border-top:1px solid var(--ds-border);padding:10px 16px;font-size:12px;color:var(--ds-text-3)}
+#page-lbmk .lbmkc-cli-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#page-lbmk .lbmkc-filtro{display:inline-flex;border:1px solid var(--ds-border);border-radius:10px;padding:2px;background:var(--ds-surface)}
+#page-lbmk .lbmkc-filtro button{border:0;background:transparent;color:var(--ds-text-2);font:inherit;font-size:13px;font-weight:500;padding:4px 12px;border-radius:8px;cursor:pointer}
+#page-lbmk .lbmkc-filtro button.on{background:var(--ds-surface-2);color:var(--ds-text)}
+#page-lbmk .lbmkc-clis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#page-lbmk .lbmkc-cli{cursor:pointer;transition:border-color .15s,transform .15s}
+#page-lbmk .lbmkc-cli:hover{border-color:var(--ds-border-strong);transform:translateY(-1px)}
+#page-lbmk .lbmkc-farol{position:absolute;left:0;top:0;bottom:0;width:3px}
+#page-lbmk .lbmkc-cli h3{font-size:15px;font-weight:600;margin:0;color:var(--ds-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-lbmk .lbmkc-tag{font-size:11px;border:1px solid var(--ds-border);border-radius:6px;padding:1px 6px;color:var(--ds-text-2);margin-right:4px}
+#page-lbmk .lbmkc-cli-n{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#page-lbmk .lbmkc-cli-n p{margin:0;font-size:12px;color:var(--ds-text-3)}
+#page-lbmk .lbmkc-cli-n b{display:block;font-size:17px;font-weight:600;color:var(--ds-text);font-variant-numeric:tabular-nums}
+#page-lbmk .lbmkc-motivos{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--ds-border);font-size:12.5px;color:var(--ds-text-2)}
+#page-lbmk .lbmkc-voltar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+#page-lbmk .lbmkc-voltar b{font-size:17px;color:var(--ds-text)}
+@media (max-width:1100px){#page-lbmk .lbmkc-meio{grid-template-columns:1fr}#page-lbmk .lbmkc-clis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){#page-lbmk .lbmkc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#page-lbmk .lbmkc-ferr,#page-lbmk .lbmkc-clis{grid-template-columns:1fr}#page-lbmk .lbmkc-tit{font-size:21px}}
 #urgAvisoBox{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);animation:clbAvIn .35s ease}
 #urgAvisoBox.sai{opacity:0;transition:opacity .4s}
 #urgAvisoBox .clb-av-card{border:2px solid var(--ds-danger,#e5484d)}
@@ -7222,7 +7280,7 @@ const LBMK_AGENTES=[
   {nome:'Rô',cargo:'Atendimento',cor:'#25d366',status:'Em breve',faz:'Rascunho de resposta pro direct e WhatsApp do cliente final'},
   {nome:'Cris',cargo:'Gerente de conta',cor:'#d4a94a',status:'Em breve',faz:'Resumo semanal de cada cliente e o que precisa de vocês'},
 ];
-const lbmk={aba:'geral',clientes:[],conteudos:[],planos:LBMK_PLANOS_PADRAO,unsub:[],editando:null,clienteSel:'',mes:new Date(Date.now()-3*3600000).toISOString().slice(0,7)};
+const lbmk={aba:'central',clientes:[],conteudos:[],planos:LBMK_PLANOS_PADRAO,unsub:[],editando:null,clienteSel:'',mes:new Date(Date.now()-3*3600000).toISOString().slice(0,7)};
 const LBMK_ST={lead:'Negociando',ativo:'Ativo',pausado:'Pausado',encerrado:'Encerrado'};
 const LBMK_CST={ideia:'Ideia',producao:'Em produção',aprovado:'Aprovado',publicado:'Publicado'};
 function lbmkIniciar(){
@@ -7239,9 +7297,85 @@ window.lbmk=lbmk;window.lbmkRender=()=>lbmkRender();window.lbValorBR=window.lbVa
 window.__lbmkAba=a=>{lbmk.aba=a;lbmk.editando=null;lbmkRender();};
 function lbmkRender(){
   const abas=document.getElementById('lbmkAbas'),el=document.getElementById('lbmkCorpo');if(!el)return;
-  abas.innerHTML=[['geral','Visão geral'],['clientes','Clientes'],['conteudo','Calendário de conteúdo'],['planos','Planos'],['trafego','Tráfego dos clientes'],['equipe','Equipe de IA']].map(([k,t])=>`<button class="btn btn-sm ${lbmk.aba===k?'btn-gold':'btn-ghost'}" onclick="window.__lbmkAba('${k}')">${t}</button>`).join('');
+  // 15/12/2026: a tela abre na CENTRAL; as seções viram cartões dela e ganham "← Central" no topo
+  const sec=LBMK_SECOES.find(x=>x[0]===lbmk.aba);
+  abas.innerHTML=lbmk.aba==='central'?'':`<div class="lbmkc-voltar"><button class="btn btn-ghost btn-sm" onclick="window.__lbmkAba('central')">← Central</button><b>${esc(sec?.[1]||'')}</b></div>`;
+  if(lbmk.aba==='central')return lbmkCentral(el);
   ({geral:lbmkGeral,clientes:lbmkClientes,conteudo:lbmkConteudo,planos:lbmkPlanos,trafego:lbmkTrafego,equipe:lbmkEquipe})[lbmk.aba](el);
 }
+
+const LBMK_SECOES=[['clientes','Clientes','Cadastro, plano, tom de voz e público de cada negócio','<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'],
+  ['conteudo','Calendário de conteúdo','A Bia monta o mês; vocês aprovam e publicam','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/>'],
+  ['trafego','Tráfego dos clientes','Contas de anúncio, campanhas e alertas da Gabi','<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
+  ['planos','Planos','Start, Pro e Completo: valores e o que entra','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
+  ['equipe','Equipe de IA','Gabi, Bia, Dani, Rô e Cris: o que cada uma faz','<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'],
+  ['geral','Próximos posts','Lista do que sai nos próximos 7 dias','<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>']];
+function lbmkDadosCentral(){
+  const hoje=new Date(Date.now()-3*3600000).toISOString().slice(0,10),em3=new Date(Date.now()-3*3600000+3*86400000).toISOString().slice(0,10),em7=new Date(Date.now()-3*3600000+7*86400000).toISOString().slice(0,10);
+  const mes=hoje.slice(0,7),[a,m,d]=hoje.split('-').map(Number),fracao=d/new Date(Date.UTC(a,m,0)).getUTCDate();
+  const ativos=lbmk.clientes.filter(c=>c.status==='ativo'),leads=lbmk.clientes.filter(c=>c.status==='lead');
+  const mrr=ativos.reduce((t,c)=>t+(Number(c.valor)||Number(lbmk.planos.find(p=>p.id===c.plano)?.valor)||0),0);
+  const doMes=lbmk.conteudos.filter(p=>(p.data||'').startsWith(mes)),pub=doMes.filter(p=>p.status==='publicado').length;
+  const acoes=[];const nomeC=id=>lbmk.clientes.find(c=>c.id===id)?.nome||'—';const dm=s=>s.split('-').reverse().slice(0,2).join('/');
+  const atrasados=lbmk.conteudos.filter(p=>p.data&&p.data<hoje&&p.data.startsWith(mes)&&p.status!=='publicado');
+  const porCli={};atrasados.forEach(p=>{(porCli[p.clienteId]=porCli[p.clienteId]||[]).push(p);});
+  for(const [cid,ps] of Object.entries(porCli))acoes.push({g:'alta',cli:nomeC(cid),tit:`${ps.length} post${ps.length>1?'s':''} atrasado${ps.length>1?'s':''}`,txt:`Era pra ter saído ${ps.slice(0,3).map(p=>dm(p.data)).join(', ')} e ainda não está publicado.`,aba:'conteudo',cid});
+  const semAprov=lbmk.conteudos.filter(p=>p.data>=hoje&&p.data<=em3&&['ideia','producao'].includes(p.status));
+  const porCli2={};semAprov.forEach(p=>{(porCli2[p.clienteId]=porCli2[p.clienteId]||[]).push(p);});
+  for(const [cid,ps] of Object.entries(porCli2))acoes.push({g:'media',cli:nomeC(cid),tit:`${ps.length} post${ps.length>1?'s':''} sem aprovar`,txt:`Sai${ps.length>1?'em':''} até ${dm(ps.map(p=>p.data).sort().pop())}. Revisar legenda e aprovar.`,aba:'conteudo',cid});
+  for(const c of ativos){const meta=Number(c.postsMes)||Number(lbmk.planos.find(p=>p.id===c.plano)?.posts)||0;const n=doMes.filter(p=>p.clienteId===c.id).length;
+    if(meta&&!n)acoes.push({g:'media',cli:c.nome,tit:'Calendário do mês vazio',txt:`O plano tem ${meta} posts por mês e nenhum foi montado. A Bia gera em 1 clique.`,aba:'conteudo',cid:c.id});}
+  for(const c of leads)acoes.push({g:'baixa',cli:c.nome,tit:'Negociando',txt:'Cliente em negociação. Fechar o plano ou marcar como encerrado.',aba:'clientes',editar:c.id});
+  const gabi=lbmk.tr?.gabi?.alertas||[];gabi.forEach(x=>acoes.push({g:x.nivel==='urgente'?'alta':'media',cli:'Tráfego (Gabi)',tit:x.nivel==='urgente'?'Alerta urgente':'Alerta',txt:x.texto,aba:'trafego'}));
+  const ordem={alta:0,media:1,baixa:2};acoes.sort((x,y)=>ordem[x.g]-ordem[y.g]);
+  const cards=lbmk.clientes.filter(c=>c.status!=='encerrado').map(c=>{
+    const pl=lbmk.planos.find(p=>p.id===c.plano);const meta=Number(c.postsMes)||Number(pl?.posts)||0;
+    const ps=doMes.filter(p=>p.clienteId===c.id),pubC=ps.filter(p=>p.status==='publicado').length,atr=ps.filter(p=>p.data<hoje&&p.status!=='publicado').length;
+    const prox=lbmk.conteudos.filter(p=>p.clienteId===c.id&&p.data>=hoje&&p.status!=='publicado').sort((x,y)=>x.data.localeCompare(y.data))[0];
+    const motivos=[];let nota=100;
+    if(c.status==='lead'){motivos.push('Ainda negociando');nota=60;}
+    else if(c.status==='pausado'){motivos.push('Contrato pausado');nota=50;}
+    else{if(atr){motivos.push(`${atr} post(s) atrasado(s)`);nota-=Math.min(50,atr*15);}
+      if(meta&&!ps.length){motivos.push('Calendário do mês não montado');nota-=40;}
+      else if(meta&&pubC<Math.floor(meta*fracao)-1){motivos.push(`Ritmo baixo: ${pubC} de ${meta} publicados`);nota-=20;}}
+    const farol=nota>=80?'var(--ds-pos)':nota>=55?'var(--ds-warn)':'var(--ds-neg)';
+    return {c,pl,meta,ps:ps.length,pubC,atr,prox,motivos,nota,farol,valor:Number(c.valor)||Number(pl?.valor)||0};
+  }).sort((x,y)=>x.nota-y.nota);
+  return {hoje,em7,fracao,ativos,leads,mrr,doMes,pub,acoes,cards,prox7:lbmk.conteudos.filter(p=>p.data>=hoje&&p.data<=em7&&p.status!=='publicado').length};
+}
+function lbmkCentral(el){
+  const D=lbmkDadosCentral();const f=lbmk.filtroCli||'todos';
+  const metaTotal=D.ativos.reduce((t,c)=>t+(Number(c.postsMes)||Number(lbmk.planos.find(p=>p.id===c.plano)?.posts)||0),0);
+  const pctPub=metaTotal?Math.min(100,Math.round(D.pub*100/metaTotal)):0;
+  const cont=k=>({clientes:`${lbmk.clientes.length}`,conteudo:`${D.doMes.length} no mês`,trafego:lbmk.tr?.contas?`${lbmk.tr.contas.length} contas`:'',planos:`${lbmk.planos.length}`,equipe:`${LBMK_AGENTES.length} agentes`,geral:`${D.prox7}`})[k]||'';
+  const altas=D.acoes.filter(a=>a.g==='alta').length;
+  const lista=f==='atencao'?D.cards.filter(x=>x.nota<80):D.cards;
+  window.__lbmkAcoes=D.acoes;
+  el.innerHTML=`<header class="lbmkc-cab"><span class="lbmkc-rot">Central da agência</span>
+    <h1 class="lbmkc-tit">${D.ativos.length} ${D.ativos.length===1?'cliente ativo':'clientes ativos'}, <em>${fmtR(D.mrr)}</em> por mês</h1>
+    <p class="lbmkc-sub">${D.acoes.length?`${D.acoes.length} ${D.acoes.length===1?'ponto pede':'pontos pedem'} a sua atenção agora.`:'Tudo no ritmo. Nada pendente.'}${D.leads.length?` ${D.leads.length} em negociação.`:''}</p></header>
+  <div class="lbmkc-kpis">
+    <div class="lbmkc-card destaque"><div class="lbmkc-k-rot">Receita mensal</div><div class="lbmkc-k-val">${fmtR(D.mrr)}</div><div class="lbmkc-k-sub">soma dos planos ativos</div></div>
+    <div class="lbmkc-card"><div class="lbmkc-k-rot">Clientes</div><div class="lbmkc-k-val">${D.ativos.length}</div><div class="lbmkc-k-sub">${D.leads.length} negociando · ${lbmk.clientes.filter(c=>c.status==='pausado').length} pausados</div></div>
+    <div class="lbmkc-card"><div class="lbmkc-k-rot">Posts publicados no mês</div><div class="lbmkc-k-val">${D.pub}${metaTotal?` <span style="font-size:15px;color:var(--ds-text-3)">de ${metaTotal}</span>`:''}</div><div class="lbmkc-barra"><i style="width:${pctPub}%"></i></div><div class="lbmkc-k-sub">${D.doMes.length} no calendário · mês ${Math.round(D.fracao*100)}% andado</div></div>
+    <div class="lbmkc-card"><div class="lbmkc-k-rot">Próximos 7 dias</div><div class="lbmkc-k-val">${D.prox7}</div><div class="lbmkc-k-sub">posts pra sair</div></div>
+  </div>
+  <div class="lbmkc-meio">
+    <section><h2 class="lbmkc-h2">Ferramentas</h2><div class="lbmkc-ferr">${LBMK_SECOES.map(([k,t,desc,ico])=>`<button type="button" class="lbmkc-f" onclick="window.__lbmkAba('${k}')"><span class="lbmkc-f-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></span><span><b>${t}</b><small>${desc}</small></span><span class="lbmkc-num">${esc(cont(k))}</span></button>`).join('')}</div></section>
+    <aside class="lbmkc-card lbmkc-acoes"><div class="lbmkc-acoes-cab"><h2 class="lbmkc-h2" style="margin:0">Precisa de você agora</h2><span class="lbmkc-selo ${altas?'alta':''}">${D.acoes.length}</span></div>
+      ${D.acoes.length?`<ul>${D.acoes.slice(0,6).map((a,i)=>`<li><span class="lbmkc-ponto ${a.g}"></span><div style="min-width:0;flex:1"><p class="lbmkc-a-cli">${esc(a.cli)}</p><p class="lbmkc-a-tit">${esc(a.tit)}</p><p class="lbmkc-a-txt">${esc(a.txt)}</p></div><button class="btn btn-ghost btn-sm" onclick="window.__lbmkIrAcao(${i})">Abrir</button></li>`).join('')}</ul>${D.acoes.length>6?`<div class="lbmkc-rod">… e mais ${D.acoes.length-6}</div>`:''}`:'<div class="lbmkc-vazio">Nada pendente. Posts em dia e nenhum alerta da Gabi.</div>'}
+      <div class="lbmkc-rod">${lbmk.tr?.gabi?'Inclui os alertas da Gabi (tráfego).':'Alertas da Gabi entram aqui depois de "verificar alertas" no Tráfego (ela também roda sozinha 09h e 15h).'}</div></aside>
+  </div>
+  <section><div class="lbmkc-cli-cab"><h2 class="lbmkc-h2" style="margin:0">Clientes <span>· pior primeiro</span></h2>
+    <div class="lbmkc-filtro" role="group" aria-label="Filtrar clientes"><button class="${f==='todos'?'on':''}" onclick="lbmk.filtroCli='todos';lbmkRender()">Todos</button><button class="${f==='atencao'?'on':''}" onclick="lbmk.filtroCli='atencao';lbmkRender()">Precisam de atenção</button></div></div>
+    <div class="lbmkc-clis">${lista.map(x=>`<div class="lbmkc-card lbmkc-cli" onclick="window.__lbmkVerCli('${x.c.id}')"><span class="lbmkc-farol" style="background:${x.farol}"></span>
+      <h3>${esc(x.c.nome)}</h3><div style="margin-top:5px">${x.c.segmento?`<span class="lbmkc-tag">${esc(x.c.segmento)}</span>`:''}<span class="lbmkc-tag">${esc(x.pl?.nome||'sem plano')}</span><span class="lbmkc-tag">${LBMK_ST[x.c.status]||x.c.status}</span></div>
+      <div class="lbmkc-cli-n"><div><p>Posts no mês</p><b>${x.pubC}${x.meta?` / ${x.meta}`:''}</b></div><div><p>Plano</p><b>${fmtR(x.valor)}</b></div></div>
+      <p style="margin:10px 0 0;font-size:12px;color:var(--ds-text-3)">${x.prox?`Próximo post: ${x.prox.data.split('-').reverse().slice(0,2).join('/')} · ${esc(x.prox.tema||'')}`:'Sem post agendado'}</p>
+      ${x.motivos.length?`<ul class="lbmkc-motivos">${x.motivos.slice(0,2).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>`).join('')||'<div class="lbmkc-vazio">Nenhum cliente ainda. Cadastre em "Clientes".</div>'}</div></section>`;
+}
+window.__lbmkIrAcao=i=>{const a=(window.__lbmkAcoes||[])[i];if(!a)return;if(a.cid)lbmk.clienteSel=a.cid;lbmk.aba=a.aba;lbmk.editando=a.editar?{...lbmk.clientes.find(c=>c.id===a.editar)}:null;lbmkRender();};
+window.__lbmkVerCli=id=>{lbmk.clienteSel=id;lbmk.aba='conteudo';lbmk.editando=null;lbmkRender();};
 const lbmkCard=(rot,val,sub,cor)=>`<div class="cv-card" style="border-color:${cor||'var(--border)'}"><div class="cv-sub">${rot}</div><div class="cv-letra" style="font-size:24px;color:${cor||'inherit'}">${val}</div><div class="cv-sub">${sub||''}</div></div>`;
 function lbmkGeral(el){
   const ativos=lbmk.clientes.filter(c=>c.status==='ativo');const mrr=ativos.reduce((t,c)=>t+(Number(c.valor)||0),0);
