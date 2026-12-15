@@ -7314,7 +7314,7 @@ function lbmkDadosCentral(){
   const hoje=new Date(Date.now()-3*3600000).toISOString().slice(0,10),em3=new Date(Date.now()-3*3600000+3*86400000).toISOString().slice(0,10),em7=new Date(Date.now()-3*3600000+7*86400000).toISOString().slice(0,10);
   const mes=hoje.slice(0,7),[a,m,d]=hoje.split('-').map(Number),fracao=d/new Date(Date.UTC(a,m,0)).getUTCDate();
   const ativos=lbmk.clientes.filter(c=>c.status==='ativo'),leads=lbmk.clientes.filter(c=>c.status==='lead');
-  const mrr=ativos.reduce((t,c)=>t+(Number(c.valor)||Number(lbmk.planos.find(p=>p.id===c.plano)?.valor)||0),0);
+  const mrr=ativos.reduce((t,c)=>t+(Number(c.valor)||0),0); // só o valor gravado no cliente (Topetes e a própria LB = sem cobrança)
   const doMes=lbmk.conteudos.filter(p=>(p.data||'').startsWith(mes)),pub=doMes.filter(p=>p.status==='publicado').length;
   const acoes=[];const nomeC=id=>lbmk.clientes.find(c=>c.id===id)?.nome||'—';const dm=s=>s.split('-').reverse().slice(0,2).join('/');
   const atrasados=lbmk.conteudos.filter(p=>p.data&&p.data<hoje&&p.data.startsWith(mes)&&p.status!=='publicado');
@@ -7339,7 +7339,7 @@ function lbmkDadosCentral(){
       if(meta&&!ps.length){motivos.push('Calendário do mês não montado');nota-=40;}
       else if(meta&&pubC<Math.floor(meta*fracao)-1){motivos.push(`Ritmo baixo: ${pubC} de ${meta} publicados`);nota-=20;}}
     const farol=nota>=80?'var(--ds-pos)':nota>=55?'var(--ds-warn)':'var(--ds-neg)';
-    return {c,pl,meta,ps:ps.length,pubC,atr,prox,motivos,nota,farol,valor:Number(c.valor)||Number(pl?.valor)||0};
+    return {c,pl,meta,ps:ps.length,pubC,atr,prox,motivos,nota,farol,valor:Number(c.valor)||0};
   }).sort((x,y)=>x.nota-y.nota);
   return {hoje,em7,fracao,ativos,leads,mrr,doMes,pub,acoes,cards,prox7:lbmk.conteudos.filter(p=>p.data>=hoje&&p.data<=em7&&p.status!=='publicado').length};
 }
@@ -7370,7 +7370,7 @@ function lbmkCentral(el){
     <div class="lbmkc-filtro" role="group" aria-label="Filtrar clientes"><button class="${f==='todos'?'on':''}" onclick="lbmk.filtroCli='todos';lbmkRender()">Todos</button><button class="${f==='atencao'?'on':''}" onclick="lbmk.filtroCli='atencao';lbmkRender()">Precisam de atenção</button></div></div>
     <div class="lbmkc-clis">${lista.map(x=>`<div class="lbmkc-card lbmkc-cli" onclick="window.__lbmkVerCli('${x.c.id}')"><span class="lbmkc-farol" style="background:${x.farol}"></span>
       <h3>${esc(x.c.nome)}</h3><div style="margin-top:5px">${x.c.segmento?`<span class="lbmkc-tag">${esc(x.c.segmento)}</span>`:''}<span class="lbmkc-tag">${esc(x.pl?.nome||'sem plano')}</span><span class="lbmkc-tag">${LBMK_ST[x.c.status]||x.c.status}</span></div>
-      <div class="lbmkc-cli-n"><div><p>Posts no mês</p><b>${x.pubC}${x.meta?` / ${x.meta}`:''}</b></div><div><p>Plano</p><b>${fmtR(x.valor)}</b></div></div>
+      <div class="lbmkc-cli-n"><div><p>Posts no mês</p><b>${x.pubC}${x.meta?` / ${x.meta}`:''}</b></div><div><p>Valor por mês</p><b>${x.valor?fmtR(x.valor):'sem cobrança'}</b></div></div>
       <p style="margin:10px 0 0;font-size:12px;color:var(--ds-text-3)">${x.prox?`Próximo post: ${x.prox.data.split('-').reverse().slice(0,2).join('/')} · ${esc(x.prox.tema||'')}`:'Sem post agendado'}</p>
       ${x.motivos.length?`<ul class="lbmkc-motivos">${x.motivos.slice(0,2).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>`).join('')||'<div class="lbmkc-vazio">Nenhum cliente ainda. Cadastre em "Clientes".</div>'}</div></section>`;
 }
