@@ -1787,6 +1787,10 @@ html[data-theme="light"] #page-dre details{border-color:var(--fx-borda)}
 @supports(padding:env(safe-area-inset-top)){.sidebar{padding-top:max(24px,env(safe-area-inset-top))}}
 #clbAvisoBox{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);animation:clbAvIn .35s ease}
 #clbAvisoBox.sai{opacity:0;transition:opacity .4s}
+#urgAvisoBox{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);animation:clbAvIn .35s ease}
+#urgAvisoBox.sai{opacity:0;transition:opacity .4s}
+#urgAvisoBox .clb-av-card{border:2px solid var(--ds-danger,#e5484d)}
+#urgAvisoBox .clb-av-card li{border-left-color:var(--ds-danger,#e5484d)}
 .clb-av-card{position:relative;overflow:hidden;width:min(440px,calc(100vw - 32px));background:var(--bg-soft);border:1px solid #c9a14a;border-radius:22px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 6px rgba(201,161,74,.12);color:#f3f3f3;text-align:center;animation:clbAvPop .45s cubic-bezier(.2,1.4,.4,1)}
 .clb-av-ico{font-size:38px;line-height:1;margin-bottom:6px}
 .clb-av-tit{font-family:Oswald,sans-serif;font-size:22px;color:#e6c26e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
@@ -4671,7 +4675,7 @@ function tfCardHtml(t){
   const prazoSt=tfStatusPrazo(t.prazo);
   const prazoHtml=t.prazo&&t.coluna!=='feito'?`<span class="kb-badge kb-prazo ${prazoSt.cls}">${prazoSt.label||tfFmtPrazoCurto(t.prazo)}</span>`:'';
   const cliHtml=t.clienteNome?`<button class="kb-badge kb-cliente tf-cli-link" title="Abrir a ficha do cliente" onclick="event.stopPropagation();window.__client360('${t.clienteId}')">${esc(t.clienteNome)}</button>`:'';
-  const prioHtml=t.prioridade==='alta'?'<span class="kb-badge kb-prio-alta">Alta</span>':'';
+  const prioHtml=t.urgente&&t.coluna!=='feito'?'<span class="kb-badge kb-prio-alta">🔴 Urgente</span>':t.prioridade==='alta'?'<span class="kb-badge kb-prio-alta">Alta</span>':'';
   const tipo=TF_TIPOS[t.tipo];
   const tipoHtml=tipo?`<span class="tf-tipo-chip" style="--c:${tipo.cor}"><i></i>${tipo.label}</span>`:'';
   const mostraResp=t.responsavelEmail&&t.responsavelEmail!==currentEmail;
@@ -5993,6 +5997,32 @@ async function clbAvisoDoDia(forcar){try{if(!window.__clb.rotinas)await clbCarre
   const bt=box.querySelector('#clbAvTar');if(bt)bt.onclick=()=>{fechar();document.querySelector('.nav-item[data-page="tarefas"]')?.click();};
 }catch(e){console.warn('[calendário → aviso]',e);}}
 window.__clbAvisoDoDia=clbAvisoDoDia;
+/* 15/12/2026 (Lincoln: "todos os pedidos de produtos tem que virar tarefa pra Lídia e aparecer o alerta de urgência pra ela"):
+   tarefa com urgente:true (pedido da cliente pelo link/Central) → alerta vermelho NA HORA (ao abrir o sistema e quando chega pedido novo,
+   com bipe) e volta a cada 30 min enquanto tiver pedido aberto. Só pra quem é a responsável da tarefa (hoje a Lídia). */
+(function(){let vistos=null,ultimo=0,abertas=[];
+  function bipe(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.2);o.connect(g);g.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2);});}catch(e){}}
+  function mostrar(novos){if(!abertas.length)return;document.getElementById('urgAvisoBox')?.remove();
+    const box=document.createElement('div');box.id='urgAvisoBox';
+    box.innerHTML=`<div class="clb-av-card" role="alertdialog" aria-label="Pedido urgente de cliente"><div class="clb-av-ico">🔴</div><div class="clb-av-tit">${novos?'Pedido novo de cliente':'Pedidos de cliente esperando'}</div>
+      <div class="clb-av-sub" style="margin:4px 0 10px">Urgente · ${abertas.length} aberto${abertas.length>1?'s':''}</div>
+      <ul>${abertas.slice(0,6).map(t=>`<li>${esc(t.titulo||'')}</li>`).join('')}${abertas.length>6?`<li>… e mais ${abertas.length-6}</li>`:''}</ul>
+      <div class="clb-av-btns"><button class="btn btn-gold" id="urgAvTar">Abrir minhas tarefas</button><button class="btn" id="urgAvOk">Depois</button></div></div>`;
+    document.body.appendChild(box);const fechar=()=>{box.classList.add('sai');setTimeout(()=>box.remove(),400);};
+    box.querySelector('#urgAvOk').onclick=fechar;
+    box.querySelector('#urgAvTar').onclick=()=>{fechar();document.querySelector('.nav-item[data-page="tarefas"]')?.click();};
+    ultimo=Date.now();bipe();}
+  function iniciar(){
+    onSnapshot(query(collection(db,'tarefas'),where('responsavelEmail','==',currentEmail),where('urgente','==',true)),sn=>{
+      abertas=sn.docs.map(d=>({id:d.id,...d.data()})).filter(t=>t.coluna!=='feito');
+      if(vistos===null){vistos=new Set(abertas.map(t=>t.id));if(abertas.length)setTimeout(()=>mostrar(false),9000);return;}
+      const novos=abertas.filter(t=>!vistos.has(t.id));novos.forEach(t=>vistos.add(t.id));
+      if(novos.length)mostrar(true);else if(!abertas.length)document.getElementById('urgAvisoBox')?.remove();
+    },e=>console.warn('[pedido urgente]',e));
+    setInterval(()=>{if(abertas.length&&Date.now()-ultimo>30*60000&&!document.getElementById('urgAvisoBox'))mostrar(false);},60000);}
+  window.__urgMostrar=()=>mostrar(false);
+  const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor'))iniciar();}},3000);
+})();
 setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor'))setTimeout(()=>clbAvisoDoDia(),2500);}},3000);},5000);
 async function jrSincInicial(){try{await jrCarregarLeads();const sn=await getDocs(collection(db,'jornadas'));const lista=sn.docs.map(d=>({id:d.id,...d.data()}));if(jr.lista.length===0)jr.lista=lista;await jrArrumar(lista);await jrSincTarefas(lista);}catch(e){console.warn('[jornada → tarefas] inicial',e);}}
 setTimeout(()=>{const t=setInterval(()=>{if(typeof currentEmail!=='undefined'&&currentEmail&&(clientesCache||[]).length){clearInterval(t);if(!PORTAL_CLIENTES?.[currentEmail]&&!document.body.classList.contains('modo-revisor')&&currentEmail!=='felipesoares@potencialmidia.com')jrSincInicial();}},3000);},2000);
