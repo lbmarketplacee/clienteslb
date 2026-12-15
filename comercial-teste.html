@@ -1173,12 +1173,14 @@ function novoLead() {
 
 // ---------- regras de etapa (iguais ao CRM do sistema) ----------
 // 01/12/2026 (Lincoln): lead novo entra SEM dono; quem passar pra Em contato ou Agendado vira o dono (dono = {email, nome}; null = não define)
-function mudancaEtapa(l, stage, atividades, dono = { email: S.email, nome: S.nome }) {
+// 15/12/2026 (Lincoln: "lead com o meu nome agendado com o Guilherme"): `por` = quem fez. Reunião que o CLIENTE marcou sozinho
+// pela página do Google (sincronizarAgenda) fica no nome do cliente — antes ficava no nome de quem abriu o CRM na hora.
+function mudancaEtapa(l, stage, atividades, dono = { email: S.email, nome: S.nome }, por = S.nome) {
   const de = l.stage || 'novo', h = hoje(), agora = Date.now();
-  const lista = atividades || [...(l.atividades || [])]; lista.push({ tipo: 'etapa', de, para: stage, quando: agora, por: S.nome });
+  const lista = atividades || [...(l.atividades || [])]; lista.push({ tipo: 'etapa', de, para: stage, quando: agora, por });
   const p = { stage, atividades: lista, atualizadoEm: h, etapaMax: Math.max(M.etapaMax(l), M.ORDEM.indexOf(stage)) };
-  if (!l.donoEmail && dono?.email && ['contato', 'agendado'].includes(stage)) { p.donoEmail = low(dono.email); p.donoNome = dono.nome || ''; p.donoInicial = low(dono.email); p.assumidoEm = agora; lista.push({ tipo: 'nota', quando: agora, por: S.nome, nota: `Lead ficou com ${dono.nome || dono.email}` }); }
-  if (stage === 'agendado' && !l.agendadoEm) { p.agendadoEm = h; p.agendadoPor = S.nome; }
+  if (!l.donoEmail && dono?.email && ['contato', 'agendado'].includes(stage)) { p.donoEmail = low(dono.email); p.donoNome = dono.nome || ''; p.donoInicial = low(dono.email); p.assumidoEm = agora; lista.push({ tipo: 'nota', quando: agora, por, nota: `Lead ficou com ${dono.nome || dono.email}` }); }
+  if (stage === 'agendado' && !l.agendadoEm) { p.agendadoEm = h; p.agendadoPor = por; }
   if (stage === 'compareceu' && !l.compareceuEm) p.compareceuEm = h;
   if (stage === 'fechado' && de !== 'fechado') { p.fechadoEm = h; p.fechadoPor = l.donoNome || S.nome; }
   if (stage === 'fechado' || stage === 'perdido') { p.proximoContato = ''; p.cadencia = null; }
@@ -1485,7 +1487,7 @@ async function sincronizarAgenda() {
       if (r?.inicio && M.ms(r.inicio) > Date.now() && r.eventoId !== e.id) continue; // já tem outra reunião futura marcada pelo sistema
       const cl = closersDoEvento(e); const rod = autoAgendou(e, l); const com = rod ? closerRodizio(e, ini) : (cl.find((x) => x !== 'lincoln@lbmarketplace.com.br') || donoDaReuniao(l));
       const donoAg = com && (gestor() || low(com) === S.email) ? { email: com, nome: CLOSERS.find((c) => c[0] === com)?.[1] || TIME.find((x) => x.email === com)?.nome || '' } : null;
-      const p = ['novo', 'contato'].includes(l.stage || 'novo') ? mudancaEtapa(l, 'agendado', null, donoAg) : { atividades: [...(l.atividades || [])] };
+      const p = ['novo', 'contato'].includes(l.stage || 'novo') ? mudancaEtapa(l, 'agendado', null, donoAg, l.nome || 'Cliente') : { atividades: [...(l.atividades || [])] };
       p.atividades.push({ tipo: 'nota', quando: Date.now(), por: 'Agenda', nota: `Reunião na agenda: ${new Date(ini).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` });
       p.reuniaoMarcada = { inicio: new Date(ini).toISOString(), fim: e.end?.dateTime ? new Date(e.end.dateTime).toISOString() : new Date(ini + 30 * 60000).toISOString(), eventoId: e.id, meet: e.hangoutLink || '', com, comNome: CLOSERS.find((c) => c[0] === com)?.[1] || '', por: 'Agenda Google', em: r?.em || Date.now(), origem: 'agenda' , ...(rod ? { rodizio: true } : {}) };
       if (!l.primeiraRespostaEm) p.primeiraRespostaEm = Date.now();
