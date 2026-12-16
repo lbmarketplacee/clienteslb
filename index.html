@@ -6530,22 +6530,22 @@ function ljAjHtml(){const l=ljAjLinha();if(!l)return'';const s=l.sh;const vars=s
 // est = {id da variação da Shopee (ou '0' sem variação): quantidade}. Casa a variação do TikTok/ML pela cor/tamanho (ljCasaVar).
 async function ljEstoqueOutros(c,l,est,nota){
   const s=l.sh;const vars=s.temVariacao?(s.variacoes||[]):[];const ids=Object.keys(est);if(!ids.length)return;
-  const qtd=vals=>{if(!s.temVariacao)return est['0'];const v=ljCasaVar(vars,vals);return v&&est[String(v.id)]!=null?est[String(v.id)]:null;};
+  const qtd=vals=>{if(!s.temVariacao)return est['0'];const v=ljCasaVar(vars,vals);if(!v)return undefined;return est[String(v.id)]!=null?est[String(v.id)]:null;}; // undefined = não casou; null = casou mas não mudou
   if(l.tt){try{
-      const pr=await mig3Api(c,'produto_ler',{id:l.tt.id});const skus=pr.produto?.skus||[];const mud=[];
-      for(const k of skus){const n=skus.length===1&&!s.temVariacao?est['0']:qtd((k.sales_attributes||[]).map(a=>a.value_name));const arm=k.inventory?.[0]?.warehouse_id;
+      const pr=await mig3Api(c,'produto_ler',{id:l.tt.id});const skus=pr.produto?.skus||[];const mud=[];let casou=0;
+      for(const k of skus){const n=skus.length===1&&!s.temVariacao?est['0']:qtd((k.sales_attributes||[]).map(a=>a.value_name));if(n!==undefined)casou++;const arm=k.inventory?.[0]?.warehouse_id;
         if(n!=null&&arm)mud.push({id:k.id,quantidade:n,armazem:arm});}
       if(!pr.ok)nota(false,'TikTok estoque: '+(pr.erro||'não li o produto'));
       else if(mud.length){const r=await mig3Api(c,'produto_estoque',{id:l.tt.id,skus:mud});nota(r.ok,`TikTok estoque: ${r.ok?`${mud.length} SKU(s)`:r.erro}`);}
-      else nota(false,'TikTok estoque: não achei as mesmas variações no TikTok (ficou como estava)');
+      else if(!casou)nota(false,'TikTok estoque: não achei as mesmas variações no TikTok (ficou como estava)');
     }catch(e){nota(false,'TikTok estoque: '+e.message);}}
   if(l.ml){try{
       const token=await mlGarantirTokenValido(c);let ok=0;const erros=[],sem=[];
       for(const id of l.ml.ids){const it=(await dirMl('ler_api',{access_token:token,caminho:`/items/${id}?include_attributes=all`},true))?.data;if(!it){erros.push(id+': não li');continue;}
         if(it.variations?.length){const ev={};for(const vr of it.variations){const n=qtd((vr.attribute_combinations||[]).map(a=>a.value_name));if(n!=null)ev[vr.id]=n;}
-          if(!Object.keys(ev).length){sem.push(id);continue;}const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{estoqueVariacoes:ev}},true);if(r.ok)ok++;else erros.push(r.erro);continue;}
+          if(!Object.keys(ev).length){if(it.variations.every(vr=>qtd((vr.attribute_combinations||[]).map(a=>a.value_name))===undefined))sem.push(id);continue;}const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{estoqueVariacoes:ev}},true);if(r.ok)ok++;else erros.push(r.erro);continue;}
         const n=s.temVariacao?qtd((it.attributes||[]).filter(a=>/COLOR|SIZE|MODEL|VOLTAGE|FLAVOR|PATTERN/i.test(a.id)).map(a=>a.value_name)):est['0'];
-        if(n==null){sem.push(id);continue;}const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{available_quantity:n}},true);if(r.ok)ok++;else erros.push(r.erro);}
+        if(n===undefined){sem.push(id);continue;}if(n==null)continue;const r=await dirMl('ml_atualizar_item',{access_token:token,item_id:id,mudancas:{available_quantity:n}},true);if(r.ok)ok++;else erros.push(r.erro);}
       if(ok||erros.length)nota(!erros.length,`Mercado Livre estoque: ${ok} anúncio(s)${erros.length?` (${erros[0]})`:''}`);
       if(sem.length)nota(false,`Mercado Livre estoque: ${sem.length} anúncio(s) sem variação correspondente na Shopee (ficaram como estavam)`);
     }catch(e){nota(false,'Mercado Livre estoque: '+e.message);}}
