@@ -15583,6 +15583,11 @@ async function sheinApi(c,acao,extra={}){const r=await fetch(SHEIN_API,{method:'
 // mesmo cálculo de lib/shein-produto.js: comissão 20% + 7% de folga descontados do preço, termina em ,99
 const sheinPreco=liq=>{const b=Number(liq)/(1-0.20-0.07);if(!(b>0))return null;return Math.floor(b)+0.99>=b?Math.floor(b)+0.99:Math.floor(b)+1.99;};
 const sheinSem=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9/ ]+/g,' ').replace(/\s+/g,' ').trim();
+// categoria da SHEIN com palavra que o título não justifica (16/12/2026) — [palavra na categoria, o que o título precisa ter]
+const SHEIN_CAT_TORTA=[[/espartilho|corpete|bustie/,/espartilho|corpete|bustie|corselet/],[/terno/,/terno|blazer|alfaiat|social/],[/esportiv|fitness/,/esport|fitness|academia|treino|legging|suplex/],
+  [/plus size/,/plus|g1|g2|g3|g4|exg|xgg|gordinha/],[/roupa interior|lingerie|modelador|cinta/,/lingerie|calcinha|sutia|cueca|intim|modelador|cinta/],[/pijama|dormir|camisola/,/pijama|camisola|dormir/],
+  [/praia|banho|biquini/,/praia|biquini|maio|banho/],[/infantil|bebe|menina|menino/,/infantil|bebe|menina|menino|kids/]];
+const sheinCatTorta=(cat,titulo)=>{const c=sheinSem(String(cat||'').split(' > ').slice(-2).join(' ')),t=sheinSem(titulo);return SHEIN_CAT_TORTA.some(([na,precisa])=>na.test(c)&&!precisa.test(t));};
 function sheinAcharValor(valores,nome){const a=sheinSem(nome);if(!a)return null;const l=(valores||[]).map(v=>({id:v.id,n:sheinSem(v.nome)}));
   return (l.find(v=>v.n===a)||l.find(v=>v.n.replace(/ /g,'')===a.replace(/ /g,''))||{}).id||null;}
 // foto pra SHEIN: quadrada 1200×1200 fundo branco (vale pra principal, detalhe e quadrada: 1:1 de 900 a 2200 px) ou 80×80 recortada (miniatura de cor)
@@ -15770,6 +15775,13 @@ const pxCriar={
     // sugestão com gênero trocado (colete feminino → "Colete Masculino", AQUARIOS 13/11/2026) = sem sugestão
     if(prep.categoria){const fem=/feminin|mulher/i.test(P.titulo),masc=/masculin|homem/i.test(P.titulo),nc=String(prep.categoria.nome||'');
       if((fem&&!masc&&/masculin|homem/i.test(nc))||(masc&&!fem&&/feminin|mulher/i.test(nc)))prep={...prep,categoria:null,generoTrocado:nc};}
+    // sugestão "torta" (16/12/2026, Moça Bonnita: conjunto de saia → "Conjunto de espartilho"/"terno feminino"/"esportivo plus size"):
+    // categoria com palavra que o título não tem → tenta a próxima sugestão; conjunto sem nenhuma boa → "Conjuntos femininos"
+    if(prep.categoria&&sheinCatTorta(prep.categoria.nome,P.titulo)){const torta=prep.categoria.nome.split(' > ').pop();
+      const boa=(prep.sugeridas||[]).find(f=>!sheinCatTorta(f.nome,P.titulo));let id=boa?.id;
+      if(!id&&/^conjunto/i.test(sheinSem(P.titulo))){const fl=await sheinApi(c,'preparar',{folhas:1});id=(fl.folhas||[]).find(f=>sheinSem(String(f.nome).split(' > ').pop())==='conjuntos femininos')?.id;}
+      if(id){const p2=await sheinApi(c,'preparar',{categoryId:id});if(p2.ok&&p2.categoria){prep=p2;linha(`SHEIN: categoria "${torta}" não combina — usando "${p2.categoria.nome.split(' > ').pop()}"`);}}
+      else prep={...prep,categoria:null,generoTrocado:prep.categoria.nome};}
     if(!prep.categoria){const reserva=(String(ctx.sheinCategoria||'').match(/#(\d+)\s*$/)||[])[1];
       if(!reserva)throw new Error(prep.generoTrocado?`a SHEIN sugeriu "${prep.generoTrocado}" (gênero errado) — escolha a "Categoria de reserva" no quadro da SHEIN`:'a SHEIN não sugeriu categoria — escolha a "Categoria de reserva" no quadro da SHEIN');
       prep=await sheinApi(c,'preparar',{categoryId:reserva});if(!prep.ok||!prep.categoria)throw new Error(prep.erro||'categoria de reserva inválida');}
