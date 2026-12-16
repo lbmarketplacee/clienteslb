@@ -13343,6 +13343,7 @@ window.__dirShPublicar=async()=>{
       if(e.ok||!/item_status_invalid|item status is invalid/i.test(JSON.stringify(e.erro||'')))break;
       await new Promise(r=>setTimeout(r,25000));}
     if(!e.ok)throw new Error('desconto: '+(typeof e.erro==='string'?e.erro:JSON.stringify(e.erro)));
+    const ponteTxt=e.ponte?(e.ponte.ok?` · o desconto fixo ainda não começou: até lá vale o desconto "${e.ponte.nome||e.ponte.discount_id}"`:` · <span style="color:var(--red)">atenção: ${esc(e.ponte.erro||'')} (sai a preço cheio até lá)</span>`):'';
     // Shopee Ads no padrão LB: individual, meta de ROAS 20, orçamento e prazo ilimitados (app Ads é separado do ERP)
     let adsTxt='';
     if(c.shopeeAdsShopId){
@@ -13352,8 +13353,8 @@ window.__dirShPublicar=async()=>{
         adsTxt=a.ok?` · no Shopee Ads (ROAS 20, ilimitado), campanha ${a.campaign_id}`:` · <span style="color:var(--red)">Ads não criado: ${esc(a.erro||'')}</span>`;
       }catch(e){adsTxt=` · <span style="color:var(--red)">Ads não criado: ${esc(e.message)}</span>`;}
     }else adsTxt=' · <span style="color:var(--red)">loja sem o app de Ads conectado — Ads não criado</span>';
-    await log(c.id,c.nome,'anúncio publicado na Shopee',`Item ${it.itemId} publicado e no desconto fixo ${descId} a ${fmtR(it.venda)}${adsTxt.replace(/<[^>]+>/g,'')}.`);
-    st.innerHTML=`<div class="cob-box"><b>Shopee no ar ✓</b><span>Item ${it.itemId} publicado e no desconto fixo a ${fmtR(it.venda)}${adsTxt}.</span></div>`;
+    await log(c.id,c.nome,'anúncio publicado na Shopee',`Item ${it.itemId} publicado e no desconto fixo ${descId} a ${fmtR(it.venda)}${ponteTxt.replace(/<[^>]+>/g,'')}${adsTxt.replace(/<[^>]+>/g,'')}.`);
+    st.innerHTML=`<div class="cob-box"><b>Shopee no ar ✓</b><span>Item ${it.itemId} publicado e no desconto fixo a ${fmtR(it.venda)}${ponteTxt}${adsTxt}.</span></div>`;
     if((window.__dirUltimo?.plataformas||[]).includes('ml'))await window.__cpCriarMl(true);
     else{if((window.__dirUltimo?.plataformas||[]).includes('tiktok'))await window.__cpCriarTt(true);if((window.__dirUltimo?.plataformas||[]).includes('shein'))await window.__cpCriarSh(true);}
   }catch(e){st.innerHTML=`<span style="color:var(--red)">Não deu certo: ${esc(e.message)}</span>`;}
