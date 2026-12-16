@@ -1370,6 +1370,32 @@ html body .sub-bar .btn span[id$="ErrosContador"]{display:inline-block;margin-le
 .cup-acoes .btn{margin-right:6px}
 .cup-ico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--ds-text-3);cursor:pointer}
 .cup-ico:hover{background:var(--ds-hover);color:var(--ds-text);border-color:var(--ds-border)}
+/* Varredura da Central (16/12/2026): faixa de explicação de cada aba vira uma linha discreta (sem caixa colorida e emoji);
+   GMV / Ads — Saldo viram lista compacta; Erros em tabela */
+html body .sub-cab{background:transparent!important;border:none!important;padding:0!important;margin:-6px 0 16px!important;border-radius:0!important}
+html body .sub-cab .sub-cab-ico{display:none!important}
+html body .sub-cab>div>b{display:none}
+html body .sub-cab .sub-cab-desc{font-size:12.5px!important;color:var(--ds-text-3)!important;margin:0!important;max-width:880px}
+html body .sub-cab .sub-cab-desc b{color:var(--ds-text-2)!important;font-weight:600}
+.mk-ajuda{font-size:12.5px;color:var(--ds-text-3);margin:0;max-width:880px}
+html body .sgmv-list{gap:0!important;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);overflow:hidden}
+html body .sgmv-card{border:none!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;padding:10px 16px!important;gap:14px!important;box-shadow:none!important;background:transparent!important}
+html body .sgmv-card:last-child{border-bottom:none!important}
+html body .sgmv-card:hover{background:var(--ds-hover)!important}
+html body .sgmv-card.conectado,html body .sgmv-card.pendente{border-left:none!important}
+html body .sgmv-ico{width:28px!important;height:28px!important;border-radius:8px!important;font-size:12px!important}
+html body .sgmv-nome{font-size:13.5px!important;font-weight:600!important;margin:0!important}
+html body .sgmv-sub{font-size:11.5px!important;color:var(--ds-text-3)!important}
+html body .sgmv-valor .num{font-size:16px!important;font-family:inherit!important;font-weight:600!important}
+html body .sgmv-valor .lbl{font-size:11px!important;text-transform:none!important;letter-spacing:0!important;color:var(--ds-text-3)!important}
+html body .sgmv-status-pill{font-size:11px!important;text-transform:none!important;letter-spacing:0!important;border-radius:999px!important;font-weight:600!important}
+.err-linha{display:grid;grid-template-columns:minmax(150px,1fr) minmax(140px,.9fr) minmax(240px,2.4fr) 120px;gap:14px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--ds-border)}
+.err-linha:last-child{border-bottom:none}
+.err-linha:not(.cup-cab):hover{background:var(--ds-hover)}
+.err-onde{font-size:12.5px;color:var(--ds-text-2)}
+.err-msg{font-size:12.5px;color:var(--ds-neg);line-height:1.45;word-break:break-word}
+.err-qdo{font-size:12px;color:var(--ds-text-3);text-align:right;white-space:nowrap}
+@media (max-width:900px){.err-linha{grid-template-columns:1fr auto}.err-onde,.err-msg{grid-column:1/-1}.err-linha.cup-cab{display:none}}
 @media (max-width:900px){.cup-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cup-cab{display:none}.cup-linha{grid-template-columns:1fr auto;gap:8px}.cup-nome,.cup-venc{grid-column:1/-1}.cup-acoes{grid-column:1/-1;justify-content:flex-start}}
 
 /* ===== Caixa da Loja (Financeiro) — tema dourado/verde ===== */
@@ -2904,11 +2930,6 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
           </div>
 
           <div class="shopee-subpanel" data-shopeesubpanel="descontos" style="display:none">
-          <div class="toolbar">
-            <p style="font-size:12.5px;color:var(--text-dim);margin:0">Vencimento do desconto fixo de cada cliente. Use <b>🔍 Descontos da loja</b> pra buscar direto na Shopee, marcar qual é o fixo (📌) e <b>🔁 Duplicar</b> quando estiver acabando.</p>
-            <div class="spacer"></div>
-            <button class="btn btn-gold btn-sm" id="descontoSincronizarTodosBtn" onclick="window.__descontoSincronizarTodos()">Sincronizar Todos</button>
-          </div>
           <div class="cm-lista-simples" id="cmDescontosShopeeLista"></div>
           </div>
 
@@ -2935,7 +2956,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 
           <div class="shopee-subpanel" data-shopeesubpanel="erros" style="display:none">
           <div class="toolbar">
-            <p style="font-size:12.5px;color:var(--text-dim);margin:0">Erros das últimas atualizações em massa (Saldo Ads, GMV) + tudo que o robô da Oferta Relâmpago não conseguiu criar sozinho — fica registrado aqui até você limpar.</p>
+            <p class="mk-ajuda">O que os robôs e as atualizações em massa não conseguiram fazer sozinhos. Fica aqui até você limpar.</p>
             <div class="spacer"></div>
             <button class="btn btn-ghost btn-sm" id="shopeeErrosLimparBtn">Limpar</button>
           </div>
@@ -2980,7 +3001,6 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
           </div>
 
           <div class="ml-subpanel" data-mlsubpanel="descontos" style="display:none">
-          <p style="font-size:12.5px;color:var(--text-dim);margin:0 0 12px">Vencimento do desconto fixo de cada cliente no Mercado Livre.</p>
           <div class="cm-lista-simples" id="cmDescontosMlLista"></div>
           </div>
 
@@ -3169,10 +3189,6 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 
           <div class="tiktok-subpanel" data-tiktoksubpanel="descontos" style="display:none">
           <div class="sub-cab" style="--acc-bg:rgba(var(--tint),0.071);--acc-bd:rgba(var(--tint),0.251)"><span class="sub-cab-ico">🏷️</span><div><b>Desconto fixo do TikTok</b><div class="sub-cab-desc">Lido direto da TikTok: o vencimento é <b>sincronizado sozinho</b> e o robô <b>renova por duplicação</b> (mesmos produtos e preços, até 340 dias) quando faltarem 30 dias. <b>🔄 Sincronizar</b> confere agora; <b>🔎 Simular renovação</b> mostra o que seria criado, sem criar nada.</div></div></div>
-          <div class="toolbar">
-            <div class="spacer"></div>
-            <button class="btn btn-gold btn-sm" id="ttDescontoSincTodosBtn" onclick="window.__tiktokDescontoSincronizarTodos()">Sincronizar Todos</button>
-          </div>
           <div class="cm-lista-simples" id="cmDescontosTiktokLista"></div>
           </div>
 
@@ -8990,12 +9006,7 @@ function shopeeErrosRenderizar(){
   const contador=document.getElementById('shopeeErrosContador');
   if(contador){contador.style.display=todos.length?'':'none';contador.textContent=todos.length;}
   if(!todos.length){el.innerHTML='<div class="empty-state" style="padding:20px">Nenhum erro registrado. Tudo certo! 🎉</div>';return;}
-  el.innerHTML=todos.map(e=>`<div class="cm-item" style="flex-wrap:wrap;gap:8px">
-    <span class="nome" style="flex:2;min-width:160px">${esc(e.cliente)}</span>
-    <span style="font-size:12px;color:var(--text-dim)">${esc(e.acao)}</span>
-    <span style="font-size:12px;color:var(--red)">${esc(e.mensagem)}</span>
-    <span style="font-size:11px;color:var(--text-dim);margin-left:auto">${e.quando.toLocaleString('pt-BR')}</span>
-  </div>`).join('');
+  el.innerHTML=`<div class="cup-tabela"><div class="err-linha cup-cab"><div>Loja</div><div>Onde</div><div>O que aconteceu</div><div>Quando</div></div>${todos.map(e=>`<div class="err-linha"><div class="cup-loja"><b>${esc(e.cliente)}</b></div><div class="err-onde">${esc(e.acao)}</div><div class="err-msg">${esc(e.mensagem)}</div><div class="err-qdo">${e.quando.toLocaleDateString('pt-BR')} ${e.quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('')}</div>`;
 }
 document.getElementById('shopeeErrosLimparBtn')?.addEventListener('click',async()=>{
   window.__shopeeErros=[];
@@ -10946,7 +10957,7 @@ window.__tiktokDescontoSincronizarTodos=async()=>{
     else if(x.r.situacao in cont)cont[x.r.situacao]++;
     else cont.em_dia++;
   }
-  if(btn){btn.disabled=false;btn.textContent='🔄 Sincronizar Todos';}
+  if(btn){btn.disabled=false;btn.textContent='Ler todos no TikTok';}
   lbAvisar(`Sincronização de descontos do TikTok concluída (${lista.length} cliente(s)):\n\n✅ ${cont.em_dia} em dia\n⏰ ${cont.precisa_renovar} precisam renovar (faltam 30 dias ou menos)\n📋 ${cont.sem_desconto_fixo} sem desconto fixo ativo${cont.erro?`\n⚠️ ${cont.erro} com erro (veja o Console)`:''}`);
 };
 function cmRenderOfertaShopee(){
@@ -10982,17 +10993,6 @@ function fmtDataHoraBR(unix){return new Date(unix*1000).toLocaleString('pt-BR',{
 function erroTokenShopee(e){return /refresh_token|expired|token/i.test((e&&e.message)||'');}
 function msgErroTokenMkt(nome){return `O acesso do app Marketing de ${nome} expirou (a Shopee só mantém a autorização por 30 dias sem renovar). Clique no botão 🔄 ao lado do cliente pra reconectar e autorizar de novo.`;}
 // Uma aba de Descontos por marketplace — mesmas datas e mesmos clientes de antes (campos no banco não mudaram).
-function cmRenderDescontosMp(key,elId,extrasFn){
-  const el=document.getElementById(elId);
-  if(!el)return;
-  const m=DESCONTO_MPS.find(x=>x.key===key);
-  const lista=(clientesCache||[]).filter(c=>c.ativo!==false&&(c.marketplaces||[]).includes(key));
-  if(!lista.length){el.innerHTML='<div class="empty-state" style="padding:20px">Nenhum cliente com esse marketplace.</div>';return;}
-  el.innerHTML=lista.map(c=>{
-    const semData=c[m.campo]?'':'<span class="cadastro-doc-pill" style="font-size:10px">sem data</span>';
-    return `<div class="cm-item" style="flex-wrap:wrap;gap:8px"><span class="nome">${esc(c.nome)}</span>${statusBadge(c[m.campo])}${semData}<button class="icon-btn" onclick="window.__editarDataDescontoMp('${c.id}','${key}')">✏️ Editar</button>${extrasFn?extrasFn(c):''}</div>`;
-  }).join('');
-}
 function cmDescontoExtrasShopee(c){
   const nomeEsc=jsq(c.nome);
   if(!shopeeAppPreferido(c).shopId){
@@ -11005,21 +11005,89 @@ function cmDescontoExtrasShopee(c){
   const dup=c.shopeeDescontoFixoId?`<button class="btn btn-gold btn-sm" onclick="window.__duplicarDescontoFixo('${c.id}')">Duplicar</button>`:'';
   return `${ref}${auto}<button class="btn btn-ghost btn-sm" onclick="window.__descontosLoja('${c.id}')">Descontos da loja</button>${dup}<button class="icon-btn cm-ico-btn" title="Reconectar (use se der erro de token vencido)" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','${shopeeAppPreferido(c).app}')">${CM_ICO.reconectar}</button>`;
 }
-function cmRenderDescontosTodos(){
-  cmRenderDescontosMp('shopee','cmDescontosShopeeLista',cmDescontoExtrasShopee);
-  cmRenderDescontosMp('ml','cmDescontosMlLista');
-  cmRenderDescontosMp('tiktok','cmDescontosTiktokLista',cmDescontoExtrasTiktok);
-}
 // Aba Cupons (16/12/2026, Lincoln: "monte de lista, personalizar"): resumo clicável + busca + tabela por prioridade
 // (vencido/vencendo primeiro). Ações secundárias viraram ícones; "Criar na Shopee" só ganha destaque quando precisa.
-window.__cupFiltro=window.__cupFiltro||'todos';
-window.__cupBusca=window.__cupBusca||'';
 const CUP_ICO={
   lista:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
   sync:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.8L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg>',
   editar:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
   plug:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg>'
 };
+// Tabela padrão das listas por loja (16/12/2026): resumo clicável que filtra + busca + linhas por prioridade.
+// Usada em Cupons e Descontos (Shopee, ML, TikTok). Linha: {nome,sub,k,rot,cls,ord,d,ref,venc,acoes}
+window.__tabF=window.__tabF||{};window.__tabB=window.__tabB||{};window.__tabR=window.__tabR||{};
+window.__tabSetFiltro=(id,f)=>{window.__tabF[id]=f;window.__tabR[id]?.();};
+window.__tabSetBusca=(id,v)=>{window.__tabB[id]=v;window.__tabR[id]?.();const i=document.getElementById('tabBusca_'+id);if(i){i.focus();i.setSelectionRange(v.length,v.length);}};
+function lbTabStatus(el,cfg){
+  window.__tabR[cfg.id]=cfg.render;
+  if(!cfg.linhas.length){el.innerHTML=`<div class="empty-state" style="padding:20px">${cfg.vazio||'Nenhuma loja.'}</div>`;return;}
+  const f=window.__tabF[cfg.id]||'todos',busca=(window.__tabB[cfg.id]||'').trim().toLowerCase();
+  const cont={todos:cfg.linhas.length};cfg.linhas.forEach(x=>{cont[x.k]=(cont[x.k]||0)+1;});
+  const vis=cfg.linhas.filter(x=>(f==='todos'||x.k===f)&&(!busca||(x.nome||'').toLowerCase().includes(busca)))
+    .sort((a,b)=>(a.ord-b.ord)||((a.d??999)-(b.d??999))||String(a.nome).localeCompare(String(b.nome)));
+  const kpis=`<div class="cup-kpis">${[['todos','Lojas',''],...cfg.kpis].map(([k,rot,cls])=>`<button class="cup-kpi ${f===k?'ativo':''}" onclick="window.__tabSetFiltro('${cfg.id}','${k}')"><span class="cup-kpi-n ${cls}">${cont[k]||0}</span><span class="cup-kpi-r">${rot}</span></button>`).join('')}</div>`;
+  const barra=`<div class="cup-barra"><input id="tabBusca_${cfg.id}" class="cup-busca" type="search" placeholder="Buscar loja…" value="${esc(window.__tabB[cfg.id]||'')}" oninput="window.__tabSetBusca('${cfg.id}',this.value)"><span class="cup-total">${vis.length} de ${cfg.linhas.length}</span><span style="flex:1"></span>${cfg.barraExtra||''}</div>`;
+  const cols=cfg.cols?` style="grid-template-columns:${cfg.cols}"`:'';
+  const corpo=vis.length?vis.map(x=>`<div class="cup-linha"${cols}><div class="cup-loja"><b>${esc(x.nome)}</b>${x.sub?`<span>${x.sub}</span>`:''}</div><div><span class="cup-st ${x.cls}">${x.rot}</span></div><div class="cup-nome">${x.ref||'<span class="cup-dim">—</span>'}</div><div class="cup-venc">${x.venc||'<span class="cup-dim">—</span>'}</div><div class="cup-acoes">${x.acoes||''}</div></div>`).join(''):'<div class="empty-state" style="padding:24px">Nenhuma loja nesse filtro.</div>';
+  el.innerHTML=`${kpis}${barra}<div class="cup-tabela"><div class="cup-linha cup-cab"${cols}>${cfg.cab.map(t=>`<div>${t}</div>`).join('')}</div>${corpo}</div>`;
+}
+function tabVencimento(data,conectado){
+  if(!conectado)return{k:'conexao',rot:'Sem conexão',cls:'cup-st-neutro',ord:3};
+  const d=diffDias(data);
+  if(d===null)return{k:'sem',rot:'Sem data',cls:'cup-st-neg',ord:1,d};
+  if(d<0)return{k:'vencendo',rot:'Vencido',cls:'cup-st-neg',ord:0,d};
+  if(d<=7)return{k:'vencendo',rot:d===0?'Vence hoje':`Vence em ${d}d`,cls:'cup-st-warn',ord:0,d};
+  return{k:'ativo',rot:'Ativo',cls:'cup-st-pos',ord:4,d};
+}
+function tabData(data,d){return data?`<b>${parseDate(data).toLocaleDateString('pt-BR')}</b>${d!=null&&d>=0?` <span class="cup-dim">· ${d}d</span>`:''}`:'';}
+const TAB_KPIS_VENC=[['vencendo','Vencendo em 7 dias','cup-n-warn'],['sem','Sem data','cup-n-neg'],['ativo','Ativos','cup-n-pos'],['conexao','Sem conexão','']];
+function cmRenderDescontosMp(key,elId){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const m=DESCONTO_MPS.find(x=>x.key===key);
+  const lista=(clientesCache||[]).filter(c=>c.ativo!==false&&(c.marketplaces||[]).includes(key));
+  const linhas=lista.map(c=>{
+    const nomeEsc=jsq(c.nome);
+    let conectado=true,ref='',acoes='',sub='';
+    if(key==='shopee'){
+      const pref=shopeeAppPreferido(c);conectado=!!pref.shopId;
+      ref=c.shopeeDescontoFixoId?esc(c.shopeeDescontoFixoNome||'marcado'):'<span class="cup-dim">nenhum desconto marcado</span>';
+      sub=c.descontoAutoUltimaRenovacao?'renovado pelo robô':'';
+      if(conectado){
+        const s=tabVencimento(c[m.campo],true),precisa=s.k==='vencendo'||s.k==='sem';
+        acoes=(c.shopeeDescontoFixoId?`<button class="btn btn-sm ${precisa?'btn-gold':'btn-ghost'}" onclick="window.__duplicarDescontoFixo('${c.id}')">Duplicar</button>`:`<button class="btn btn-sm btn-gold" onclick="window.__descontosLoja('${c.id}')">Marcar o fixo</button>`)+
+          `<button class="cup-ico" title="Ver os descontos da loja na Shopee (e marcar qual é o fixo)" onclick="window.__descontosLoja('${c.id}')">${CUP_ICO.lista}</button>`+
+          `<button class="cup-ico" title="Editar a data de vencimento" onclick="window.__editarDataDescontoMp('${c.id}','${key}')">${CUP_ICO.editar}</button>`+
+          `<button class="cup-ico" title="Reconectar (use se der erro de token vencido)" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','${pref.app}')">${CUP_ICO.plug}</button>`;
+      }else acoes=`<button class="btn btn-ghost btn-sm" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','erp')">Conectar loja</button>`;
+    }else if(key==='tiktok'){
+      conectado=!!c.tiktokShopCipher;
+      ref=c.tiktokDescontoFixoNome?`${esc(c.tiktokDescontoFixoNome)}${c.tiktokDescontoFixoProdutos!=null?` <span class="cup-dim">· ${c.tiktokDescontoFixoProdutos} produtos</span>`:''}`:'<span class="cup-dim">ainda não sincronizado</span>';
+      sub=c.tiktokDescontoUltimaRenovacao?'renovado pelo robô':'';
+      acoes=conectado?(isLincoln()?`<button class="btn btn-gold btn-sm" title="Cria o sucessor agora, de verdade" onclick="window.__tiktokDescontoRodar('${c.id}','executar')">Renovar agora</button>`:'')+
+          `<button class="btn btn-ghost btn-sm" title="Mostra o que seria criado, sem criar nada" onclick="window.__tiktokDescontoRodar('${c.id}','simular')">Simular</button>`+
+          `<button class="cup-ico" title="Ler o desconto no TikTok agora" onclick="window.__tiktokDescontoRodar('${c.id}','sincronizar')">${CUP_ICO.sync}</button>`+
+          `<button class="cup-ico" title="Editar a data de vencimento" onclick="window.__editarDataDescontoMp('${c.id}','${key}')">${CUP_ICO.editar}</button>`
+        :`<button class="btn btn-ghost btn-sm" onclick="window.__tiktokConectar('${c.id}','${nomeEsc}')">Conectar TikTok</button>`;
+    }else{
+      acoes=`<button class="cup-ico" title="Editar a data de vencimento" onclick="window.__editarDataDescontoMp('${c.id}','${key}')">${CUP_ICO.editar}</button>`;
+      ref='<span class="cup-dim">desconto fixo</span>';
+    }
+    const s=tabVencimento(c[m.campo],conectado);
+    return{nome:c.nome,sub,...s,ref,venc:tabData(c[m.campo],s.d),acoes};
+  });
+  const extra=key==='shopee'?`<button class="btn btn-gold btn-sm" id="descontoSincronizarTodosBtn" title="Confere na Shopee se o desconto marcado de cada loja ainda está ativo" onclick="window.__descontoSincronizarTodos()">Conferir todos na Shopee</button>`
+    :(key==='tiktok'?`<button class="btn btn-gold btn-sm" id="ttDescontoSincTodosBtn" onclick="window.__tiktokDescontoSincronizarTodos()">Ler todos no TikTok</button>`:'');
+  lbTabStatus(el,{id:'desc_'+key,linhas,kpis:TAB_KPIS_VENC,barraExtra:extra,vazio:'Nenhum cliente com esse marketplace.',
+    cab:['Loja','Situação',key==='ml'?'Desconto':'Desconto fixo marcado','Vence em',''],
+    cols:key==='ml'?'minmax(170px,1.5fr) 130px minmax(120px,1fr) 120px 60px':(key==='tiktok'?'minmax(170px,1.4fr) 130px minmax(150px,1.3fr) 120px 330px':null),
+    render:()=>cmRenderDescontosMp(key,elId)});
+}
+function cmRenderDescontosTodos(){
+  cmRenderDescontosMp('shopee','cmDescontosShopeeLista');
+  cmRenderDescontosMp('ml','cmDescontosMlLista');
+  cmRenderDescontosMp('tiktok','cmDescontosTiktokLista');
+}
 function cupSituacao(c){
   const pref=shopeeAppPreferido(c);
   const temShopee=(c.marketplaces||[]).includes('shopee')||!!pref.shopId;
@@ -11037,27 +11105,14 @@ function cupConferido(ts){
   const h=Math.round((Date.now()-ts)/3600000);
   return h<1?'conferido agora há pouco':(h<24?`conferido há ${h}h`:`conferido há ${Math.round(h/24)}d`);
 }
-window.__cupSetFiltro=(f)=>{window.__cupFiltro=f;cmRenderCupons();};
-window.__cupSetBusca=(v)=>{window.__cupBusca=v;cmRenderCupons();const i=document.getElementById('cupBusca');if(i){i.focus();i.setSelectionRange(v.length,v.length);}};
+window.__cupSetFiltro=(f)=>window.__tabSetFiltro('cupons',f);
 function cmRenderCupons(){
   const el=document.getElementById('cmCuponsLista');
   if(!el)return;
-  const base=(clientesCache||[]).filter(c=>c.ativo!==false).map(c=>({c,s:cupSituacao(c)})).filter(x=>x.s);
-  if(!base.length){el.innerHTML='<div class="empty-state" style="padding:20px">Nenhuma loja da Shopee cadastrada.</div>';return;}
-  const cont={todos:base.length,vencendo:0,sem:0,ativo:0,conexao:0};
-  base.forEach(x=>cont[x.s.k]++);
-  const f=window.__cupFiltro, busca=(window.__cupBusca||'').trim().toLowerCase();
-  const linhas=base.filter(x=>(f==='todos'||x.s.k===f)&&(!busca||(x.c.nome||'').toLowerCase().includes(busca)))
-    .sort((a,b)=>(a.s.ord-b.s.ord)||((a.s.d??999)-(b.s.d??999))||String(a.c.nome).localeCompare(String(b.c.nome)));
-  const chip=(k,rot,cls)=>`<button class="cup-kpi ${f===k?'ativo':''}" onclick="window.__cupSetFiltro('${k}')"><span class="cup-kpi-n ${cls||''}">${cont[k]}</span><span class="cup-kpi-r">${rot}</span></button>`;
-  const kpis=`<div class="cup-kpis">${chip('todos','Lojas')}${chip('vencendo','Vencendo em 7 dias','cup-n-warn')}${chip('sem','Sem cupom','cup-n-neg')}${chip('ativo','Ativos','cup-n-pos')}${chip('conexao','Sem conexão')}</div>`;
-  const barra=`<div class="cup-barra"><input id="cupBusca" class="cup-busca" type="search" placeholder="Buscar loja…" value="${esc(window.__cupBusca||'')}" oninput="window.__cupSetBusca(this.value)"><span class="cup-total">${linhas.length} de ${base.length}</span><span style="flex:1"></span><button class="btn btn-ghost btn-sm" id="cupomRenovarBtn" title="Roda o robô do cupom só nas lojas que vencem em 8 dias" onclick="window.__cupomRenovarVencendo()">Renovar os que vencem em 8 dias</button><button class="btn btn-gold btn-sm" id="cupomSincronizarTodosBtn" title="Confere na Shopee se o cupom está mesmo ativo em cada loja (a data daqui pode estar velha se alguém mexeu direto na Shopee)" onclick="window.__cupomSincronizarTodos()">Conferir todos na Shopee</button></div>`;
-  const corpo=linhas.length?linhas.map(({c,s})=>{
-    const nomeEsc=jsq(c.nome);
-    const pref=shopeeAppPreferido(c);
-    const cupom=c.cupomNomeReal?esc(c.cupomNomeReal):'<span class="cup-dim">—</span>';
-    const venc=c.cupomFim?`<b>${parseDate(c.cupomFim).toLocaleDateString('pt-BR')}</b>${s.d!=null&&s.d>=0?` <span class="cup-dim">· ${s.d}d</span>`:''}`:'<span class="cup-dim">—</span>';
-    let acoes='';
+  const linhas=(clientesCache||[]).filter(c=>c.ativo!==false).map(c=>{
+    const s=cupSituacao(c);if(!s)return null;
+    const nomeEsc=jsq(c.nome),pref=shopeeAppPreferido(c);
+    let acoes;
     if(pref.shopId){
       const precisa=s.k==='vencendo'||s.k==='sem';
       acoes=`<button class="btn btn-sm ${precisa?'btn-gold':'btn-ghost'}" onclick="window.__abrirModalCupom('${c.id}','${nomeEsc}')">${precisa?'Criar cupom':'Novo cupom'}</button>`+
@@ -11065,12 +11120,12 @@ function cmRenderCupons(){
         `<button class="cup-ico" title="Conferir na Shopee agora" onclick="window.__cupomSincronizar('${c.id}','${nomeEsc}')">${CUP_ICO.sync}</button>`+
         `<button class="cup-ico" title="Editar a data de vencimento" onclick="window.__editarDataCupom('${c.id}')">${CUP_ICO.editar}</button>`+
         `<button class="cup-ico" title="Reconectar (use se der erro de token vencido)" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','${pref.app}')">${CUP_ICO.plug}</button>`;
-    }else{
-      acoes=`<button class="btn btn-ghost btn-sm" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','erp')">Conectar loja</button>`;
-    }
-    return `<div class="cup-linha"><div class="cup-loja"><b>${esc(c.nome)}</b><span>${cupConferido(c.cupomUltimaVerificacao)}</span></div><div><span class="cup-st ${s.cls}">${s.rot}</span></div><div class="cup-nome">${cupom}</div><div class="cup-venc">${venc}</div><div class="cup-acoes">${acoes}</div></div>`;
-  }).join(''):'<div class="empty-state" style="padding:24px">Nenhuma loja nesse filtro.</div>';
-  el.innerHTML=`${kpis}${barra}<div class="cup-tabela"><div class="cup-linha cup-cab"><div>Loja</div><div>Situação</div><div>Cupom na Shopee</div><div>Vence em</div><div></div></div>${corpo}</div>`;
+    }else acoes=`<button class="btn btn-ghost btn-sm" onclick="window.__shopeeConectar('${c.id}','${nomeEsc}','erp')">Conectar loja</button>`;
+    return{nome:c.nome,sub:cupConferido(c.cupomUltimaVerificacao),...s,ref:c.cupomNomeReal?esc(c.cupomNomeReal):'',venc:tabData(c.cupomFim,s.d),acoes};
+  }).filter(Boolean);
+  lbTabStatus(el,{id:'cupons',linhas,kpis:[['vencendo','Vencendo em 7 dias','cup-n-warn'],['sem','Sem cupom','cup-n-neg'],['ativo','Ativos','cup-n-pos'],['conexao','Sem conexão','']],
+    vazio:'Nenhuma loja da Shopee cadastrada.',cab:['Loja','Situação','Cupom na Shopee','Vence em',''],render:cmRenderCupons,
+    barraExtra:`<button class="btn btn-ghost btn-sm" id="cupomRenovarBtn" title="Roda o robô do cupom só nas lojas que vencem em 8 dias" onclick="window.__cupomRenovarVencendo()">Renovar os que vencem em 8 dias</button><button class="btn btn-gold btn-sm" id="cupomSincronizarTodosBtn" title="Confere na Shopee se o cupom está mesmo ativo em cada loja (a data daqui pode estar velha se alguém mexeu direto na Shopee)" onclick="window.__cupomSincronizarTodos()">Conferir todos na Shopee</button>`});
 }
 // Confere na Shopee se o "Cupom Fixo - LB Marketplace" está mesmo ativo, e grava o resultado real
 // (cupomAtivo, cupomFim, cupomUltimaVerificacao) — assim o selo da lista deixa de confiar só na data digitada.
@@ -11205,7 +11260,7 @@ window.__descontoSincronizarTodos=async()=>{
       }
     }catch(e){console.error(e);comErro++;}
   }
-  if(btn){btn.disabled=false;btn.textContent='🔄 Sincronizar Todos';}
+  if(btn){btn.disabled=false;btn.textContent='Conferir todos na Shopee';}
   lbAvisar(`Sincronização de descontos concluída (${lista.length} cliente(s)):\n\n✅ ${ativos} com desconto fixo ativo\n⏰ ${vencidos} com o desconto marcado vencido/não encontrado — precisa duplicar\n📋 ${semMarcado} sem desconto marcado ainda — use 🔍 Descontos da loja\n${comErro?`⚠️ ${comErro} com erro (veja o Console)`:''}`);
 };
 /* ===== Devoluções do mês (10/11/2026) — lista real dos 3 marketplaces pra NF de devolução (backend lb-shopee-gmv/api/devolucoes).
