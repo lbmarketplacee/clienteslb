@@ -69,6 +69,7 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;color:var(
 /* ===== Outras cenas ===== */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 .mp{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600}.mp i{width:20px;height:20px;border-radius:6px;display:inline-block}
+.gasto-barra{display:flex;align-items:center;gap:18px;font-size:26px;padding:12px 0;border-bottom:1px solid var(--borda)}.gasto-barra span{width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gasto-barra i{display:block;height:18px;border-radius:9px;background:var(--gold);min-width:6px;transition:width .8s}.gasto-barra div{flex:1}.gasto-barra em{font-style:normal;font-family:Oswald;font-size:30px;width:150px;text-align:right}
 .ranking{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;margin-top:28px}
 .ranking div{display:flex;align-items:center;gap:18px;font-size:27px;padding:14px 22px;background:var(--card);border:1px solid var(--borda);border-radius:16px}
 .ranking b{font-family:Oswald;color:var(--gold);width:44px}.ranking span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ranking em{font-style:normal;font-family:Oswald;font-size:30px}
@@ -135,6 +136,8 @@ html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;color:var(
   <section class="cena" data-tit="Precisa de <span>ação</span> hoje"><div id="cenaAcao"></div></section>
   <!-- 5. Comercial -->
   <section class="cena" data-tit="<span>Comercial</span> — leads e reuniões"><div id="cenaComercial"></div></section>
+  <!-- 6. Gasto ao vivo (16/12/2026, Lincoln: "robô do gasto geral em tempo real: quem gastou, IA, tráfego pago — passando na TV") -->
+  <section class="cena" data-tit="<span>Gasto</span> de hoje, ao vivo"><div id="cenaGasto"></div></section>
 
   <div class="rodape"><b>● AO VIVO</b><div class="ticker" id="ticker"></div></div>
   <div id="login"><div class="logo" style="font-size:80px">LB<small>MODO TV</small></div><button id="btnLogin">Entrar com o Google</button><div style="color:#a39d8c;font-size:20px">Use a mesma conta do sistema</div></div>
@@ -161,7 +164,7 @@ addEventListener('resize',escala);escala();
 setInterval(()=>{const d=new Date();$('relogio').innerHTML=`${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<small>${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</small>`;},1000);
 
 // ===== rotação das cenas =====
-const cenas=[...document.querySelectorAll('.cena')];const TEMPO=[40000,20000,20000,20000,20000];let atual=-1;
+const cenas=[...document.querySelectorAll('.cena')];const TEMPO=[40000,20000,20000,20000,20000,20000];let atual=-1;
 $('pontos').innerHTML=cenas.map(()=>'<i></i>').join('');
 function mostrar(i){atual=i;cenas.forEach((c,k)=>c.classList.toggle('on',k===i));[...$('pontos').children].forEach((p,k)=>p.classList.toggle('on',k===i));$('cenaTit').innerHTML=cenas[i].dataset.tit;clearTimeout(mostrar.t);mostrar.t=setTimeout(()=>mostrar((i+1)%cenas.length),TEMPO[i]);}
 
@@ -250,11 +253,50 @@ async function cenaComercial(){
   </div><div class="rot" style="margin:34px 0 6px">Funil do CRM</div><div class="funil">
     ${[['Novo','novo','var(--gold)'],['Em contato','contato','#9fb6ff'],['Agendado','agendado','var(--azul)'],['Compareceu','compareceu','#4dd6c0'],['Negociação','negociacao','#f0a35e'],['Fechado','fechado','var(--verde)']].map(([n,k,c])=>`<div class="etapa"><div class="big" style="color:${c}">${st(k)}</div><div class="rot">${n}</div></div>`).join('')}</div>`;
 }
-async function atualizarPaineis(){try{await Promise.all([cenaGmv(),cenaEquipe(),cenaAcao(),cenaComercial()]);}catch(e){console.error(e);}}
+// ===== Cena 6: gasto ao vivo (iaUso em tempo real + Meta Ads do dia) =====
+// IA: o que o sistema grava em iaUso (estimado pelo uso: foto/vídeo = Gemini, texto = Claude). Meta: painel do Meta Ads (lb-shopee-gmv).
+// Não entra: assinatura do Claude Code no Mac, Vercel, Google Workspace (são fixos do mês, ficam no Financeiro).
+const fmtR2=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const NOME_TIPO={lb_news:'LB News (Instagram)',assistente:'Assistente LB',mcp:'Conector (Muse/Claude)',agente_voz:'Escritório (voz)',whatsapp_sugestao:'WhatsApp (sugestão)'};
+function quemGastou(u){u=String(u||'').trim();if(!u)return'Sem nome';if(u==='robo')return'Robôs';if(u.includes('@'))u=u.split('@')[0];if(/^caroline?$/i.test(u))return'Carol';if(/^lincoln/i.test(u))return'Lincoln';return u.charAt(0).toUpperCase()+u.slice(1);}
+let gastoIa=[],gastoIaMes=0,gastoMeta={hoje:null,mes:null},gastoMetaEm=0;
+function ouvirGasto(){
+  const hoje=hojeBRT();
+  onSnapshot(query(collection(db,'iaUso'),where('dia','==',hoje)),s=>{gastoIa=s.docs.map(d=>d.data());desenharGasto();});
+}
+async function lerGastoMes(){
+  const hoje=hojeBRT(),mes=hoje.slice(0,7);
+  try{gastoIaMes=(await getDocs(query(collection(db,'iaUso'),where('mes','==',mes)))).docs.reduce((t,d)=>t+(Number(d.data().custoBRL)||0),0);}catch(e){}
+  try{const tk=await auth.currentUser.getIdToken();const api=(de)=>fetch(`https://lb-shopee-gmv.vercel.app/api/meta-ads?acao=painel&de=${de}&ate=${hoje}`,{headers:{Authorization:'Bearer '+tk}}).then(r=>r.json());
+    const [d,m]=await Promise.all([api(hoje),api(mes+'-01')]);if(d.ok)gastoMeta.hoje=Number(d.total?.gasto)||0;if(m.ok)gastoMeta.mes=Number(m.total?.gasto)||0;gastoMetaEm=Date.now();}catch(e){}
+  desenharGasto();
+}
+function desenharGasto(){
+  const iaHoje=gastoIa.reduce((t,x)=>t+(Number(x.custoBRL)||0),0);
+  const gem=gastoIa.reduce((t,x)=>t+((Number(x.fotos)||0)+(Number(x.videos)||0)>0?(Number(x.custoBRL)||0):0),0),cla=iaHoje-gem;
+  const porPessoa={};gastoIa.filter(x=>x.usuario!=='robo').forEach(x=>{const k=quemGastou(x.usuario);porPessoa[k]=(porPessoa[k]||0)+(Number(x.custoBRL)||0);});
+  const porRobo={};gastoIa.filter(x=>x.usuario==='robo').forEach(x=>{const k=NOME_TIPO[x.tipo]||x.tipo||'robô';porRobo[k]=(porRobo[k]||0)+(Number(x.custoBRL)||0);});
+  const total=iaHoje+(gastoMeta.hoje||0);
+  const barras=(obj)=>{const l=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,6);const mx=Math.max(...l.map(x=>x[1]),0.01);
+    return l.length?l.map(([n,v])=>`<div class="gasto-barra"><span>${esc(n)}</span><div><i style="width:${Math.max(1,v/mx*100)}%"></i></div><em>${fmtR2(v)}</em></div>`).join(''):'<div style="color:var(--dim);font-size:24px;padding:14px 0">Nada hoje</div>';};
+  const el=$('cenaGasto');if(!el)return;
+  el.innerHTML=`<div class="grid3" style="grid-template-columns:1.3fr 1fr 1fr 1fr">
+    <div class="card"><div class="rot">Total hoje</div><div class="big" style="font-size:84px;color:var(--gold)">${fmtR2(total)}</div><div style="color:var(--dim);font-size:20px">IA + tráfego pago · ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div>
+    <div class="card"><div class="rot">Tráfego pago (Meta)</div><div class="big" style="font-size:58px;margin-top:14px;color:var(--azul)">${gastoMeta.hoje==null?'—':fmtR2(gastoMeta.hoje)}</div><div style="color:var(--dim);font-size:20px">mês: ${gastoMeta.mes==null?'—':fmtR(gastoMeta.mes)}</div></div>
+    <div class="card"><div class="rot">IA · Claude (textos)</div><div class="big" style="font-size:58px;margin-top:14px">${fmtR2(cla)}</div><div style="color:var(--dim);font-size:20px">${gastoIa.length} usos hoje</div></div>
+    <div class="card"><div class="rot">IA · Gemini (fotos e vídeos)</div><div class="big" style="font-size:58px;margin-top:14px">${fmtR2(gem)}</div><div style="color:var(--dim);font-size:20px">IA no mês: ${fmtR(gastoIaMes)}</div></div>
+  </div>
+  <div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:30px">
+    <div class="card"><div class="rot">Quem gastou IA hoje</div>${barras(porPessoa)}</div>
+    <div class="card"><div class="rot">Robôs hoje</div>${barras(porRobo)}</div>
+  </div>
+  <div style="color:var(--dim2);font-size:17px;margin-top:16px">IA estimada pelo uso registrado no sistema. Fixos do mês (Claude no Mac, Vercel, Workspace) ficam no Financeiro.</div>`;
+}
+async function atualizarPaineis(){try{await Promise.all([cenaGmv(),cenaEquipe(),cenaAcao(),cenaComercial(),lerGastoMes()]);}catch(e){console.error(e);}}
 
 onAuthStateChanged(auth,u=>{
   if(!u){$('login').style.display='flex';return;}
-  $('login').style.display='none';ouvirRobos();atualizarPaineis();setInterval(atualizarPaineis,5*60000);mostrar(0);
+  $('login').style.display='none';ouvirRobos();ouvirGasto();atualizarPaineis();setInterval(atualizarPaineis,5*60000);mostrar(0);
   setTimeout(()=>location.reload(),6*3600000); // recarrega a cada 6h (pega versão nova do sistema)
 });
 $('btnLogin').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.message));
