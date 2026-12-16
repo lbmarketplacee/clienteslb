@@ -1336,7 +1336,7 @@ html body .sub-bar .sub-grupo+.sub-grupo{margin-left:10px;padding-left:10px;posi
 html body .sub-bar .sub-grupo+.sub-grupo::before{content:'';position:absolute;left:0;top:11px;bottom:11px;width:1px;background:var(--ds-border)}
 html body .sub-bar .sub-grupo-label{display:none}
 html body .sub-bar .sub-grupo-btns{flex-wrap:nowrap;gap:2px}
-html body .sub-bar .btn{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;color:var(--ds-text-2)!important;font-weight:500;font-size:13px;padding:11px 10px 10px!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;white-space:nowrap;filter:none!important;transform:none!important}
+html body .sub-bar .btn{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;color:var(--ds-text-2)!important;font-weight:500;font-size:13px;padding:11px 9px 10px!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;white-space:nowrap;filter:none!important;transform:none!important}
 html body .sub-bar .btn:hover{color:var(--ds-text)!important;background:var(--ds-hover)!important}
 html body .sub-bar .btn.active{color:var(--ds-text)!important;font-weight:600;border-bottom-color:var(--ds-accent)!important}
 html body .sub-bar .btn span[id$="ErrosContador"]{display:inline-block;margin-left:6px;min-width:18px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;background:var(--ds-accent-soft);color:var(--ds-accent-text)}
@@ -1352,7 +1352,7 @@ html body .sub-bar .btn span[id$="ErrosContador"]{display:inline-block;margin-le
 .cup-busca{flex:1;max-width:320px;padding:8px 12px;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);background:var(--ds-surface);color:var(--ds-text);font:inherit;font-size:13px}
 .cup-total{font-size:12px;color:var(--ds-text-3)}
 .cup-tabela{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius);overflow:hidden}
-.cup-linha{display:grid;grid-template-columns:minmax(180px,1.6fr) 130px minmax(160px,1.4fr) 110px auto;align-items:center;gap:14px;padding:11px 16px;border-bottom:1px solid var(--ds-border)}
+.cup-linha{display:grid;grid-template-columns:minmax(170px,1.5fr) 130px minmax(150px,1.3fr) 120px 270px;align-items:center;gap:14px;padding:11px 16px;border-bottom:1px solid var(--ds-border)}
 .cup-linha:last-child{border-bottom:none}
 .cup-linha:not(.cup-cab):hover{background:var(--ds-hover)}
 .cup-cab{font-size:12px;color:var(--ds-text-3);font-weight:500;padding-top:9px;padding-bottom:9px}
@@ -2118,7 +2118,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
         <div class="summary-grid">
           <div class="summary-card metric-card glow-gold"><div class="sc-top"><div class="sc-icon gold metric-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="sc-label">Clientes<br>Ativos</div></div></div><div class="sc-value metric-value" id="sumTotal">0</div><div class="sc-foot" id="sumTotalFoot">&nbsp;</div></div>
           <div class="summary-card metric-card glow-coral" style="cursor:pointer" onclick="window.__irParaMarketing('shopee','descontos')" title="Clique pra ver e corrigir"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></svg></div><div><div class="sc-label">Descontos<br>Vencendo 7d</div></div></div><div class="sc-value metric-value" id="sumDesconto">0</div><div class="sc-foot" id="sumDescontoFoot">&nbsp;</div></div>
-          <div class="summary-card metric-card glow-coral" style="cursor:pointer" onclick="window.__cupFiltro='vencendo';window.__irParaMarketing('shopee','cupons')" title="Clique pra ver e corrigir"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="sc-label">Cupons<br>Vencendo 7d</div></div></div><div class="sc-value metric-value" id="sumCupom">0</div><div class="sc-foot" id="sumCupomFoot">&nbsp;</div></div>
+          <div class="summary-card metric-card glow-coral" style="cursor:pointer" onclick="window.__irParaMarketing('shopee','cupons');window.__cupSetFiltro('vencendo')" title="Clique pra ver e corrigir"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="sc-label">Cupons<br>Vencendo 7d</div></div></div><div class="sc-value metric-value" id="sumCupom">0</div><div class="sc-foot" id="sumCupomFoot">&nbsp;</div></div>
           <div class="summary-card metric-card glow-purple"><div class="sc-top"><div class="sc-icon purple metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">Saldo Total<br>em Ads</div></div></div><div class="sc-value green metric-value" id="sumSaldo">R$ 0</div><svg class="sc-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="0,18 15,15 30,17 45,10 60,12 75,5 100,3" fill="none" stroke="var(--green)" stroke-width="2"/></svg></div>
           <div class="summary-card metric-card glow-teal"><div class="sc-top"><div class="sc-icon green metric-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">GMV Total<br>Acumulado</div></div></div><div class="sc-value green metric-value" id="sumGmv">R$ 0</div><div class="sc-foot" id="sumGmvFoot">&nbsp;</div></div>
         </div>
@@ -2900,11 +2900,6 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
           </div>
 
           <div class="shopee-subpanel" data-shopeesubpanel="cupons" style="display:none">
-          <div class="toolbar">
-            <p style="font-size:12.5px;color:var(--text-dim);margin:0">Confere direto na Shopee se o Cupom Fixo está mesmo ativo em cada cliente — a data aqui pode estar desatualizada se alguém mexeu direto na Shopee.</p>
-            <div class="spacer"></div>
-<button class="btn btn-ghost btn-sm" id="cupomRenovarBtn" onclick="window.__cupomRenovarVencendo()">Renovar os que vencem em 8 dias</button> <button class="btn btn-gold btn-sm" id="cupomSincronizarTodosBtn" onclick="window.__cupomSincronizarTodos()">Sincronizar Todos</button>
-          </div>
           <div class="cm-lista-simples" id="cmCuponsLista"></div>
           </div>
 
@@ -11056,7 +11051,7 @@ function cmRenderCupons(){
     .sort((a,b)=>(a.s.ord-b.s.ord)||((a.s.d??999)-(b.s.d??999))||String(a.c.nome).localeCompare(String(b.c.nome)));
   const chip=(k,rot,cls)=>`<button class="cup-kpi ${f===k?'ativo':''}" onclick="window.__cupSetFiltro('${k}')"><span class="cup-kpi-n ${cls||''}">${cont[k]}</span><span class="cup-kpi-r">${rot}</span></button>`;
   const kpis=`<div class="cup-kpis">${chip('todos','Lojas')}${chip('vencendo','Vencendo em 7 dias','cup-n-warn')}${chip('sem','Sem cupom','cup-n-neg')}${chip('ativo','Ativos','cup-n-pos')}${chip('conexao','Sem conexão')}</div>`;
-  const barra=`<div class="cup-barra"><input id="cupBusca" class="cup-busca" type="search" placeholder="Buscar loja…" value="${esc(window.__cupBusca||'')}" oninput="window.__cupSetBusca(this.value)"><span class="cup-total">${linhas.length} de ${base.length}</span></div>`;
+  const barra=`<div class="cup-barra"><input id="cupBusca" class="cup-busca" type="search" placeholder="Buscar loja…" value="${esc(window.__cupBusca||'')}" oninput="window.__cupSetBusca(this.value)"><span class="cup-total">${linhas.length} de ${base.length}</span><span style="flex:1"></span><button class="btn btn-ghost btn-sm" id="cupomRenovarBtn" title="Roda o robô do cupom só nas lojas que vencem em 8 dias" onclick="window.__cupomRenovarVencendo()">Renovar os que vencem em 8 dias</button><button class="btn btn-gold btn-sm" id="cupomSincronizarTodosBtn" title="Confere na Shopee se o cupom está mesmo ativo em cada loja (a data daqui pode estar velha se alguém mexeu direto na Shopee)" onclick="window.__cupomSincronizarTodos()">Conferir todos na Shopee</button></div>`;
   const corpo=linhas.length?linhas.map(({c,s})=>{
     const nomeEsc=jsq(c.nome);
     const pref=shopeeAppPreferido(c);
@@ -11179,7 +11174,7 @@ window.__cupomSincronizarTodos=async()=>{
     const r=await cupomSincronizarCore(c,true);
     if(!r.ok)comErro++;else if(r.ativo)ativos++;else semCupom++;
   }
-  if(btn){btn.disabled=false;btn.textContent='🔄 Sincronizar Todos';}
+  if(btn){btn.disabled=false;btn.textContent='Conferir todos na Shopee';}
   lbAvisar(`Sincronização de cupons concluída (${lista.length} cliente(s)):\n\n✅ ${ativos} com cupom ativo\n❌ ${semCupom} sem cupom ativo\n${comErro?`⚠️ ${comErro} com erro (veja o Console)`:''}`);
 };
 // Confere na Shopee se o desconto MARCADO (📌) de cada cliente ainda está ativo de verdade —
