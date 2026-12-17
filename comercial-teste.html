@@ -481,6 +481,9 @@ const ehCliente = (c) => !!S.clientesTel[chaveTel(c.telefone || c.id)] || c.qual
 // 30/10/2026 (Lincoln): o Guilherme vê TODOS os agendados (pode chamar/ligar pra antecipar), mesmo os da Isa ou com reunião com outra pessoa
 const FUNIL_SO_MEUS = ['duda@lbmarketplace.com.br']; // Duda (16/11/2026): o funil abre só com os leads dela
 const VE_TODOS_AGENDADOS = ['guilherme@lbmarketplace.com.br'];
+// 17/12/2026 (Lincoln: "cada um vê só os leads responsáveis por eles" + rodízio um pra cada no webhook/cron): Gui e Duda só recebem do banco os leads de que são donos (ou com reunião marcada com eles).
+const SO_MEUS_LEADS = ['guilherme@lbmarketplace.com.br', 'duda@lbmarketplace.com.br'];
+const leadVisivel = (l) => !SO_MEUS_LEADS.includes(low(S.email)) || low(l.donoEmail) === low(S.email) || low(l.reuniaoMarcada?.com) === low(S.email);
 // 16/11/2026 (Lincoln): Novo e Em contato ficam abertos pra todo mundo (ver, ligar, mandar mensagem, marcar reunião);
 // alterar (mover etapa, tags, nota, contrato, responsável, retorno) nessas etapas só Lincoln, Felipe e Carol.
 const EDITA_INICIO = ['lincoln@lbmarketplace.com.br', 'felipesoares@potencialmidia.com', 'caroline@lbmarketplace.com.br', 'duda@lbmarketplace.com.br', 'guilherme@lbmarketplace.com.br'];
@@ -575,7 +578,7 @@ function renderJa() {
 let dadosIniciados = false;
 function iniciarDados() {
   if (dadosIniciados) return; dadosIniciados = true;
-  onSnapshot(collection(db, 'crmLeads'), (s) => { S.leads = s.docs.map((d) => ({ id: d.id, ...d.data() })); S.prontoLeads = true; reindexar(); render(); }, (e) => toast('CRM: ' + e.message));
+  onSnapshot(collection(db, 'crmLeads'), (s) => { S.leads = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter(leadVisivel); S.prontoLeads = true; reindexar(); render(); }, (e) => toast('CRM: ' + e.message));
   onSnapshot(collection(db, 'whatsappConversas'), (s) => { S.convs = s.docs.map((d) => ({ id: d.id, ...d.data() })); S.prontoConvs = true; render(); }, (e) => { S.prontoConvs = true; S.erroConvs = e.message; render(); });
   getDoc(doc(db, 'configuracoes', 'comercial')).then((d) => { const m = d.data()?.metas; if (m) S.metas = { ...S.metas, ...m }; S.cfgComercial = d.data() || {}; render(); }).catch(() => { });
   // clientes da LB (só pra separar conversa de cliente de conversa de lead)
