@@ -75,7 +75,7 @@ h2.sec a,h2.sec button{margin-left:auto;font-weight:500;color:var(--ds-accent-te
 .filtros button{border:1px solid var(--ds-border);background:var(--ds-surface);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
 .filtros button.on{background:var(--ds-text);color:var(--ds-bg);border-color:var(--ds-text)}
 /* menu de baixo */
-nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ds-surface);border-top:1px solid var(--ds-border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ds-surface);border-top:1px solid var(--ds-border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(6px,calc(50% - 320px)) calc(6px + env(safe-area-inset-bottom))}
 nav.abas button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11.5px;color:var(--ds-text-3);cursor:pointer;position:relative}
 nav.abas button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.abas button.on{color:var(--ds-text);font-weight:600}
