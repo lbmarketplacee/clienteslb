@@ -4297,11 +4297,15 @@ document.getElementById('closeHistoricoModal').addEventListener('click',()=>{his
 /* EXCLUIR */
 const delModalOverlay=document.getElementById('deleteModalOverlay');let delPend=null;
 window.__desativar=async(id,nm)=>{
-  if(!await lbConfirmar(`Desativar "${nm}"? Ele sai das listas ativas, mas todo o histórico (GMV, contratos, cadastros) continua guardado. Dá pra reativar depois a qualquer momento.`))return;
-  try{await updateDoc(doc(db,"clientes",id),{ativo:false,desativadoEm:serverTimestamp(),desativadoPor:currentUser});showToast(`${nm} foi desativado.`);}catch(e){showToast('Erro ao desativar.');}
+  if(!await lbConfirmar(`Desativar "${nm}"? Ele sai das listas ativas, mas todo o histórico (GMV, contratos, cadastros) continua guardado. Dá pra reativar depois a qualquer momento.\n\nOs robôs e avisos param na hora. A cobrança no Asaas e os anúncios pagos que já estão no ar na loja NÃO param por aqui.`))return;
+  // 22/12/2026 (Lincoln: "zerar todos os gastos"): o ERP não olha o ativo, só o erpAtivo — sem isto, etiqueta/nota/aviso no WhatsApp continuavam
+  const usaErp=(clientesCache||[]).find(c=>c.id===id)?.erpAtivo===true;
+  const desligaErp=usaErp&&await lbConfirmar(`"${nm}" também usa o ERP. Desligar o ERP junto?\n\nDesligar: para nota, etiqueta e aviso no WhatsApp.\nCancelar: o ERP continua (use só se ele paga o ERP separado).`,{okTxt:'Desligar o ERP'});
+  try{await updateDoc(doc(db,"clientes",id),{ativo:false,desativadoEm:serverTimestamp(),desativadoPor:currentUser,...(desligaErp?{erpAtivo:false,erpDesligadoComCliente:true}:{})});showToast(`${nm} foi desativado.${desligaErp?' ERP desligado também.':usaErp?' O ERP continua ligado.':''}`);}catch(e){showToast('Erro ao desativar.');}
 };
 window.__reativar=async(id,nm)=>{
-  try{await updateDoc(doc(db,"clientes",id),{ativo:true,desativadoEm:null,desativadoPor:null});showToast(`${nm} foi reativado.`);}catch(e){showToast('Erro ao reativar.');}
+  const voltaErp=(clientesCache||[]).find(c=>c.id===id)?.erpDesligadoComCliente===true;
+  try{await updateDoc(doc(db,"clientes",id),{ativo:true,desativadoEm:null,desativadoPor:null,...(voltaErp?{erpAtivo:true,erpDesligadoComCliente:false}:{})});showToast(`${nm} foi reativado.`);}catch(e){showToast('Erro ao reativar.');}
 };
 window.__del=(id,nm)=>{delPend={id,nome:nm};document.getElementById('deleteConfirmText').textContent=`Tem certeza que deseja excluir "${nm}"? Essa ação não pode ser desfeita.`;delModalOverlay.classList.remove('hidden');};
 document.getElementById('cancelDeleteModal').addEventListener('click',()=>{delModalOverlay.classList.add('hidden');delPend=null;});
