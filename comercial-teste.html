@@ -403,10 +403,12 @@ const TIME = [
 // quem faz reunião (agenda da LB): o horário livre é calculado por pessoa
 const CLOSERS = [['guilherme@lbmarketplace.com.br', 'Guilherme'], ['duda@lbmarketplace.com.br', 'Duda'], ['felipesoares@potencialmidia.com', 'Felipe'], ['lincoln@lbmarketplace.com.br', 'Lincoln']]; // Carol saiu (16/11/2026): não faz reunião de closer
 const HORARIO = [9, 19]; // reuniões das 9h às 19h, de 30 em 30 min
-const HORARIO_SABADO = [9, 13]; // sábado das 9h às 13h (Lincoln 29/10/2026)
+const HORARIO_SABADO = null; // 21/12/2026 (Lincoln): sábado e domingo sem reunião (era 9h–13h desde 29/10)
+// 21/12/2026 (Lincoln): dias sem agenda (festas) — vale pra todo mundo, inclusive quem tem horário próprio
+const DIAS_SEM_AGENDA = new Set(['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
 // 30/10/2026: horário próprio de quem não segue o padrão — Duda só das 17h às 21h30, todo dia (sábado e domingo também)
 const HORARIO_PESSOA = { 'duda@lbmarketplace.com.br': { semana: [9, 18.5] } }; // Duda (16/11/2026): seg a sex das 9h às 18h30
-function horarioDe(email, sem) { const p = HORARIO_PESSOA[email]; if (p?.todos) return p.todos; if (p?.semana) return sem === 0 || sem === 6 ? null : p.semana; if (sem === 0) return null; return sem === 6 ? HORARIO_SABADO : HORARIO; }
+function horarioDe(email, sem, dia) { if (dia && DIAS_SEM_AGENDA.has(dia)) return null; const p = HORARIO_PESSOA[email]; if (p?.todos) return p.todos; if (p?.semana) return sem === 0 || sem === 6 ? null : p.semana; if (sem === 0) return null; return sem === 6 ? HORARIO_SABADO : HORARIO; }
 const MOTIVOS = ['Não respondeu mais', 'Achou caro / sem dinheiro agora', 'Não é o momento', 'Não qualificado (sem perfil)', 'Fechou com outra assessoria', 'Sem produto / estoque', 'Só queria informação', 'Outro'];
 
 const PAGINAS = {
@@ -1526,7 +1528,7 @@ function closerRodizio(e, ini) {
   const conta = (em) => S.leads.filter((x) => x.reuniaoMarcada?.rodizio && low(x.reuniaoMarcada.com) === em && new Date(M.ms(x.reuniaoMarcada.inicio)).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 7) === mes).length;
   const br = new Date(ini - 3 * 3600000); const sem = br.getUTCDay(); const h = br.getUTCHours() + br.getUTCMinutes() / 60;
   const fim = M.ms(e.end?.dateTime) || ini + 30 * 60000;
-  const livre = (em) => { const hr = horarioDe(em, sem); if (!hr || h < hr[0] || h >= hr[1]) return false;
+  const diaR = br.toISOString().slice(0, 10); const livre = (em) => { const hr = horarioDe(em, sem, diaR); if (!hr || h < hr[0] || h >= hr[1]) return false;
     return !(S.agenda?.eventos || []).some((o) => o.id !== e.id && M.ms(o.start?.dateTime) < fim && (M.ms(o.end?.dateTime) || M.ms(o.start?.dateTime) + 30 * 60000) > ini && ocupaPessoa(o, em)); };
   const op = RODIZIO_AUTOAGENDA.filter(livre).sort((a, b) => conta(a) - conta(b));
   return op[0] || REUNIAO_LINCOLN_VAI_PARA;
@@ -1589,7 +1591,7 @@ function ocupaPessoa(e, email) { const cl = closersDoEvento(e); return cl.length
 function livresDoDia(dia, email, eventos, dur = 30) {
   const ocup = (eventos || []).filter((e) => M.diaBR(e.start.dateTime) === dia && e.transparency !== 'transparent').filter((e) => ocupaPessoa(e, email)).map((e) => [M.ms(e.start.dateTime), M.ms(e.end.dateTime)]);
   const sem = new Date(dia + 'T12:00:00-03:00').getUTCDay(); // 0 domingo · 6 sábado
-  const hr = horarioDe(email, sem); if (!hr) return []; // domingo sem reunião (menos quem tem horário próprio)
+  const hr = horarioDe(email, sem, dia); if (!hr) return []; // domingo sem reunião (menos quem tem horário próprio)
   const [hIni, hFim] = hr;
   const ls = []; for (let m = Math.round(hIni * 60); m + dur <= Math.round(hFim * 60); m += 30) { const hh = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); const ini = Date.parse(calIso(dia, hh)), fim = ini + dur * 60000; if (ini < Date.now() + 15 * 60000) continue; ls.push({ h: hh, livre: !ocup.some(([a, b]) => ini < b && fim > a) }); }
   return ls;
