@@ -552,6 +552,8 @@ function montarNav() {
   const ps = Object.entries(PAGINAS).filter(([, p]) => p.papeis.includes(S.papel));
   $('#nav').innerHTML = ps.map(([k, p]) => `<button data-pg="${k}">${ico(p.ic)}<span>${p.rot}</span><span class="bdg hide" data-bdg="${k}"></span></button>`).join('');
   $('#mobBar').innerHTML = ps.filter(([k]) => k !== 'equipe').slice(0, 5).map(([k, p]) => `<button data-pg="${k}">${ico(p.ic)}<span>${p.rot}</span><span class="bdg hide" data-bdg="${k}"></span></button>`).join('');
+  $('#nav').insertAdjacentHTML('beforeend', `<button id="btnProposta" title="Abre em outra aba, só pra equipe. Compartilhe a tela na ligação.">${ico('lista')}<span>Proposta</span></button>`); // 22/12/2026 (Lincoln): fechada, só com login
+  $('#btnProposta').onclick = () => window.open('proposta.html', '_blank');
   document.querySelectorAll('[data-pg]').forEach((b) => (b.onclick = () => irPara(b.dataset.pg)));
 }
 function irPara(pg) {
