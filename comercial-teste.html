@@ -409,6 +409,10 @@ const DIAS_SEM_AGENDA = new Set(['2026-12-24', '2026-12-25', '2026-12-26', '2026
 // 30/10/2026: horário próprio de quem não segue o padrão — Duda só das 17h às 21h30, todo dia (sábado e domingo também)
 const HORARIO_PESSOA = { 'duda@lbmarketplace.com.br': { semana: [9, 18.5] } }; // Duda (16/11/2026): seg a sex das 9h às 18h30
 function horarioDe(email, sem, dia) { if (dia && DIAS_SEM_AGENDA.has(dia)) return null; const p = HORARIO_PESSOA[email]; if (p?.todos) return p.todos; if (p?.semana) return sem === 0 || sem === 6 ? null : p.semana; if (sem === 0) return null; return sem === 6 ? HORARIO_SABADO : HORARIO; }
+// 22/12/2026 (Lincoln): reunião só até 7 dias pra frente (a página do Google também); anda sozinho todo dia. Gestor pode passar do limite confirmando.
+const JANELA_AGENDA_DIAS = 7;
+const limiteAgenda = () => M.somaDias(hoje(), JANELA_AGENDA_DIAS);
+function passaDaJanela(dia) { if (dia <= limiteAgenda()) return false; if (!gestor()) { toast(`Só dá pra marcar até ${brData(limiteAgenda())} (${JANELA_AGENDA_DIAS} dias).`); return true; } return !confirm(`${brData(dia)} passa do limite de ${JANELA_AGENDA_DIAS} dias (até ${brData(limiteAgenda())}). Marcar mesmo assim?`); }
 const MOTIVOS = ['Não respondeu mais', 'Achou caro / sem dinheiro agora', 'Não é o momento', 'Não qualificado (sem perfil)', 'Fechou com outra assessoria', 'Sem produto / estoque', 'Só queria informação', 'Outro'];
 
 const PAGINAS = {
@@ -1614,7 +1618,7 @@ function rAgenda() {
     <div>${AG_LEG}<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">${agVistaBtns()}<b style="font-size:15px">Próximas reuniões</b>${agTagSel()}${gestor() ? '<button class="btn sm" id="agLemb" style="margin-left:auto">Lembretes automáticos</button>' : ''}<button class="btn sm" id="agRec" style="${gestor() ? '' : 'margin-left:auto'}">Atualizar</button></div>
       ${dias.map((d) => { const ev = evs.filter((e) => M.diaBR(e.start.dateTime) === d).sort((a, b) => M.ms(a.start.dateTime) - M.ms(b.start.dateTime)); return ev.length ? `<div class="ag-dia"><b>${d === hoje() ? 'Hoje · ' : ''}${nomeDia(d)}</b><div class="card">${ev.map(eventoHtml).join('')}</div></div>` : ''; }).join('') || '<div class="card vazio">Nenhuma reunião nos próximos 14 dias.</div>'}</div>
     <div><div class="card painel" style="position:sticky;top:0"><h3>Horários livres</h3><div class="ds">${vendedor() ? 'Seus horários livres no dia.' : 'Toque num horário livre pra marcar um lead direto.'}</div>
-      <div class="c-filtros" style="margin-bottom:12px">${dias.slice(0, 10).map((d) => `<button class="${d === dia ? 'on' : ''}" data-agdia="${d}">${d === hoje() ? 'Hoje' : nomeDia(d)}</button>`).join('')}</div>
+      <div class="c-filtros" style="margin-bottom:12px">${dias.slice(0, JANELA_AGENDA_DIAS + 1).map((d) => `<button class="${d === dia ? 'on' : ''}" data-agdia="${d}">${d === hoje() ? 'Hoje' : nomeDia(d)}</button>`).join('')}</div>
       ${quemFaz.map(([em, nm]) => { const ls = livresDoDia(dia, em, S.agenda.eventos); return `<div style="margin-bottom:14px"><b style="display:block;margin-bottom:6px">${esc(nm)} <span style="color:var(--dim);font-weight:500;font-size:12px">${ls.filter((x) => x.livre).length} livres</span></b><div class="livres">${ls.length ? ls.map((x) => x.livre ? `<button data-slot="${dia}|${x.h}|${em}">${x.h}</button>` : `<button class="ocup" data-slot="${dia}|${x.h}|${em}" title="Já tem reunião. Clique pra encaixar outro lead.">${x.h}</button>`).join('') : '<span style="color:var(--dim);font-size:12.5px">Sem horário nesse dia.</span>'}</div></div>`; }).join('')}
     </div></div></div>`;
   if (matchMedia('(max-width:900px)').matches) $('#agGrid').style.gridTemplateColumns = 'minmax(0,1fr)';
@@ -1718,7 +1722,7 @@ async function moverEvento(e, iniMs) {
 async function confirmarMover(e, dia, h) {
   const iniMs = Date.parse(calIso(dia, h)); if (iniMs === M.ms(e.start.dateTime)) return;
   if (iniMs < Date.now()) return toast('Esse horário já passou.');
-  const l = leadDoEvento(e); const cl = closersDoEvento(e); const dur = (M.ms(e.end?.dateTime) || M.ms(e.start.dateTime) + 1800000) - M.ms(e.start.dateTime);
+  const l = leadDoEvento(e); if (l && passaDaJanela(dia)) return; const cl = closersDoEvento(e); const dur = (M.ms(e.end?.dateTime) || M.ms(e.start.dateTime) + 1800000) - M.ms(e.start.dateTime);
   const conflito = (S.agSemCache?.[S.agSemIni]?.eventos || []).find((o) => o.id !== e.id && closersDoEvento(o).some((x) => cl.includes(x)) && M.ms(o.start.dateTime) < iniMs + dur && (M.ms(o.end?.dateTime) || M.ms(o.start.dateTime) + 1800000) > iniMs);
   const nome = l?.nome || e.summary || 'Compromisso';
   if (!confirm(`Reagendar ${nome}?\n\nDe: ${brData(M.diaBR(e.start.dateTime))} às ${hora(e.start.dateTime)}\nPara: ${brData(dia)} às ${h}${conflito ? `\n\nAtenção: já tem "${leadDoEvento(conflito)?.nome || conflito.summary || 'compromisso'}" nesse horário.` : ''}\n\nOs convidados recebem a atualização do Google.`)) return;
@@ -1808,7 +1812,7 @@ async function marcarReuniao(id, pre = {}) {
   if (reag && !pre.com) pre = { ...pre, com: rAtual.com };
   const dia0 = pre.dia || (reag ? M.diaBR(rAtual.inicio) : (new Date().getHours() >= 17 ? M.somaDias(hoje(), 1) : hoje()));
   modal(`<h3>${reag ? 'Reagendar reunião' : 'Marcar reunião'} com ${esc(l.nome)}</h3><p class="ds">Cria o evento na agenda da LB com link do Meet e convite pro lead.</p>
-    <div class="grid g3" style="gap:10px"><div><label>Dia</label><input type="date" id="mrDia" min="${hoje()}" value="${dia0}"></div><div><label>Duração</label><select id="mrDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hora</option></select></div><div><label>Com quem</label><select id="mrCom">${quem.map(([e, n]) => `<option value="${e}" ${pre.com === e ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div class="grid g3" style="gap:10px"><div><label>Dia</label><input type="date" id="mrDia" min="${hoje()}" ${gestor() ? '' : `max="${limiteAgenda()}"`} value="${dia0}"></div><div><label>Duração</label><select id="mrDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hora</option></select></div><div><label>Com quem</label><select id="mrCom">${quem.map(([e, n]) => `<option value="${e}" ${pre.com === e ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
     <label>Horário livre</label><div class="livres" id="mrLivres"></div><input type="hidden" id="mrHora" value="${pre.hora || ''}">
     <label>Encaixar em outro horário (pode ser junto de outra reunião)</label><input type="time" id="mrOutra" step="300">
     <label>E-mail do lead (recebe o convite)</label><input type="email" id="mrEmail" value="${esc(l.email || '')}" placeholder="email@cliente.com">
@@ -1821,7 +1825,7 @@ async function marcarReuniao(id, pre = {}) {
     ov.querySelector('#mrOutra').onchange = (k) => { if (k.target.value) { ov.querySelector('#mrHora').value = k.target.value; desenha(); } };
     ov.querySelector('#mrOk').onclick = async (ev) => {
       const dia = ov.querySelector('#mrDia').value, h = ov.querySelector('#mrHora').value, dur = Number(ov.querySelector('#mrDur').value), com = ov.querySelector('#mrCom').value, email = ov.querySelector('#mrEmail').value.trim();
-      if (!dia || !h) { toast('Escolha um horário livre.'); return; } if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('E-mail inválido.'); return; }
+      if (!dia || !h) { toast('Escolha um horário livre.'); return; } if (passaDaJanela(dia)) return; if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('E-mail inválido.'); return; }
       const ini = new Date(calIso(dia, h)), fim = new Date(ini.getTime() + dur * 60000); const comNome = CLOSERS.find((x) => x[0] === com)?.[1] || '';
       if (ini.getTime() < Date.now() && !confirm('Esse horário já passou. Registrar a reunião mesmo assim?')) return;
       const choque = (S.agenda?.eventos || []).filter((o) => o.id !== l.reuniaoMarcada?.eventoId && o.transparency !== 'transparent' && ocupaPessoa(o, com) && M.ms(o.start.dateTime) < fim.getTime() && (M.ms(o.end?.dateTime) || M.ms(o.start.dateTime) + 1800000) > ini.getTime());
