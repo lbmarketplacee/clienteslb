@@ -1497,6 +1497,11 @@ async function sincronizarAgenda() {
       p.reuniaoMarcada = { inicio: new Date(ini).toISOString(), fim: e.end?.dateTime ? new Date(e.end.dateTime).toISOString() : new Date(ini + 30 * 60000).toISOString(), eventoId: e.id, meet: e.hangoutLink || '', com, comNome: CLOSERS.find((c) => c[0] === com)?.[1] || '', por: 'Agenda Google', em: r?.em || Date.now(), origem: 'agenda' , ...(rod ? { rodizio: true } : {}) };
       if (!l.primeiraRespostaEm) p.primeiraRespostaEm = Date.now();
       await updateDoc(doc(db, 'crmLeads', l.id), p).catch(() => { });
+      // 21/12/2026 (Lincoln: "só chega no meu e-mail"): a página de agendamento é do lincoln@ → põe o closer escolhido como
+      // convidado do evento (sendUpdates=all no Apps Script) pra ele receber o convite do Google e ver na agenda dele
+      const conv = (e.attendees || []).map((a) => ({ email: a.email, ...(a.displayName ? { displayName: a.displayName } : {}) }));
+      if (com && com !== 'lincoln@lbmarketplace.com.br' && CLOSERS.some((c) => c[0] === com) && !conv.some((a) => low(a.email) === low(com)))
+        await calWeb('mover', { id: e.id, start: e.start, end: e.end, attendees: [...conv, { email: com }] }).catch(() => { });
     }
   } finally { sincronizando = false; }
 }
