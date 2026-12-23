@@ -371,3 +371,11 @@ html body .table-wrap table{min-width:900px}
 html body .table-wrap .mp-badges{max-width:300px}
 html body .cm-destaque-tags{display:none!important}
 @media(max-width:900px){html body .table-wrap table{min-width:760px}}
+/* celular: nome, vendas e ações cabem sem rolar de lado */
+@media(max-width:760px){
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) table{min-width:0}
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) :is(th,td):is(:nth-child(2),:nth-child(4)){display:none}
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) td{padding:12px 8px}
+  html body .table-wrap .cli-email{overflow-wrap:anywhere}
+  html body .table-wrap .actions-cell .btn{display:none}
+}
