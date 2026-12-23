@@ -291,7 +291,6 @@ html body .cli-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 html[data-theme="light"]{--purple:var(--ds-text-2);--purple-bg:var(--ds-surface-2)}
 html body .page-head-icon,html body .summary-card .sc-icon,html body .perf-icon,html body .prod-tab-ico,html body .calc-title-lines,html body .cm-tool-tag{display:none!important}
 html body .cm-secao-ico:not(.marca-shopee):not(.marca-tiktokshop):not(.marca-mercadolivre):not(.marca-shein):not(.marca-whatsapp){display:none!important}
-html body .sc-label br{display:none}
 /* menu */
 html body .sidebar .nav-item{white-space:nowrap}
 html body .sidebar .nav-item .nav-pend{position:static!important;transform:none!important;margin-left:auto;flex:none}
@@ -368,3 +367,7 @@ html body .c360-avatar,html body .user-avatar{background:var(--ds-surface-2)!imp
   html body .link-card{grid-template-columns:1fr}html body .link-card>*{grid-column:1!important;grid-row:auto!important}
   html body .chk-card{display:block;padding-top:12px}html body .chk-card-nome{width:auto}html body .chk-card-body{padding:4px 0 14px!important}
 }
+html body .table-wrap table{min-width:900px}
+html body .table-wrap .mp-badges{max-width:300px}
+html body .cm-destaque-tags{display:none!important}
+@media(max-width:900px){html body .table-wrap table{min-width:760px}}
