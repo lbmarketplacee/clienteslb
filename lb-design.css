@@ -283,3 +283,104 @@ html body .ac-logl span{display:block;color:var(--ds-text-3);font-size:11px}
 /* logo da loja na bolinha do cliente (27/11/2026) — vem da Shopee (get_profile.shop_logo) em clientes.logoUrl */
 html body .cli-avatar.tem-logo{padding:0!important;overflow:hidden;background:var(--ds-surface)!important}
 html body .cli-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== 22/12/2026: tirar a cara de template (pedido do Lincoln) =====
+   Sem emoji, sem quadradinho de ícone em título, sem etiqueta decorativa.
+   Uma ação principal por linha; o resto no menu "mais". */
+:root{--purple:var(--ds-text-2);--purple-bg:var(--ds-surface-2)}
+html[data-theme="light"]{--purple:var(--ds-text-2);--purple-bg:var(--ds-surface-2)}
+html body .page-head-icon,html body .summary-card .sc-icon,html body .perf-icon,html body .prod-tab-ico,html body .calc-title-lines,html body .cm-tool-tag{display:none!important}
+html body .cm-secao-ico:not(.marca-shopee):not(.marca-tiktokshop):not(.marca-mercadolivre):not(.marca-shein):not(.marca-whatsapp){display:none!important}
+/* menu */
+html body .sidebar .nav-item{white-space:nowrap}
+html body .sidebar .nav-item .nav-pend{position:static!important;transform:none!important;margin-left:auto;flex:none}
+html body .sidebar .nav-item:has(.nav-pend.on){padding-right:10px!important}
+/* tabela de clientes */
+html body th.num,html body td.num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .table-wrap .actions-cell{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+html body .table-wrap .actions-cell .btn{white-space:nowrap}
+html body .table-wrap .mp-badges{flex-direction:row!important;max-width:340px}
+#cliMenu{position:fixed;z-index:9500;min-width:200px;background:var(--ds-surface);border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow-pop);padding:5px}
+#cliMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ds-text);font:500 13px var(--ds-font);padding:8px 10px;border-radius:6px;cursor:pointer}
+#cliMenu button:hover,#cliMenu button:focus-visible{background:var(--ds-hover);outline:none}
+#cliMenu button.perigo{color:var(--ds-neg)}
+#cliMenu p{margin:5px 0 0;padding:8px 10px 4px;border-top:1px solid var(--ds-border);font-size:12px;color:var(--ds-text-3)}
+/* cadastros recebidos */
+.cad-linha{padding:18px 0;border-top:1px solid var(--ds-border)}
+.cad-linha:first-child{border-top:0;padding-top:4px}
+.cad-cab{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.cad-cab h3{font-size:16px;margin:0;color:var(--ds-text)}
+.cad-cab p{margin:3px 0 0;font-size:13px;color:var(--ds-text-2)}
+.cad-quando{font-size:13px;color:var(--ds-text-3);white-space:nowrap}
+.cad-dados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:14px 0}
+.cad-dados dt{font-size:12px;color:var(--ds-text-3)}
+.cad-dados dd{margin:2px 0 0;font-size:13px;color:var(--ds-text);overflow-wrap:anywhere}
+html body .cad-falta{color:var(--ds-warn)!important;font-weight:500}
+.cad-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cad-descartar{margin-left:auto;border:0;background:transparent;color:var(--ds-text-3);font:500 13px var(--ds-font);cursor:pointer;padding:6px 4px}
+.cad-descartar:hover{color:var(--ds-neg)}
+/* calculadora */
+.calc-tit{font-size:15px;margin:0 0 12px;color:var(--ds-text)}
+html body .calc-preview-rows{gap:0}
+html body .calc-preview-row,html body .calc-preview-row.highlight{background:transparent!important;border:0!important;border-bottom:1px solid var(--ds-border)!important;border-radius:0!important;padding:12px 0!important}
+html body .calc-preview-row:last-child{border-bottom:0!important}
+html body .calc-preview-row .cpr-label,html body .calc-preview-row .cpr-val{color:var(--ds-text)!important}
+html body .calc-preview-row.highlight .cpr-val{color:var(--ds-pos)!important}
+/* links úteis: lista */
+html body .links-grid{grid-template-columns:1fr!important;gap:0!important}
+html body .link-card{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:4px 24px;align-items:center;background:transparent!important;border:0!important;border-top:1px solid var(--ds-border)!important;border-radius:0!important;padding:14px 0!important;transform:none!important;box-shadow:none!important}
+html body .link-card .link-head{margin:0;grid-row:1/3}
+html body .link-card .link-tag{color:var(--ds-text-3)!important;font-weight:400;font-size:12px!important}
+html body .link-card .link-obs{margin:0!important;color:var(--ds-text-2)}
+html body .link-card .link-url{grid-column:2;background:transparent!important;border:0!important;padding:0!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ds-font)!important;font-size:12px!important}
+html body .link-card .link-actions{grid-column:3;grid-row:1/3;display:flex;gap:8px}
+html body .link-card .btn-gold,html body .chk-card .btn-gold{background:var(--ds-surface)!important;color:var(--ds-text)!important;border-color:var(--ds-border)!important}
+/* checklist: lista */
+html body .chk-hub-grid{grid-template-columns:1fr!important;gap:0!important}
+html body .chk-card{display:flex;align-items:center;background:transparent!important;border:0!important;border-top:1px solid var(--ds-border)!important;border-radius:0!important;transform:none!important}
+html body .chk-card-nome{width:180px;flex:none;font-weight:600;font-size:14px;color:var(--ds-text)}
+html body .chk-card-body{flex:1;padding:14px 0!important}
+html body .chk-card-btn{border-color:var(--ds-border)!important;color:var(--ds-text)!important;padding:7px 14px!important}
+/* Central da Loja: abas de verdade */
+html body .prod-tabs{display:flex!important;gap:2px!important;border-bottom:1px solid var(--ds-border);overflow-x:auto}
+html body .prod-tab{flex:none!important;padding:10px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;transform:none!important}
+html body .prod-tab::before{display:none!important}
+html body .prod-tab small{display:none!important}
+html body .prod-tab b{font-size:14px!important;font-weight:500!important;color:var(--ds-text-2)}
+/* Central de Marketing */
+html body .cm-tool-card{padding:14px 16px!important;gap:12px!important;align-items:center!important}
+html body .cm-card-destaque{grid-column:auto!important}
+html body .cm-card-destaque .cm-tool-titulo,html body .cm-tool-titulo{font-size:14px!important}
+html body .cm-tool-desc{font-size:12.5px!important;line-height:1.4!important;margin-top:2px}
+html body .cm-tool-ico{width:32px!important;height:32px!important;border-radius:7px!important;flex:none}
+html body .cm-tool-ico svg{max-width:20px;max-height:20px}
+html body .cm-tool-ico.marca:not(.marca-shopee):not(.marca-tiktokshop):not(.marca-mercadolivre):not(.marca-shein):not(.marca-whatsapp),html body .cm-tool-ico.cm-destaque-ico{background:var(--ds-surface-2)!important;border:1px solid var(--ds-border)}
+html body .cm-tool-ico.marca:not(.marca-shopee):not(.marca-tiktokshop):not(.marca-mercadolivre):not(.marca-shein):not(.marca-whatsapp) svg{stroke:var(--ds-text-2)!important}
+html body .marca-shopee{background:#ee4d2d!important}html body .marca-mercadolivre{background:#ffe600!important}html body .marca-tiktokshop,html body .marca-shein{background:#000!important}html body .marca-whatsapp{background:#25d366!important}
+html body .cm-bloco-tit{letter-spacing:0!important;text-transform:none!important;font-size:13px!important;color:var(--ds-text-2)!important}
+/* degradês que sobravam */
+html body .prod-card,html body .lj-dia,html body .lj-aj,html body .brd-card,html body .c360-head,html body .cc-tab.on,html body .cc-pessoa.top,html body .up-fill,html body .cl-progress-fill,html body .lj-alerta{background-image:none!important}
+html body .up-fill,html body .cl-progress-fill{background-color:var(--ds-accent)!important}
+html body .c360-avatar,html body .user-avatar{background:var(--ds-surface-2)!important;color:var(--ds-text)!important}
+@media(max-width:760px){
+  .cad-cab{flex-direction:column;gap:4px}.cad-dados{grid-template-columns:1fr}
+  html body .link-card{grid-template-columns:1fr}html body .link-card>*{grid-column:1!important;grid-row:auto!important}
+  html body .chk-card{display:block;padding-top:12px}html body .chk-card-nome{width:auto}html body .chk-card-body{padding:4px 0 14px!important}
+}
+html body .table-wrap table{min-width:900px}
+html body .table-wrap .mp-badges{max-width:300px}
+html body .cm-destaque-tags{display:none!important}
+@media(max-width:900px){html body .table-wrap table{min-width:760px}}
+/* celular: nome, vendas e ações cabem sem rolar de lado */
+@media(max-width:760px){
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) table{min-width:0}
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) :is(th,td):is(:nth-child(2),:nth-child(4)){display:none}
+  html body .table-wrap:has(#clientTableBody,#clientTableBody2) td{padding:12px 8px}
+  html body .table-wrap .cli-email{overflow-wrap:anywhere}
+  html body .table-wrap .actions-cell .btn{display:none}
+}
+/* dourado só em ação: rótulos e nomes voltam pro texto */
+html body .modal h2,html body .modal h3,html body .jr-col h4,html body .jr-etapa h4{color:var(--ds-text)!important}
+html body .cad-det-grid b{color:var(--ds-text-3)!important;font-weight:400!important}
+html body #cadDetCorpo .cadastro-plataforma-tag{background:var(--ds-surface-2)!important;color:var(--ds-text-2)!important;font-weight:500!important}
+html body .jr-pill,html body .jr-pill[class]{color:var(--ds-text-2)!important;border-color:var(--ds-border-strong)!important}

@@ -27,8 +27,8 @@ function md(t) {
 }
 
 const CSS = `
-#asBtn{position:fixed;right:24px;bottom:24px;z-index:9998;width:54px;height:54px;border-radius:50%;border:1px solid var(--ds-accent);background:var(--ds-accent);color:var(--ds-on-accent);box-shadow:var(--ds-shadow-pop);cursor:pointer;display:flex;align-items:center;justify-content:center}
-#asBtn svg{width:24px;height:24px}
+#asBtn{position:fixed;right:24px;bottom:24px;z-index:9998;width:44px;height:44px;border-radius:50%;border:1px solid var(--ds-border-strong);background:var(--ds-surface);color:var(--ds-text);box-shadow:var(--ds-shadow-pop);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#asBtn svg{width:20px;height:20px}
 #asPainel{position:fixed;right:24px;bottom:90px;z-index:9999;width:440px;max-width:calc(100vw - 24px);height:680px;max-height:calc(100vh - 110px);background:var(--ds-surface);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-radius);box-shadow:var(--ds-shadow-pop);display:none;flex-direction:column;font-family:var(--ds-font);overflow:hidden}
 #asPainel.on{display:flex}
 #asPainel .as-cab{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ds-border)}
@@ -79,7 +79,7 @@ const CSS = `
 @media (max-width:600px){#asPainel{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}#asBtn{bottom:76px;right:14px}}
 `;
 
-const ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
+const ICONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
 const SUGESTOES = ['Quanto a LB faturou hoje e quem mais vendeu?', 'O que precisa de ação nas lojas agora?', 'Como funciona a etiqueta com declaração no ERP?', 'Quais são as regras da Roma Aviamentos?'];
 
 function montar() {
