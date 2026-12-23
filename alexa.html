@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Alexa da LB</title>
+<link rel="stylesheet" href="lb-design.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--ds-bg);color:var(--ds-text);font:16px/1.5 var(--ds-font);padding:32px 20px 64px}
+main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px;font-weight:600}h2{font-size:17px;margin:0 0 6px;font-weight:600}p{margin:0 0 14px;color:var(--ds-text-2)}
+section{border-top:1px solid var(--ds-border);padding:22px 0}[hidden]{display:none!important}
+button{min-height:44px;padding:0 18px;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-sm);background:var(--ds-surface);color:var(--ds-text);font:500 15px var(--ds-font);cursor:pointer}
+button.p{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent)}button:disabled{opacity:.6}button:focus-visible,input:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+input{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-sm);background:var(--ds-surface);color:var(--ds-text);font:16px var(--ds-font)}
+form{display:flex;gap:10px}form button{flex:none}.res{margin:12px 0 0;color:var(--ds-text)}.erro{color:var(--ds-neg)}.ok{color:var(--ds-pos)}
+.rot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--ds-border)}.rot b{font-weight:500;display:block}.rot span{color:var(--ds-text-2);font-size:14px}.rot button{flex:none}
+.linha{display:flex;gap:10px;flex-wrap:wrap}
+</style></head><body><main>
+<h1>Alexa da LB</h1><p id="txt">Só o Lincoln e a Carol abrem esta página.</p>
+<button id="entrar" class="p" type="button" hidden>Entrar com o Google</button><p id="erro" class="erro" role="alert"></p>
+<div id="tela" hidden>
+<section><h2>Liberar um aparelho</h2><p>Fale "Alexa, abrir central LB". Ela diz um código de 6 números, que vale 10 minutos.</p>
+<form id="fcod"><input id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="Código" aria-label="Código falado pela Alexa" required><button class="p">Liberar</button></form><p id="rcod" class="res" role="status"></p></section>
+<section><h2>Testar por escrito</h2><p>A resposta é a mesma que ela vai falar.</p>
+<form id="fper"><input id="per" placeholder="Como está a Bizzu?" aria-label="Pergunta" required><button class="p">Perguntar</button></form><p id="rper" class="res" role="status"></p></section>
+<section><h2>Configuração no site da Amazon</h2><p>O modelo vai no editor JSON da skill. O endereço vai em Endpoint, opção HTTPS.</p>
+<div class="linha"><button id="cmod" type="button">Copiar modelo</button><button id="cend" type="button">Copiar endereço</button></div></section>
+<section><h2>Rotinas no app da Alexa</h2><p>Para falar sem o nome da skill, crie uma rotina por frase. Em "Quando", escolha Voz e digite a frase. Em "Ação", escolha Personalizado e cole o texto copiado.</p><div id="rots"></div></section>
+</div></main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+const app = initializeApp({ apiKey: "AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE", authDomain: "lb-gestao-clientes.firebaseapp.com", projectId: "lb-gestao-clientes", appId: "1:344033285587:web:fbdae7d44eaf5bac760b26" });
+const auth = getAuth(app), $ = (s) => document.getElementById(s), API = 'https://lb-shopee-gmv.vercel.app/api/alexa'; // getAuth guarda o login em IndexedDB
+const chamar = async (acao, corpo) => { const r = await fetch(`${API}?acao=${acao}`, { method: corpo ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), ...(corpo ? { 'Content-Type': 'application/json' } : {}) }, body: corpo && JSON.stringify(corpo) }); const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'Não funcionou.'); return j; };
+const copiar = async (b, t) => { const a = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; } catch { b.textContent = 'Não copiou'; } setTimeout(() => { b.textContent = a; }, 1500); };
+const enviar = (f, saida, fn) => { $(f).onsubmit = async (e) => { e.preventDefault(); const b = e.target.querySelector('button'), s = $(saida); b.disabled = true; s.className = 'res'; s.textContent = 'Um instante…'; try { s.textContent = await fn(s); } catch (x) { s.className = 'res erro'; s.textContent = x.message; } b.disabled = false; }; };
+enviar('fcod', 'rcod', async (s) => { await chamar('parear', { codigo: $('cod').value }); s.className = 'res ok'; $('cod').value = ''; return 'Liberada. Já pode perguntar para a Alexa.'; });
+let hist = [];
+enviar('fper', 'rper', async () => { const p = $('per').value; const j = await chamar('testar', { texto: p, hist }); hist = [...hist, { p, r: j.fala }].slice(-5); return j.fala; });
+$('entrar').onclick = async () => { $('erro').textContent = ''; try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('erro').textContent = 'Não entrou: ' + (e.code || e.message); } };
+onAuthStateChanged(auth, async (u) => {
+  $('entrar').hidden = !!u; $('tela').hidden = true; $('erro').textContent = ''; if (!u) return;
+  try {
+    const j = await chamar('modelo'); $('txt').textContent = 'Consulta de vendas, lojas, leads, reuniões e tarefas por voz.';
+    $('cmod').onclick = (e) => copiar(e.target, JSON.stringify(j.modelo, null, 2)); $('cend').onclick = (e) => copiar(e.target, API);
+    $('rots').replaceChildren(...j.rotinas.map((r) => { const d = document.createElement('div'), t = document.createElement('div'), a = document.createElement('b'), c = document.createElement('span'), b = document.createElement('button'); d.className = 'rot'; a.textContent = r.frase; c.textContent = r.acao; b.type = 'button'; b.textContent = 'Copiar ação'; b.setAttribute('aria-label', 'Copiar ação da rotina ' + r.frase); b.onclick = () => copiar(b, r.acao); t.append(a, c); d.append(t, b); return d; }));
+    $('tela').hidden = false;
+  } catch (e) { $('erro').textContent = e.message; $('entrar').hidden = false; }
+});
+</script></body></html>
