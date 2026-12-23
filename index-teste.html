@@ -4195,7 +4195,7 @@ function dhRender(){
   if(q){set('dhQueda',String(q.lista.length));set('dhQuedaSub',`7 dias. A carteira toda: ${dhPct(q.cart)}`);}
   set('dhAtivos',String(ativos.length));
   const vend=H?.lojas?.length;set('dhAtivosSub',vend?`${vend} já venderam hoje`:'&nbsp;');
-  dhAtencao(q,ativos);dhMarketplaces(H);
+  dhAtencao(q,ativos);dhMarketplaces(H);try{renderDashCharts();}catch(e){}
 }
 function dhAtencao(q,ativos){
   const el=document.getElementById('dhAtencao');if(!el)return;
@@ -4224,7 +4224,7 @@ let dhGraf=null,dhGrafChave='';
 function renderDashCharts(){
   const cv=document.getElementById('dhBarras');if(!cv||typeof Chart==='undefined')return;
   const g=gmvPorMes();const atual=dhDia(0).slice(0,7);const ms=Object.keys(g).filter(m=>m<=atual&&g[m].gmv>0).sort().slice(-12);if(!ms.length)return;
-  const v=ms.map(m=>Math.round(g[m].gmv));const css=getComputedStyle(document.documentElement);const cor=n=>css.getPropertyValue(n).trim();
+  const H=dh.dias[dhDia(0)];const v=ms.map(m=>Math.round(m===atual&&H?.baseMes?H.baseMes+(H.total||0):g[m].gmv));const css=getComputedStyle(document.documentElement);const cor=n=>css.getPropertyValue(n).trim();
   const chave=JSON.stringify([ms,v,cor('--ds-accent')]);if(chave===dhGrafChave&&dhGraf)return;dhGrafChave=chave;dhGraf?.destroy();
   document.getElementById('dhMesesSub').textContent=ms.at(-1)===atual?`${fmtMes(atual)} ainda em andamento`:'';
   dhGraf=new Chart(cv.getContext('2d'),{type:'bar',data:{labels:ms.map(m=>fmtMes(m).replace('/20','/')),datasets:[{data:v,backgroundColor:ms.map(m=>m===atual?cor('--ds-accent'):cor('--ds-border-strong')),hoverBackgroundColor:cor('--ds-accent'),borderRadius:3,maxBarThickness:44}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{label:c=>fmtR(c.raw)}}},scales:{x:{border:{display:false},grid:{display:false},ticks:{color:cor('--ds-text-3'),font:{size:11}}},y:{border:{display:false},grid:{color:cor('--ds-grid')},ticks:{color:cor('--ds-text-3'),font:{size:11},maxTicksLimit:5,callback:x=>fmtRk(x)}}}}});
@@ -4272,7 +4272,7 @@ function perfMesesAuto(){
   for(const c of clientesCache||[]){
     if(c.ativo===false&&!c.gmvHistorico)continue;
     const hist={...(c.gmvHistorico||{})};
-    if(!hist[mesAtual]&&(c.gmvShopeeAutomatico||c.tiktokGmv||c.gmvMlAutomatico))hist[mesAtual]={shopee:Number(c.gmvShopeeAutomatico)||0,tiktok:Number(c.tiktokGmv)||0,ml:Number(c.gmvMlAutomatico)||0};
+    if(c.ativo!==false&&!hist[mesAtual]&&(c.gmvShopeeAutomatico||c.tiktokGmv||c.gmvMlAutomatico))hist[mesAtual]={shopee:Number(c.gmvShopeeAutomatico)||0,tiktok:Number(c.tiktokGmv)||0,ml:Number(c.gmvMlAutomatico)||0};
     for(const [k,v] of Object.entries(hist)){const mes=k.replace('_','-');(out[mes]||={})[c.id]={shopee:Number(v.shopee)||0,tiktok:Number(v.tiktok)||0,ml:Number(v.ml)||0,ads:(Number(v.ads_shopee)||0)+(Number(v.ads_ml)||0)};}
   }
   return out;
@@ -16758,7 +16758,7 @@ html body .topbar{padding-bottom:18px}
 .dh-at button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;background:none;border:0;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;color:var(--ds-text);cursor:pointer;text-align:left}
 .dh-at button:hover{background:var(--ds-hover)}.dh-at button small{color:var(--ds-text-2);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dh-vazio{font-size:13.5px;color:var(--ds-text-2);margin:0}
-@media(min-width:901px){html body .lbia-bubble{width:40px;height:40px;right:6px;bottom:18px}html body .lbia-bubble svg,html body .lbia-bubble img{max-width:22px;max-height:22px}}
+@media(min-width:901px){html body .lbia-bubble{width:38px!important;height:38px!important;right:4px!important;bottom:14px!important}html body .lbia-bubble svg,html body .lbia-bubble img{max-width:22px;max-height:22px}}
 @media(max-width:1150px){.dh-corpo{grid-template-columns:minmax(0,1fr)}.dh-faixa{grid-template-columns:1fr 1fr}.dh-num:nth-child(3){border-left:0}.dh-num:nth-child(n+3){border-top:1px solid var(--ds-border)}}
 @media(max-width:520px){.dh-num{padding:16px}.dh-num b{font-size:20px}}
 </style>
