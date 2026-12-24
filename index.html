@@ -4270,7 +4270,7 @@ document.getElementById('saveContratoBtn').addEventListener('click',async()=>{co
 const INITIAL_CLIENTS=[{nome:"Sasha Modas",descontoFixoFim:"2026-11-06T14:30",cupomFim:"2026-07-20T15:09"},{nome:"Confecções Adilson",descontoFixoFim:"2026-07-31T14:00",cupomFim:"2026-09-10T12:47"},{nome:"Florecer Closet",descontoFixoFim:"2026-09-09T18:30",cupomFim:"2026-09-10T13:00"},{nome:"Wil Fashion",descontoFixoFim:"2026-11-01T17:30",cupomFim:"2026-08-08T16:26"},{nome:"SS Tendencia",descontoFixoFim:"2026-07-31T17:30",cupomFim:"2026-08-10T14:10"},{nome:"Confecções Rosas",descontoFixoFim:"2026-09-01T23:30",cupomFim:"2026-08-10T12:59"},{nome:"Fada Varejista",descontoFixoFim:"2026-11-20T10:30",cupomFim:"2026-09-10T13:02"},{nome:"Donatella",descontoFixoFim:"2026-06-30T00:00",cupomFim:"2026-09-10T13:08"},{nome:"Kelyne",descontoFixoFim:"2026-11-20T10:30",cupomFim:"2026-08-10T13:46"},{nome:"Taniw 30",descontoFixoFim:"2026-10-31T22:59",cupomFim:"2026-12-19T10:27"},{nome:"Jhuliz",descontoFixoFim:"2026-10-01T15:30",cupomFim:"2026-07-09T14:00"},{nome:"MVestuario",descontoFixoFim:"2026-10-01T17:00",cupomFim:"2026-07-09T10:40"},{nome:"JW Sport Bras",descontoFixoFim:"2026-10-26T23:44",cupomFim:"2026-07-16T13:45"},{nome:"JW Modas",descontoFixoFim:"2026-11-01T13:00",cupomFim:"2026-08-01T12:04"},{nome:"Alekey Modas",descontoFixoFim:"2026-12-10T12:30",cupomFim:"2026-08-10T17:13"},{nome:"Micaer Confecções",descontoFixoFim:"2026-08-10T15:30",cupomFim:"2026-08-10T14:54"},{nome:"João Modas",descontoFixoFim:"2026-12-07T12:00",cupomFim:"2026-09-10T18:13"},{nome:"Liz Modas",descontoFixoFim:"2026-11-20T11:00",cupomFim:"2026-09-10T13:33"},{nome:"Aconsull",descontoFixoFim:"2026-11-20T17:30",cupomFim:"2026-08-10T12:05"},{nome:"Yamelli",descontoFixoFim:"2026-07-31T11:06",cupomFim:"2026-07-20T16:18"},{nome:"Go Braz Shop",descontoFixoFim:"2026-11-06T13:00",cupomFim:"2026-09-10T13:38"},{nome:"JSE Comercial",descontoFixoFim:"2026-11-20T11:00",cupomFim:"2026-06-18T15:35"}];
 document.getElementById('importInitialBtn').addEventListener('click',async()=>{if(!await lbConfirmar(`Cadastrar ${INITIAL_CLIENTS.length} clientes? NÃO clique de novo depois.`))return;showToast('Importando...');let n=0;for(const c of INITIAL_CLIENTS){try{const r=await addDoc(collection(db,"clientes"),{nome:c.nome,marketplaces:['shopee'],descontoFixoFim:c.descontoFixoFim||null,cupomFim:c.cupomFim||null,saldoAds:0,observacoes:'',ultimaEdicaoPor:currentUser,ultimaEdicaoEm:serverTimestamp()});await log(r.id,c.nome,'criação',`Importado por ${currentUser}.`);n++;}catch(e){console.error(e);}}showToast(`${n} clientes importados!`);});
 /* HISTÓRICO */
-async function log(cId,cNome,acao,det){await addDoc(collection(db,"historico"),{clienteId:cId,clienteNome:cNome,acao,detalhes:det,usuario:currentUser,timestamp:serverTimestamp()});}
+async function log(cId,cNome,acao,det){await addDoc(collection(db,"historico"),{clienteId:cId,clienteNome:cNome,acao,detalhes:det,usuario:currentUser,email:currentEmail,timestamp:serverTimestamp()});}
 const histModalOverlay=document.getElementById('historicoModalOverlay');const histList=document.getElementById('historicoList');let unsubH=null;
 function renderHist(snap,titulo){document.getElementById('historicoModalTitle').textContent=titulo;if(!snap.docs?.length){histList.innerHTML='<div class="empty-state">Nenhum registro.</div>';return;}histList.innerHTML=snap.docs.map(d=>{const h=d.data();const dt=h.timestamp?new Date(h.timestamp.seconds*1000).toLocaleString('pt-BR'):'...';return`<div class="historico-item"><div class="top-row"><span><span class="acao-tag acao-${h.acao}">${h.acao}</span> &nbsp;<span class="cliente-tag">${esc(h.clienteNome)}</span></span><span>${h.usuario}, ${dt}</span></div><div class="detalhes">${esc(h.detalhes)}</div></div>`;}).join('');}
 document.getElementById('openHistoricoGlobalBtn').addEventListener('click',()=>{if(unsubH)unsubH();unsubH=onSnapshot(query(collection(db,"historico"),orderBy("timestamp","desc"),limit(100)),snap=>renderHist(snap,'Histórico Completo'));histModalOverlay.classList.remove('hidden');});
@@ -5364,7 +5364,7 @@ window.__waSugerir=async()=>{const c=whatsappConversasCache.find(x=>x.id===waCon
   try{const tp=waTipoConversa(c);const r=await (await fetch(WA_API,{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'sugerir_resposta',telefone:c.id,instrucao:pedido,cliente:tp.tipo==='cliente'?tp.nome:null})})).json();
     if(!r.ok)throw new Error(r.erro||'sem resposta');
     if(waNotaLigada)window.__waModoNota();t.value=r.texto;waAjustarAltura();t.focus();showToast('Sugestão da IA — confira antes de enviar.');
-    try{const cfg=await iaConfig().catch(()=>({cotacao:5.5}));const hoje=iaHoje();addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'whatsapp_sugestao',fotos:0,textos:1,videos:0,custoUSD:0.006,custoBRL:Math.round(0.006*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||''}).catch(()=>{});}catch(e){}
+    try{const cfg=await iaConfig().catch(()=>({cotacao:5.5}));const hoje=iaHoje();addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'whatsapp_sugestao',fotos:0,textos:1,videos:0,custoUSD:0.006,custoBRL:Math.round(0.006*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||'',email:currentEmail||''}).catch(()=>{});}catch(e){}
   }catch(e){showToast('A IA não respondeu: '+e.message);}
   b.disabled=false;b.textContent='Sugerir';};
 
@@ -9404,7 +9404,7 @@ function asaasEnderecoPartes(c){
 }
 // Contrato em PDF (base64) a partir da ficha salva — mesmo gerador do botão "Gerar Contrato"
 async function contratoPdfBase64(c){
-  const r=await fetch('https://lb-gerador-contrato.vercel.app/api/gerar-contrato',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nomeCliente:c.nome,cnpjCpfCliente:c.cnpjCpf||'',emailCliente:c.email||'',whatsappCliente:c.whatsappContrato||'',enderecoCliente:c.endereco||'',segmento:c.segmento||'',mensalidade:Number(c.mensalidade),duracaoMeses:Number(c.duracaoMeses),diaVencimento:Number(c.diaVencimento),dataInicio:c.dataInicio||lbHojeISO(),dataAssinatura:lbHojeISO(),upsellerAbsorvido:!!c.upsellerAbsorvido,upsellerValor:Number(c.upsellerValor)||150})});
+  const r=await fetch('https://lb-gerador-contrato.vercel.app/api/gerar-contrato',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({nomeCliente:c.nome,cnpjCpfCliente:c.cnpjCpf||'',emailCliente:c.email||'',whatsappCliente:c.whatsappContrato||'',enderecoCliente:c.endereco||'',segmento:c.segmento||'',mensalidade:Number(c.mensalidade),duracaoMeses:Number(c.duracaoMeses),diaVencimento:Number(c.diaVencimento),dataInicio:c.dataInicio||lbHojeISO(),dataAssinatura:lbHojeISO(),upsellerAbsorvido:!!c.upsellerAbsorvido,upsellerValor:Number(c.upsellerValor)||150})});
   if(!r.ok)throw new Error('não gerou o contrato');
   const u8=new Uint8Array(await r.arrayBuffer());let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode(...u8.subarray(i,i+8192));
   return btoa(bin);
@@ -9483,7 +9483,7 @@ async function gerarContratoDoForm(px,btnId){
   btn.disabled=true;btn.textContent='Gerando...';
   try{
     const resp=await fetch('https://lb-gerador-contrato.vercel.app/api/gerar-contrato',{
-      method:'POST',headers:{'Content-Type':'application/json'},
+      method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},
       body:JSON.stringify({
         nomeCliente,
         cnpjCpfCliente:$('CnpjCpf').value.trim(),
@@ -12394,7 +12394,7 @@ async function iaFetch(url,opts){
     const textos=!videos&&(prev===0||(!corpo?.acao&&Array.isArray(corpo?.imagens)))?1:0;
     if(!fotos&&!textos&&!videos)return;
     const usd=videos?Number(d.custoUSD)||0:fotos*IA_US_FOTO+textos*IA_US_TEXTO;const hoje=iaHoje();
-    await addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:corpo?.acao||(url===IA_ENDPOINT?'texto':'funil'),fotos,textos,videos,custoUSD:Math.round(usd*10000)/10000,custoBRL:Math.round(usd*cfg.cotacao*100)/100,usuario:currentUser||''});
+    await addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:corpo?.acao||(url===IA_ENDPOINT?'texto':'funil'),fotos,textos,videos,custoUSD:Math.round(usd*10000)/10000,custoBRL:Math.round(usd*cfg.cotacao*100)/100,usuario:currentUser||'',email:currentEmail||''});
     iaAtualizarPainel();
   }).catch(()=>{});
   return r;
@@ -14045,7 +14045,7 @@ async function reuAnalisar(lead,{falas,inicio,vendedor,segAudio,duracaoSeg}){
   if(r.analise.retorno&&!atual.proximoContato)p.proximoContato=r.analise.retorno;
   await updateDoc(doc(db,'crmLeads',lead.id),p);
   const usd=Math.round((segAudio||0)*REU_US_SEG*10000)/10000;const cfg=await iaConfig().catch(()=>({cotacao:5.5}));const hoje=iaHoje();
-  addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'reuniao',fotos:0,textos:1,videos:0,custoUSD:usd,custoBRL:Math.round(usd*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||''}).catch(()=>{});
+  addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'reuniao',fotos:0,textos:1,videos:0,custoUSD:usd,custoBRL:Math.round(usd*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||'',email:currentEmail||''}).catch(()=>{});
 }
 window.__reuParar=async()=>{
   if(!reu||reu.parando)return;reu.parando=true;clearInterval(reu.troca);
@@ -14124,7 +14124,7 @@ async function rgAnalisar(id,{falas,inicio,por,titulo,participantes,contexto,seg
   if(!r.ok)throw new Error(r.erro||'falha na análise');
   await updateDoc(doc(db,'reunioes',id),{analise:r.analise,transcricao:r.transcricao,duracaoSeg:Math.round(duracaoSeg),modelo:r.modelo||'',andamento:deleteField()});
   const usd=Math.round((segAudio||0)*REU_US_SEG*10000)/10000;const cfg=await iaConfig().catch(()=>({cotacao:5.5}));const hoje=iaHoje();
-  addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'reuniao',fotos:0,textos:1,videos:0,custoUSD:usd,custoBRL:Math.round(usd*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||''}).catch(()=>{});
+  addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'reuniao',fotos:0,textos:1,videos:0,custoUSD:usd,custoBRL:Math.round(usd*(cfg.cotacao||5.5)*100)/100,usuario:currentUser||'',email:currentEmail||''}).catch(()=>{});
 }
 async function rgFinalizar(g){
   try{if(!g.falas.length)throw new Error(g.erros?`nenhum pedaço foi transcrito (${g.erros} erro(s))`:'nenhuma fala foi reconhecida (o áudio estava mudo?)');

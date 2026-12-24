@@ -380,7 +380,7 @@ window.__escPerguntar=async(id)=>{
     if(!ctx.ok)throw new Error(ctx.erro||'sem contexto');
     const r=await (await fetch(DIRETOR,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({acao:'agente_chat',agente:{nome:a.nome,cargo:a.cargo,faz:a.faz},contexto:ctx.contexto,historico:hist.filter(m=>!m.carregando).slice(0,-1),pergunta})})).json();
     hist.pop();hist.push({de:'agente',texto:r.resposta||('Não consegui responder: '+(r.erro||'erro'))});
-    try{const hoje=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'agente_chat',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||''});}catch(e){}
+    try{const hoje=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hoje,mes:hoje.slice(0,7),quando:serverTimestamp(),tipo:'agente_chat',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||'',email:auth.currentUser?.email||''});}catch(e){}
   }catch(e){hist.pop();hist.push({de:'agente',texto:'Deu erro: '+e.message});}
   painel();
 };

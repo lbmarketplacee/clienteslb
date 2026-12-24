@@ -164,7 +164,7 @@ async function gerarFundo(peca, variante = 0) {
     if (t === 1) throw new Error(j.erro || ('erro ' + r.status));
   }
 }
-function registrarUso() { try { const d = new Date(Date.now() - 3 * 3600000).toISOString(); addDoc(collection(db, 'iaUso'), { dia: d.slice(0, 10), mes: d.slice(0, 7), tipo: 'decoracao', fotos: 1, textos: 0, custoUSD: 0.134, custoBRL: 0.74, usuario: auth.currentUser.email, em: serverTimestamp() }); } catch (e) {} }
+function registrarUso() { try { const d = new Date(Date.now() - 3 * 3600000).toISOString(); addDoc(collection(db, 'iaUso'), { dia: d.slice(0, 10), mes: d.slice(0, 7), tipo: 'decoracao', fotos: 1, textos: 0, custoUSD: 0.134, custoBRL: 0.74, usuario: auth.currentUser.email, email: auth.currentUser.email, em: serverTimestamp() }); } catch (e) {} }
 
 async function gerarPeca(p) {
   const st = document.querySelector(`#st_${p.id}`); st.className = 'st'; st.textContent = 'Gerando com IA…';

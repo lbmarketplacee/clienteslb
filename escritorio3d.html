@@ -465,7 +465,7 @@ async function perguntar(a,pergunta){bolha(MAXA(),a.id==='max'?'Deixa eu olhar o
   if(!ctx.ok)throw new Error(ctx.erro||'sem dados');
   const p=pergunta+'\n\n(Quem fala com o Lincoln é o Max, o gerente, repassando o que você levantou. Você está respondendo POR VOZ ao Lincoln, chamado de patrão: no máximo 3 frases curtas, números arredondados, sem lista, sem markdown, sem emoji.)';
   const r=await(await fetch('https://lb-diretor-criativo.vercel.app/api/diretor-criativo',{method:'POST',headers:H,body:JSON.stringify({acao:'agente_chat',agente:{nome:a.nome,cargo:a.cargo,faz:a.faz},contexto:ctx.contexto,historico:[],pergunta:p})})).json();
-  try{const hj=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hj,mes:hj.slice(0,7),quando:serverTimestamp(),tipo:'agente_voz',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||''});}catch(e){}
+  try{const hj=new Date(Date.now()-3*3600000).toISOString().slice(0,10);await addDoc(collection(db,'iaUso'),{dia:hj,mes:hj.slice(0,7),quando:serverTimestamp(),tipo:'agente_voz',fotos:0,textos:1,videos:0,custoUSD:0.003,custoBRL:0.02,usuario:auth.currentUser?.email||'',email:auth.currentUser?.email||''});}catch(e){}
   await falar(a,r.resposta||('Não consegui responder agora: '+(r.erro||'erro')));
  }catch(e){await falar(a,'Deu erro pra buscar os dados: '+e.message);}}
 async function comando(frase){const t=semAcento(frase).replace(/[?!.]/g,'').trim();if(!t)return;
