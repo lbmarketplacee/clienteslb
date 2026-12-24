@@ -12,3 +12,4 @@ test('não conta a mesma ação duas vezes e agrupa lote', () => {
 });
 test('robôs: falhas e motivo', () => { const r = resumirRobos([{ tipo: 'cupom_ml', resultado: 'ok', quando: 1 }, { tipo: 'cupom_ml', resultado: 'erro', motivo: 'sem token', quando: 2 }]); assert.equal(r[0].falhas, 1); assert.equal(r[0].motivos['sem token'], 1); assert.equal(nomeRobo('aprovacao_promo_giro'), 'Aprovação: promoção pra girar estoque'); });
 test('escala do gráfico', () => { assert.equal(escala(97.9), 100); assert.equal(escala(13), 20); assert.equal(escala(0), 1); });
+test('teste do sistema não conta como falha', () => assert.equal(juntarAcoes([], [{ email: 'lincoln@x', acao: 'teste_registro', area: 'shopee', ok: false, quando: 1 }]).length, 0));

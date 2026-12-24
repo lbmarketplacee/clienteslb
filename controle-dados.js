@@ -13,6 +13,7 @@ export const USO_IA = { lb_news: 'Notícias do Instagram', funil: 'Fotos dos an�
 export const ROBOS = { impulsionar: 'Impulsionar anúncios (Shopee)', oferta_relampago: 'Oferta relâmpago', etiquetas_whatsapp: 'Etiquetas no WhatsApp', cupom_ml: 'Cupom do Mercado Livre', campanha_ml: 'Campanhas do Mercado Livre', plano_erp: 'Planos do ERP', promo_giro: 'Promoção pra girar estoque', vigia_envio: 'Vigia de envio', pergunta: 'Respostas no Mercado Livre', alerta_ads: 'Alerta de Ads', followup_lead: 'Retorno aos leads', lembrete_reuniao: 'Lembrete de reunião', categoria: 'Categoria dos produtos', link_aplicado: 'Link de preço aplicado', desconto_fixo: 'Desconto fixo', campanha_shein: 'Campanhas da SHEIN', padronizar: 'Padronizar descontos', mcp: 'Conector do Muse', catalogo_ml: 'Catálogo do Mercado Livre', analise_trafego: 'Análise de tráfego', cupom_fixo: 'Cupom fixo', pedido_produto: 'Pedido de produto', smart_ml: 'Promoção automática do ML', precos_cliente: 'Link de preços', relampago_smart_ml: 'Relâmpago do ML', ads: 'Shopee Ads', oferta_lead: 'Oferta pro lead', cobranca_whatsapp: 'Cobrança no WhatsApp', primeira_venda: 'Primeira venda', cupom: 'Cupons' };
 const AREA = { shopee: 'Shopee', tiktok: 'TikTok', shein: 'SHEIN', ml: 'Mercado Livre', mercadolivre: 'Mercado Livre', asaas: 'Asaas', chaves: 'Chaves das lojas' };
 const solto = (t) => { const s = String(t || '').replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1) : 'Sem nome'; };
+const curto = (t, n = 160) => { t = String(t); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
 export const nomeUso = (t) => USO_IA[t] || solto(t);
 export const nomeRobo = (t) => ROBOS[t] || (/^aprovacao_/.test(t || '') ? 'Aprovação: ' + (ROBOS[t.slice(10)] || solto(t.slice(10))).toLowerCase() : solto(t));
 
@@ -39,7 +40,7 @@ export function resumirIa(linhas) {
 // Junta o histórico do cliente (texto pronto) com o registro do servidor, sem repetir a mesma ação nem listar cada chamada de um lote
 export function juntarAcoes(historico, auditoria, nomeLoja = {}) {
   const hist = historico.filter((h) => h.clienteId !== 'teste').map((h) => ({ quem: nomePessoa(h.email || h.usuario, h.usuario), quando: h.quando, loja: h.clienteNome || nomeLoja[h.clienteId] || '', clienteId: h.clienteId || '', acao: solto(h.acao), detalhe: h.detalhes || '', ok: true, vezes: 1 }));
-  const srv = [...auditoria].sort((a, b) => a.quando - b.quando), out = [], ult = {};
+  const srv = auditoria.filter((a) => !/^teste/.test(a.acao || '')).sort((a, b) => a.quando - b.quando), out = [], ult = {};
   for (const a of srv) {
     const quem = nomePessoa(a.email), cid = a.clienteId || '';
     if (a.ok && cid && hist.some((h) => h.quem === quem && h.clienteId === cid && Math.abs(h.quando - a.quando) < 90000)) continue;
@@ -61,7 +62,7 @@ export function resumirRobos(log) {
   for (const l of log) {
     const x = m[l.tipo] ||= { tipo: l.tipo, nome: nomeRobo(l.tipo), total: 0, falhas: 0, lojas: new Set(), ultima: 0, motivos: {} };
     x.total++; x.ultima = Math.max(x.ultima, l.quando); if (l.clienteId) x.lojas.add(l.clienteId);
-    if (l.resultado === 'falhou' || l.resultado === 'erro') { x.falhas++; soma(x.motivos, String(l.motivo || 'Sem motivo anotado').slice(0, 140), 1); }
+    if (l.resultado === 'falhou' || l.resultado === 'erro') { x.falhas++; soma(x.motivos, curto(l.motivo || 'Sem motivo anotado'), 1); }
   }
   return Object.values(m).sort((a, b) => b.total - a.total);
 }

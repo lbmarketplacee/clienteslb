@@ -77,7 +77,7 @@ td small{display:block;color:var(--ds-text-3);font-size:12.5px}
 .det .li span:first-child{overflow-wrap:anywhere}
 .filtros{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
 .filtros input,.filtros select{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);padding:8px 11px}
-.filtros input{flex:1;min-width:200px}
+.filtros input[type=search]{flex:1;min-width:200px}
 .filtros label{display:flex;align-items:center;gap:7px;color:var(--ds-text-2)}
 .vazio{padding:36px 0;color:var(--ds-text-2)}
 .aviso{border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-sm);padding:12px 14px;margin-bottom:20px;color:var(--ds-text-2)}
@@ -94,7 +94,7 @@ td small{display:block;color:var(--ds-text-3);font-size:12.5px}
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import{initializeAuth,indexedDBLocalPersistence,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import{getFirestore,collection,query,where,orderBy,limit,getDocs,getDoc,setDoc,addDoc,doc,serverTimestamp,Timestamp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import{periodo,resumirIa,juntarAcoes,resumirPessoas,resumirRobos,escala,diaBRT}from"./controle-dados.js?v=1";
+import{periodo,resumirIa,juntarAcoes,resumirPessoas,resumirRobos,escala,diaBRT}from"./controle-dados.js?v=2";
 const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
 const auth=initializeAuth(app,{persistence:indexedDBLocalPersistence}),db=getFirestore(app);
 const DIRETORIA=['lincoln@lbmarketplace.com.br','caroline@lbmarketplace.com.br'];
@@ -164,7 +164,7 @@ function desenharGrafico(){
   dias.forEach((d,i)=>{const x=x0+L*i+(L-bw)/2,e=v[i].equipe,r=v[i].robos,te=y(e),tr=y(e+r),gap=e>0&&r>0&&yb-te>3?2:0;
     if(yb-te>=.5)s+=r>0&&te-tr>3?`<rect x="${x}" y="${te}" width="${bw}" height="${yb-te}" fill="var(--g-equipe)"/>`:`<path d="${arred(x,te,yb)}" fill="var(--g-equipe)"/>`;
     if(te-gap-tr>=.5)s+=`<path d="${arred(x,tr,te-gap)}" fill="var(--g-robos)"/>`;
-    if((dias.length-1-i)%passo===0)s+=`<text x="${x+bw/2}" y="${H-5}" text-anchor="middle">${dm(d)}</text>`;
+    if((dias.length-1-i)%passo===0)s+=`<text x="${i===dias.length-1&&L<36?W:x+bw/2}" y="${H-5}" text-anchor="${i===dias.length-1&&L<36?'end':'middle'}">${dm(d)}</text>`;
     s+=`<rect class="faixa" tabindex="0" data-i="${i}" x="${x0+L*i}" y="${yt}" width="${L}" height="${yb-yt}" aria-label="${dm(d)}: equipe ${rs(e)}, robôs ${rs(r)}"/>`;});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Gasto de IA por dia em reais">${s}</svg>`;
   const dica=document.createElement('div');dica.className='dica num';dica.hidden=true;el.append(dica);
@@ -180,7 +180,7 @@ function desenharPessoas(){
 async function desenharRobos(){
   $('corpo').innerHTML='<div class="vazio">Lendo os robôs…</div>';let l;try{l=await carregarRobos();}catch(e){console.error(e);$('corpo').innerHTML='<div class="vazio">Não consegui ler os robôs. Atualize a página pra tentar de novo.</div>';return;}
   if(S.aba!=='robos')return;const g=S.d.ia.porRobo;
-  $('corpo').innerHTML=`${Object.keys(g).length?`<p class="nota">Robôs que gastam IA: ${Object.entries(g).map(([k,v])=>`${esc(k)}, ${rs(v)}`).join('; ')}. Os da lista abaixo não gastam IA por ação.</p>`:''}${S.tipo==='mes'?'<p class="nota">A lista mostra os últimos 7 dias.</p>':''}
+  $('corpo').innerHTML=`${Object.keys(g).length?`<p class="nota">Robôs que gastam IA: ${Object.entries(g).map(([k,v])=>`${esc(k)}, ${rs(v)}`).join('; ')}. Os outros ainda não anotam se usam IA.</p>`:''}${S.tipo==='mes'?'<p class="nota">A lista mostra os últimos 7 dias.</p>':''}
   ${l.length?`<div class="rolar"><table id="tRobos"><thead><tr><th>Robô</th><th class="d">Vezes que agiu</th><th class="d op">Lojas</th><th class="d">Não deram certo</th><th class="op">Última vez</th></tr></thead><tbody>${l.map((x)=>`<tr class="abre" data-r="${esc(x.tipo)}"><td><button class="nome" aria-expanded="${S.aberto===x.tipo}">${esc(x.nome)}</button></td><td class="d num">${n0(x.total)}</td><td class="d num op">${n0(x.lojas.size)}</td><td class="d num">${x.falhas?`<span class="ruim">${n0(x.falhas)}</span>`:'<span class="fraco">0</span>'}</td><td class="op">${quandoFoi(x.ultima)}</td></tr>${S.aberto===x.tipo?`<tr class="det"><td colspan="5"><h3>Por que não deu certo</h3>${x.falhas?lista(x.motivos,(v)=>pl(v,'vez','vezes')):'<div class="fraco">Tudo deu certo.</div>'}</td></tr>`:''}`).join('')}</tbody></table></div>`:'<div class="vazio">Nenhum robô agiu neste período.</div>'}`;
 }
 function linhasRegistro(){const q=S.f.txt.toLowerCase();return S.d.acoes.filter((a)=>(!S.f.quem||a.quem===S.f.quem)&&(!S.f.erro||!a.ok)&&(!q||`${a.loja} ${a.acao} ${a.detalhe}`.toLowerCase().includes(q)));}
