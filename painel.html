@@ -125,7 +125,7 @@ td .mais{color:var(--ds-text-3);font-size:12.5px;margin-left:6px;white-space:now
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import{initializeAuth,indexedDBLocalPersistence,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import{getFirestore,collection,getDocs,getDoc,doc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import{diaBRT,horaBRT,menosDias,minutos,vendidoAte,variacao,montarLojas,resumoMes,sobraInativos,caindo,filtrar,escala,URGENTE}from"./painel-dados.js?v=1";
+import{diaBRT,horaBRT,menosDias,minutos,vendidoAte,variacao,montarLojas,resumoMes,sobraInativos,caindo,filtrar,escala,URGENTE}from"./painel-dados.js?v=2";
 const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
 const auth=initializeAuth(app,{persistence:indexedDBLocalPersistence}),db=getFirestore(app);
 const DIRETORIA=['lincoln@lbmarketplace.com.br','caroline@lbmarketplace.com.br'];
@@ -139,7 +139,7 @@ const pl=(n,s,p)=>`${n0(n)} ${n===1?s:p}`;
 const dm=(d)=>d.slice(8)+'/'+d.slice(5,7);
 const semana=(d)=>['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(d+'T12:00:00Z').getUTCDay()];
 const mesNome=(d)=>new Date(d.slice(0,7)+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long'});
-const S={ver:'hoje',f:{filtro:'todas',resp:'',txt:'',ordem:'mes'},aberto:null};
+const S={ver:'hoje',f:{filtro:'atencao',resp:'',txt:'',ordem:'mes'},aberto:null};
 
 $('nav').innerHTML=MENU.map(([g,l])=>(g?`<h2>${g}</h2>`:'')+l.map(([r,h,a])=>`<a class="it" href="${h}" ${a?'aria-current="page"':''}>${r}${a?'<em id="mAt"></em>':''}</a>`).join('')).join('');
 $('abrir').onclick=()=>{const a=$('menu').classList.toggle('aberto');$('abrir').setAttribute('aria-expanded',a);};
@@ -178,7 +178,7 @@ function nums(){
 }
 function mes(){
   const r=resumoMes(S.lojas),so=sobraInativos(S.clientes,S.dia),n=mesNome(S.dia),a=mesNome(menosDias(S.dia.slice(0,8)+'01',1));
-  $('mes').innerHTML=`<span><b class="num">${rs(r.total)}</b> em ${n}</span>${r.var==null?'':`<span><span class="${r.var>=0?'sobe':'cai'}">${pc(r.var)} ${r.var>=0?'acima':'abaixo'}</span> das mesmas lojas em ${a} até o dia ${Number(S.dia.slice(8))} (<span class="num">${rs(r.antes)}</span>)</span>`}${so.valor?`<small>O Dashboard atual soma mais ${rs(so.valor)}, de ${pl(so.n,'cliente que já saiu','clientes que já saíram')}.</small>`:''}`;
+  $('mes').innerHTML=`<span><b class="num">${rs(r.total)}</b> em ${n}</span>${r.var==null?'':`<span><span class="${r.var>=0?'sobe':'cai'}">${pc(r.var)} ${r.var>=0?'acima':'abaixo'}</span> de ${a}, nas lojas que já vendiam até o dia ${Number(S.dia.slice(8))} (<span class="num">${rs(r.antes)}</span>)</span>`}${so.valor?`<small>O Dashboard atual soma mais ${rs(so.valor)}, de ${pl(so.n,'cliente que já saiu','clientes que já saíram')}.</small>`:''}`;
 }
 const caminho=(p)=>p.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1)).join('');
 function grafico(){
@@ -209,12 +209,12 @@ function grafico(){
 }
 function filtros(){
   const c=(f)=>filtrar(S.lojas,{filtro:f,resp:S.f.resp}).length;
-  $('fs').innerHTML=[['todas','Todas'],['atencao','Precisam de atenção'],['caindo','Caindo no mês'],['parada','Sem venda hoje']].map(([k,r])=>`<button data-f="${k}" aria-pressed="${S.f.filtro===k}">${r}<em class="num">${c(k)}</em></button>`).join('');
+  $('fs').innerHTML=[['atencao','Precisam de atenção'],['todas','Todas'],['caindo','Caindo no mês'],['parada','Sem venda hoje']].map(([k,r])=>`<button data-f="${k}" aria-pressed="${S.f.filtro===k}">${r}<em class="num">${c(k)}</em></button>`).join('');
   if(!$('resp').options.length)$('resp').innerHTML='<option value="">Todos os responsáveis</option>'+[...new Set(S.lojas.map((l)=>l.resp).filter(Boolean))].map((r)=>`<option value="${esc(r)}">${esc(NOMES[r]||r)}</option>`).join('');
 }
 function spark(d){const mx=Math.max(...d);if(!mx)return'<span class="fraco">sem vendas</span>';const p=d.map((v,i)=>[2+100*i/(d.length-1),24-22*v/mx]);return`<svg class="spark" viewBox="0 0 104 26" role="img" aria-label="Últimos 14 dias, de ${rs(d[0])} para ${rs(d.at(-1))}"><path d="${caminho(p)}" fill="none" stroke="var(--ds-text-2)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="2.5" fill="var(--ds-text)"/></svg>`;}
 const varTxt=(l)=>l.varMes==null?'<span class="fraco">sem comparação</span>':Math.abs(l.varMes)<.5?'<span class="fraco">igual</span>':`<span class="${l.varMes>0?'sobe':'cai'}">${l.varMes>0?'+':'−'}${pc(l.varMes)}</span>`;
-function prob(l){const p=l.problemas[0];if(!p)return'<span class="fraco">Nada pendente</span>';const n=l.problemas.length-1;return`<span class="prob ${URGENTE.has(p.tipo)?'':'leve'}">${esc(p.texto.length>62?p.texto.slice(0,60).replace(/\s+\S*$/,'')+'…':p.texto)}</span>${n?`<span class="mais">e mais ${n}</span>`:''}`;}
+function prob(l){const p=l.problemas[0];if(!p)return'<span class="fraco">Nada pendente</span>';const n=l.problemas.length-1,t=p.texto.replace(/ \(.*$/,'');return`<span class="prob ${URGENTE.has(p.tipo)?'':'leve'}">${esc(t.length>62?t.slice(0,60).replace(/\s+\S*$/,'')+'…':t)}</span>${n?`<span class="mais">e mais ${n}</span>`:''}`;}
 function tabela(){
   const l=filtrar(S.lojas,S.f),th=(k,r)=>`<button data-o="${k}" aria-pressed="${S.f.ordem===k}" title="Ordenar">${r}${S.f.ordem===k?' ↓':''}</button>`;
   $('tab').innerHTML=l.length?`<table><thead><tr><th>Loja</th><th class="d c-hoje">${th('hoje','Hoje')}</th><th class="c-spark">Últimos 14 dias</th><th class="d">${th('mes','No mês')}</th><th class="d">${th('var','Contra '+mesNome(menosDias(S.dia.slice(0,8)+'01',1)))}</th><th class="c-prob">O que precisa</th><th class="c-resp">Responsável</th></tr></thead><tbody>${l.map((x)=>`<tr class="lj" data-id="${esc(x.id)}"><td><button class="loja" aria-expanded="${S.aberto===x.id}">${x.logo?`<img src="${esc(x.logo)}" alt="" loading="lazy" data-ini="${esc(x.nome[0]||'')}">`:`<i>${esc(x.nome[0]||'')}</i>`}<span>${esc(x.nome)}<span class="so-cel">${x.urgente?`<span class="prob">${esc(x.problemas[0].texto.slice(0,48))}</span>`:''}</span></span></button></td><td class="d num c-hoje">${x.hoje?rs(x.hoje):'<span class="fraco">R$ 0</span>'}</td><td class="c-spark">${spark(x.dias)}</td><td class="d num">${rs(x.mes)}</td><td class="d num">${varTxt(x)}</td><td class="c-prob">${prob(x)}</td><td class="c-resp fraco">${esc(NOMES[x.resp]||'Sem responsável')}</td></tr>${S.aberto===x.id?detalhe(x):''}`).join('')}</tbody></table>`:'<div class="vazio">Nenhuma loja com esse filtro.</div>';

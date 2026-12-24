@@ -95,7 +95,7 @@ export function montarLojas({ clientes, hoje, dias, dia, agora }) {
   });
 }
 export function resumoMes(lojas) {
-  const c = lojas.filter((l) => l.antes != null);
+  const c = lojas.filter((l) => l.antes > 0); // só quem já vendia, pra loja nova não inflar
   const atual = c.reduce((t, l) => t + l.mes, 0), antes = c.reduce((t, l) => t + l.antes, 0);
   return { total: lojas.reduce((t, l) => t + l.mes, 0), antes, var: variacao(atual, antes) };
 }
