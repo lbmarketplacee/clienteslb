@@ -84,7 +84,7 @@ export const variacao = (a, b) => (b > 0 ? ((a - b) / b) * 100 : null);
 export function montarLojas({ clientes, hoje, dias, dia, agora }) {
   const vHoje = Object.fromEntries((hoje?.lojas || []).map((l) => [l.id, l]));
   const ant = chaveMes(mesAnterior(dia)), nDia = Number(dia.slice(8));
-  return clientes.filter((c) => c.ativo !== false).map((c) => {
+  return clientes.filter((c) => c.ativo !== false && String(c.nome || '').trim()).map((c) => {
     const h = c.gmvHistorico || {}, mes = h[chaveMes(dia)], a = h[ant]?.ateDia;
     const comparavel = a && nDia - Number(a.dia) >= 0 && nDia - Number(a.dia) <= 1; // o corte do mês passado é gravado 1x por dia
     const pr = problemas(c, agora);

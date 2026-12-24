@@ -108,7 +108,7 @@ td .mais{color:var(--ds-text-3);font-size:12.5px;margin-left:6px;white-space:now
  .marca{padding:0;display:inline-flex}.abrir{display:inline-block;float:right;background:none;border:1px solid var(--ds-border);border-radius:var(--ds-radius-sm);padding:5px 12px;cursor:pointer}
  .menu nav,.menu .pe{display:none}.menu.aberto nav{display:block}.menu.aberto .pe{display:flex}.menu a.it{padding:10px}
  main{padding:18px 16px 60px}.topo a{font-size:13px}.dia{grid-template-columns:minmax(0,1fr);gap:22px}.grande{font-size:38px}
- .c-hoje,.c-resp{display:none}.filtros input,.filtros select{flex:1;min-width:130px;padding:10px}
+ .c-hoje,.c-resp,.c-var{display:none}.menu.aberto nav{clear:both;padding-top:14px}.topo h1{font-size:19px}.topo a{white-space:nowrap}.filtros input,.filtros select{flex:1;min-width:130px;padding:10px}
  td,th{padding-right:10px}td.d+td.c-prob,th.c-prob{padding-right:0}.det .dois{grid-template-columns:minmax(0,1fr);gap:20px}
  .c-prob{display:none}.so-cel{display:block!important}
  .loja span{overflow-wrap:anywhere}
@@ -125,7 +125,7 @@ td .mais{color:var(--ds-text-3);font-size:12.5px;margin-left:6px;white-space:now
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import{initializeAuth,indexedDBLocalPersistence,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import{getFirestore,collection,getDocs,getDoc,doc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import{diaBRT,horaBRT,menosDias,minutos,vendidoAte,variacao,montarLojas,resumoMes,sobraInativos,caindo,filtrar,escala,URGENTE}from"./painel-dados.js?v=2";
+import{diaBRT,horaBRT,menosDias,minutos,vendidoAte,variacao,montarLojas,resumoMes,sobraInativos,caindo,filtrar,escala,URGENTE}from"./painel-dados.js?v=3";
 const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
 const auth=initializeAuth(app,{persistence:indexedDBLocalPersistence}),db=getFirestore(app);
 const DIRETORIA=['lincoln@lbmarketplace.com.br','caroline@lbmarketplace.com.br'];
@@ -142,6 +142,9 @@ const mesNome=(d)=>new Date(d.slice(0,7)+'-15T12:00:00Z').toLocaleDateString('pt
 const S={ver:'hoje',f:{filtro:'atencao',resp:'',txt:'',ordem:'mes'},aberto:null};
 
 $('nav').innerHTML=MENU.map(([g,l])=>(g?`<h2>${g}</h2>`:'')+l.map(([r,h,a])=>`<a class="it" href="${h}" ${a?'aria-current="page"':''}>${r}${a?'<em id="mAt"></em>':''}</a>`).join('')).join('');
+// O sistema atual só abre pela URL a tela de um grupo aberto do menu: abre o grupo antes de seguir o link
+document.addEventListener('click',(e)=>{const h=e.target.closest('a[href^="/#"]')?.getAttribute('href').slice(2);if(!h)return;const g=/^(calculadora|reunioes|links)$/.test(h)?'ferramentas':/^(dre|lbmk)$/.test(h)?'restrita':'clientes';
+  try{const x=JSON.parse(localStorage.getItem('navGrupos')||'{}');x[g]=true;localStorage.setItem('navGrupos',JSON.stringify(x));}catch(er){}});
 $('abrir').onclick=()=>{const a=$('menu').classList.toggle('aberto');$('abrir').setAttribute('aria-expanded',a);};
 const claro=()=>document.documentElement.getAttribute('data-theme')==='light';
 const rotTema=()=>{$('tema').textContent=claro()?'Tema escuro':'Tema claro';};rotTema();
@@ -164,7 +167,7 @@ async function iniciar(){
 }
 function atualizar(){
   S.lojas=montarLojas({clientes:S.clientes,hoje:S.hoje,dias:S.dias.slice(-14),dia:S.dia,agora:Date.now()});
-  if(!$('dia'))$('main').innerHTML=`<div class="topo"><h1>${semana(S.dia)[0].toUpperCase()+semana(S.dia).slice(1)}, ${Number(S.dia.slice(8))} de ${mesNome(S.dia)}</h1><a href="/">Voltar ao sistema atual</a></div>
+  if(!$('dia'))$('main').innerHTML=`<div class="topo"><h1>${semana(S.dia)[0].toUpperCase()+semana(S.dia).slice(1)}, ${Number(S.dia.slice(8))} de ${mesNome(S.dia)}</h1><a href="/">Sistema atual</a></div>
   <section class="dia" id="dia"><div id="nums"></div><div><div class="graf-cab" id="gCab"></div><div id="graf"></div></div></section><section class="mes" id="mes"></section>
   <div class="filtros"><div class="fs" id="fs"></div><input id="txt" type="search" placeholder="Buscar loja" aria-label="Buscar loja"><select id="resp" aria-label="Responsável"></select></div><div id="tab"></div>`,ligar();
   nums();grafico();mes();filtros();tabela();$('mAt').textContent=S.lojas.filter((l)=>l.urgente).length||'';$('mAt').title='Lojas que precisam de atenção';
@@ -217,7 +220,7 @@ const varTxt=(l)=>l.varMes==null?'<span class="fraco">sem comparação</span>':M
 function prob(l){const p=l.problemas[0];if(!p)return'<span class="fraco">Nada pendente</span>';const n=l.problemas.length-1,t=p.texto.replace(/ \(.*$/,'');return`<span class="prob ${URGENTE.has(p.tipo)?'':'leve'}">${esc(t.length>62?t.slice(0,60).replace(/\s+\S*$/,'')+'…':t)}</span>${n?`<span class="mais">e mais ${n}</span>`:''}`;}
 function tabela(){
   const l=filtrar(S.lojas,S.f),th=(k,r)=>`<button data-o="${k}" aria-pressed="${S.f.ordem===k}" title="Ordenar">${r}${S.f.ordem===k?' ↓':''}</button>`;
-  $('tab').innerHTML=l.length?`<table><thead><tr><th>Loja</th><th class="d c-hoje">${th('hoje','Hoje')}</th><th class="c-spark">Últimos 14 dias</th><th class="d">${th('mes','No mês')}</th><th class="d">${th('var','Contra '+mesNome(menosDias(S.dia.slice(0,8)+'01',1)))}</th><th class="c-prob">O que precisa</th><th class="c-resp">Responsável</th></tr></thead><tbody>${l.map((x)=>`<tr class="lj" data-id="${esc(x.id)}"><td><button class="loja" aria-expanded="${S.aberto===x.id}">${x.logo?`<img src="${esc(x.logo)}" alt="" loading="lazy" data-ini="${esc(x.nome[0]||'')}">`:`<i>${esc(x.nome[0]||'')}</i>`}<span>${esc(x.nome)}<span class="so-cel">${x.urgente?`<span class="prob">${esc(x.problemas[0].texto.slice(0,48))}</span>`:''}</span></span></button></td><td class="d num c-hoje">${x.hoje?rs(x.hoje):'<span class="fraco">R$ 0</span>'}</td><td class="c-spark">${spark(x.dias)}</td><td class="d num">${rs(x.mes)}</td><td class="d num">${varTxt(x)}</td><td class="c-prob">${prob(x)}</td><td class="c-resp fraco">${esc(NOMES[x.resp]||'Sem responsável')}</td></tr>${S.aberto===x.id?detalhe(x):''}`).join('')}</tbody></table>`:'<div class="vazio">Nenhuma loja com esse filtro.</div>';
+  $('tab').innerHTML=l.length?`<table><thead><tr><th>Loja</th><th class="d c-hoje">${th('hoje','Hoje')}</th><th class="c-spark">Últimos 14 dias</th><th class="d">${th('mes','No mês')}</th><th class="d c-var">${th('var','Contra '+mesNome(menosDias(S.dia.slice(0,8)+'01',1)))}</th><th class="c-prob">O que precisa</th><th class="c-resp">Responsável</th></tr></thead><tbody>${l.map((x)=>`<tr class="lj" data-id="${esc(x.id)}"><td><button class="loja" aria-expanded="${S.aberto===x.id}">${x.logo?`<img src="${esc(x.logo)}" alt="" loading="lazy" data-ini="${esc(x.nome[0]||'')}">`:`<i>${esc(x.nome[0]||'')}</i>`}<span>${esc(x.nome)}<span class="so-cel">${x.urgente?`<span class="prob">${esc(x.problemas[0].texto.slice(0,48))}</span>`:''}</span></span></button></td><td class="d num c-hoje">${x.hoje?rs(x.hoje):'<span class="fraco">R$ 0</span>'}</td><td class="c-spark">${spark(x.dias)}</td><td class="d num">${rs(x.mes)}<span class="so-cel">${varTxt(x)}</span></td><td class="d num c-var">${varTxt(x)}</td><td class="c-prob">${prob(x)}</td><td class="c-resp fraco">${esc(NOMES[x.resp]||'Sem responsável')}</td></tr>${S.aberto===x.id?detalhe(x):''}`).join('')}</tbody></table>`:'<div class="vazio">Nenhuma loja com esse filtro.</div>';
   $('tab').querySelectorAll('img').forEach((i)=>{i.onerror=()=>{const e=document.createElement('i');e.textContent=i.dataset.ini;i.replaceWith(e);};});
 }
 function detalhe(x){return`<tr class="det"><td colspan="7"><div class="dois"><div><h3>O que precisa</h3>${x.problemas.length?x.problemas.map((p)=>`<div class="li"><span class="prob ${URGENTE.has(p.tipo)?'':'leve'}">${esc(p.texto)}</span></div>`).join(''):'<div class="fraco">Nada pendente nesta loja.</div>'}</div><div><h3>Vendas em ${mesNome(S.dia)}</h3>${[['shopee','Shopee'],['tiktok','TikTok Shop'],['ml','Mercado Livre']].map(([k,r])=>`<div class="li"><span>${r}</span><span class="num">${rs(x.porMp[k])}</span></div>`).join('')}${x.antes!=null?`<div class="li"><span class="fraco">Mês passado, até o mesmo dia</span><span class="num fraco">${rs(x.antes)}</span></div>`:''}<p><a class="link" href="/#loja" data-ir="${esc(x.id)}">Abrir a Central da Loja</a></p></div></div></td></tr>`;}
