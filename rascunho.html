@@ -35,7 +35,7 @@ main{padding:24px 28px 48px;max-width:1480px;margin:0 auto}
 
 /* 1. torre */
 .torre{border:1px solid var(--ds-border);border-radius:16px;overflow:hidden;background:var(--palco)}
-.orbita{position:relative;height:560px;background:radial-gradient(ellipse at 50% 50%,var(--halo),transparent 58%)}
+.orbita{position:relative;height:600px;background:radial-gradient(ellipse at 50% 50%,var(--halo),transparent 58%)}
 .orbita canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;width:min(390px,70%)}
 .centro .v{font-size:clamp(38px,4.6vw,62px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:10px 0 2px;white-space:nowrap}
@@ -157,7 +157,7 @@ function animar(){
   const q=(t)=>{
     if(!box.isConnected)return;
     if(W!==box.clientWidth||H!==box.clientHeight){W=box.clientWidth;H=box.clientHeight;const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;c.setTransform(r,0,0,r,0,0);}
-    const pq=W<700,cx=W/2,cy=H/2,A=pq?[W*.41,H*.4]:[Math.min(W*.3,390),H*.315],B=[Math.min(W*.455,640),H*.435],cs=getComputedStyle(document.documentElement),orb=cs.getPropertyValue('--orb'),ouro=claro()?'#b88a22':'#f0cd7a',T=calmo()?0:t;
+    const pq=W<700,cx=W/2,cy=H/2,A=pq?[W*.41,H*.4]:[Math.min(W*.3,390),H*.29],B=[Math.min(W*.455,640),H*.447],cs=getComputedStyle(document.documentElement),orb=cs.getPropertyValue('--orb'),ouro=claro()?'#b88a22':'#f0cd7a',T=calmo()?0:t;
     c.clearRect(0,0,W,H);c.strokeStyle=orb;c.lineWidth=1;c.setLineDash([2,7]);for(const o of pq?[A]:[A,B]){c.beginPath();c.ellipse(cx,cy,o[0],o[1],0,0,7);c.stroke();}c.setLineDash([]);
     for(const n of S.nos){const o=n.dentro?A:B,g=n.a*Math.PI*2-Math.PI/2+T*(n.dentro?.00005:-.000032);n.x=cx+Math.cos(g)*o[0];n.y=cy+Math.sin(g)*o[1];const z=Math.sin(g);n.e.style.transform=`translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px) translate(-50%,-50%) scale(${(.94+z*.08).toFixed(3)})`;n.e.style.zIndex=n.dentro?3:2;}
     // no intervalo das leituras, acende só loja que já vendeu hoje, na proporção dos pedidos dela
