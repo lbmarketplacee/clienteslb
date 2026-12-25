@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Rascunhos do Dashboard</title>
+<script>try{if(localStorage.getItem("lbTemaUltimo")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lb-design.css">
+<style>
+:root{--palco:#090908;--halo:rgba(201,162,74,.17);--orb:rgba(201,162,74,.26);--shopee:#ee4d2d;--tiktok:#25b4c2;--ml:#e3b500;--t-sobe:#1f6b43;--t-cai:#96372f;--t-neu:#34332f}
+html[data-theme="light"]{--palco:#fff;--halo:rgba(201,162,74,.2);--orb:rgba(154,122,44,.34);--ml:#d9a900;--t-neu:#77746c}
+*{box-sizing:border-box}
+body{margin:0;font-size:14px;line-height:1.45;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.sobe{color:var(--ds-pos)}.cai{color:var(--ds-neg)}
+.barra{display:flex;align-items:center;gap:8px 20px;padding:14px 28px;border-bottom:1px solid var(--ds-border);flex-wrap:wrap}
+.barra b.lb{font-family:Georgia,serif;font-size:24px;line-height:1;color:var(--ds-accent)}
+.esc{display:flex;gap:4px}
+.esc button{border:1px solid transparent;background:none;border-radius:8px;padding:7px 14px;color:var(--ds-text-2)}
+.esc button:hover{color:var(--ds-text)}
+.esc button[aria-pressed=true]{background:var(--ds-surface-2);border-color:var(--ds-border-strong);color:var(--ds-text);font-weight:600}
+#tema{margin-left:auto;background:none;border:0;color:var(--ds-text-2)}
+main{padding:24px 28px 48px;max-width:1480px;margin:0 auto}
+.vazio{padding:60px 0;color:var(--ds-text-2);text-align:center}.vazio a{color:var(--ds-accent-text)}
+.modo{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--ds-border);border-radius:99px;background:var(--ds-bg)}
+.modo button{border:0;background:none;color:var(--ds-text-2);font-size:12.5px;font-weight:500;padding:4px 14px;border-radius:99px}
+.modo button[aria-pressed=true]{background:var(--ds-accent-soft);color:var(--ds-accent-text)}
+.lg{display:grid;place-items:center;overflow:hidden;background:var(--ds-surface-2);color:var(--ds-text);font-weight:600;flex:none}
+.lg img{width:100%;height:100%;object-fit:cover;display:block}
+.mp{display:grid;place-items:center;border-radius:7px;width:26px;height:26px;flex:none}.mp svg{width:17px;height:17px}
+.mp.shopee{background:#ee4d2d}.mp.tiktok{background:#111;border:1px solid var(--ds-border-strong)}.mp.ml{background:#ffe600}
+
+/* 1. torre */
+.torre{border:1px solid var(--ds-border);border-radius:16px;overflow:hidden;background:var(--palco)}
+.orbita{position:relative;height:560px;background:radial-gradient(ellipse at 50% 50%,var(--halo),transparent 58%)}
+.orbita canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;width:min(390px,70%)}
+.centro .v{font-size:clamp(38px,4.6vw,62px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:10px 0 2px;white-space:nowrap}
+.centro .s{color:var(--ds-text-2)}
+.mps{display:flex;justify-content:center;gap:16px;margin-top:16px}
+.mps div{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.no{position:absolute;left:0;top:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;will-change:transform}
+.no .lg{border-radius:28%;box-shadow:0 0 0 1px var(--ds-border-strong),0 10px 30px -8px rgba(0,0,0,.6);transition:box-shadow .3s}
+.no small{font-size:12px;font-weight:600;color:var(--ds-text);white-space:nowrap;background:var(--palco);border-radius:6px;padding:1px 6px}
+.no.quieta .lg{opacity:.45;filter:saturate(.35)}
+.no.brilha .lg{box-shadow:0 0 0 2px var(--ds-accent),0 0 34px var(--ds-accent)}
+.no:hover{z-index:9!important}.no .nm{display:none}.no:hover .nm{display:inline}
+.esteira{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ds-border)}
+.esteira div{padding:16px 24px;text-align:center}.esteira div+div{border-left:1px solid var(--ds-border)}
+.esteira b{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-right:8px}.esteira span{color:var(--ds-text-2)}
+
+/* 2. placar */
+.placar{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.7fr);border:1px solid var(--ds-border);border-radius:16px;overflow:hidden;background:var(--ds-surface)}
+.pl-n{padding:32px;display:flex;flex-direction:column;border-right:1px solid var(--ds-border);background:var(--palco)}
+.pl-n .modo{align-self:flex-start}
+.pl-n .v{font-size:clamp(44px,5.2vw,76px);font-weight:700;letter-spacing:-.05em;line-height:1;margin:26px 0 12px;white-space:nowrap}
+.pl-n .s{color:var(--ds-text-2);font-size:15px}
+.pilha{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:auto 0 16px}
+.pilha i{display:block;min-width:3px;transition:width .8s}
+.pl-n .mps{flex-direction:column;gap:12px;margin:0}.pl-n .mps div{justify-content:flex-start;font-size:15px}.pl-n .mps em{margin-left:auto;font-style:normal}.pl-n .mps span+span{font-weight:400;color:var(--ds-text-2)}
+.raias{position:relative;padding:20px 28px 20px 20px;height:608px}
+.raia{position:absolute;left:20px;right:28px;height:58px;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:10px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.raia .p{font-weight:600;color:var(--ds-text-3);text-align:right;font-size:15px}.raia:nth-child(-n+3) .p{color:var(--ds-accent-text)}
+.trilho{position:relative;height:46px;border-radius:12px;background:var(--ds-surface-2)}
+.corre{position:absolute;left:0;top:0;bottom:0;min-width:46px;border-radius:12px;display:flex;overflow:hidden;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.corre i{display:block;height:100%}
+.trilho .lg{position:absolute;top:-3px;width:52px;height:52px;border-radius:14px;margin-left:-34px;box-shadow:0 0 0 3px var(--ds-surface);transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
+.trilho .tx{position:absolute;top:4px;margin-left:28px;white-space:nowrap;line-height:1.3;transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
+.trilho .tx b{display:block;font-weight:600}.trilho .tx span{color:var(--ds-text-2);font-size:13px}
+
+/* 3. mapa */
+.mp-cab{display:flex;align-items:flex-end;gap:12px 32px;flex-wrap:wrap;margin-bottom:18px}
+.mp-cab .v{font-size:clamp(40px,4.4vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.mp-cab .s{color:var(--ds-text-2);font-size:15px;padding-bottom:5px}.mp-cab .modo{margin-left:auto}
+.mapa{position:relative;height:600px}
+.bl{position:absolute;border:0;border-radius:10px;overflow:hidden;color:#fff;text-align:left;padding:12px;display:flex;flex-direction:column;background:var(--t-neu);transition:left .7s,top .7s,width .7s,height .7s,filter .2s}
+.bl:hover{filter:brightness(1.14)}
+.bl .lg{border-radius:24%;background:rgba(0,0,0,.22);color:#fff}
+.bl b{margin-top:auto;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl span.t{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font-size:13px}
+.bl.p{padding:0;align-items:center;justify-content:center}
+.bl.brilha{animation:br 1.4s}@keyframes br{30%{filter:brightness(1.7)}}
+.leg{display:flex;gap:18px;margin-top:12px;color:var(--ds-text-2);font-size:12.5px;flex-wrap:wrap}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+@media(max-width:820px){.barra{padding:12px 16px}main{padding:16px 12px 40px}.esc button{padding:7px 10px}
+ .orbita{height:540px}.centro .v{font-size:36px}.mps{gap:10px;flex-wrap:wrap}.torre .mps{flex-direction:column;align-items:center;gap:6px}.no small{display:none}.esteira div{padding:12px 6px}.esteira b{display:block;margin:0;font-size:22px}.esteira span{font-size:12px}
+ .placar{grid-template-columns:minmax(0,1fr)}.pl-n{border-right:0;border-bottom:1px solid var(--ds-border);padding:22px}.pilha{margin-top:26px}.raias{padding:12px;height:592px}.raia{left:8px;right:12px;gap:6px;grid-template-columns:18px minmax(0,1fr)}
+ .mapa{height:640px}.mp-cab .modo{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="barra"><b class="lb">LB</b><div class="esc" id="esc" role="group" aria-label="Rascunhos"></div><button id="tema"></button></header>
+<main id="main"><div class="vazio">Abrindo…</div></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import{initializeAuth,indexedDBLocalPersistence,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import{getFirestore,collection,getDocs,getDoc,doc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import{diaBRT,horaBRT,menosDias,vendidoAte,variacao,montarLojas,resumoMes}from"./painel-dados.js?v=3";
+import{LOGOS}from"./logos-mp.js?v=1";
+const app=initializeApp({apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"});
+const auth=initializeAuth(app,{persistence:indexedDBLocalPersistence}),db=getFirestore(app);
+const $=(id)=>document.getElementById(id),MPS=['shopee','tiktok','ml'],NM={shopee:'Shopee',tiktok:'TikTok Shop',ml:'Mercado Livre'};
+const esc=(t)=>String(t??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=(v)=>'R$ '+Math.round(v||0).toLocaleString('pt-BR'),pl=(n,s,p)=>`${n.toLocaleString('pt-BR')} ${n===1?s:p}`;
+const curto=(v)=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':v>=1e4?'R$ '+Math.round(v/1e3)+' mil':rs(v);
+const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mesNome=(d)=>new Date(d.slice(0,7)+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
+const S={v:Number(location.hash.slice(1))||1,modo:{1:'hoje',2:'hoje',3:'mes'}};
+const claro=()=>document.documentElement.getAttribute('data-theme')==='light';
+const rot=()=>{$('tema').textContent=claro()?'Tema escuro':'Tema claro';};rot();
+$('tema').onclick=()=>{claro()?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme','light');try{localStorage.setItem('lbTemaUltimo',claro()?'light':'dark');}catch(e){}rot();};
+
+const ini=(n)=>n.split(/\s+/).slice(0,2).map((p)=>p[0]).join('').toUpperCase();
+const logo=(l,px)=>`<span class="lg" style="${px?`width:${px}px;height:${px}px;font-size:${Math.round(px*.36)}px`:''}">${l.logo?`<img src="${esc(l.logo)}" alt="" data-ini="${esc(ini(l.nome))}">`:esc(ini(l.nome))}</span>`;
+const trocaImg=(r)=>r.querySelectorAll('img[data-ini]').forEach((i)=>{i.onerror=()=>i.replaceWith(i.dataset.ini);});
+const mpI=(k)=>`<span class="mp ${k}" title="${NM[k]}">${LOGOS[k]}</span>`;
+const modoH=()=>`<div class="modo" role="group" aria-label="Período">${[['hoje','Hoje'],['mes','No mês']].map(([k,r])=>`<button data-m="${k}" aria-pressed="${S.modo[S.v]===k}">${r}</button>`).join('')}</div>`;
+const val=(l)=>l[S.modo[S.v]];
+const total=()=>S.modo[S.v]==='hoje'?S.hoje.total||0:S.lojas.reduce((t,l)=>t+l.mes,0);
+const porMp=()=>Object.fromEntries(MPS.map((k)=>[k,S.modo[S.v]==='hoje'?S.hoje.porMp?.[k]?.valor||0:S.lojas.reduce((t,l)=>t+l.porMp[k],0)]));
+function frase(){
+  if(S.modo[S.v]==='mes'){const r=resumoMes(S.lojas),a=mesNome(menosDias(S.dia.slice(0,8)+'01',1));return r.var==null?'':`<span class="${r.var>=0?'sobe':'cai'}">${r.var>=0?'+':'−'}${Math.abs(Math.round(r.var))}%</span> contra ${a}`;}
+  const h=S.hoje.atualizadoEm?horaBRT(Number(S.hoje.atualizadoEm)):horaBRT(Date.now()),a=vendidoAte(S.passada?.serie,h),v=a>0?variacao(S.hoje.total,a):null;
+  return pl(S.hoje.pedidos||0,'pedido','pedidos')+(v==null?'':` · <span class="${v>=0?'sobe':'cai'}">${v>=0?'+':'−'}${Math.abs(Math.round(v))}%</span> contra ${S.sem}`);
+}
+function conta(el,alvo,troca){
+  if(!el)return;const de=troca?alvo:Number(el.dataset.v||0);el.dataset.v=alvo;cancelAnimationFrame(el._r);
+  if(calmo()||de===alvo){el.textContent=rs(alvo);return;}
+  const t0=performance.now(),p=(t)=>{const k=Math.min(1,Math.max(0,(t-t0)/1300));el.textContent=rs(de+(alvo-de)*(1-(1-k)**4));if(k<1)el._r=requestAnimationFrame(p);};el._r=requestAnimationFrame(p);
+}
+const mpsH=(pm)=>MPS.map((k)=>`<div>${mpI(k)}<span class="num">${curto(pm[k])}</span></div>`).join('');
+
+/* 1. torre: lojas em órbita, cada venda é um feixe até o centro */
+let raf=0,feixe=()=>{};
+function torre(novo){
+  const pequeno=innerWidth<821;
+  if(!$('orb')||novo){
+    $('main').innerHTML=`<section class="torre"><div class="orbita" id="orb"><canvas id="cv"></canvas><div class="centro">${modoH()}<div class="v num" id="v"></div><div class="s" id="s"></div><div class="mps" id="mps"></div></div></div><div class="esteira" id="est"></div></section>`;
+    // quem fica em órbita não muda enquanto a tela está aberta
+    const l=[...S.lojas].filter((x)=>x.mes>0).sort((a,b)=>b.mes-a.mes).slice(0,pequeno?10:22),d=pequeno?10:8,mx=l[0]?.mes||1;
+    S.nos=l.map((x,i)=>{const e=document.createElement('button');e.className='no';e.dataset.id=x.id;const dentro=i<d,px=pequeno?44:dentro?Math.round(50+28*Math.sqrt(x.mes/mx)):40;
+      e.innerHTML=logo(x,px)+`<small class="num"></small>`;$('orb').append(e);return{id:x.id,e,dentro,a:dentro?i/Math.min(d,l.length):(i-d+.5)/Math.max(1,l.length-d)};});
+    trocaImg($('orb'));animar();
+  }
+  conta($('v'),total(),S.troca);$('s').innerHTML=frase();$('mps').innerHTML=mpsH(porMp());
+  for(const n of S.nos){const l=S.porId[n.id];if(!l)continue;n.e.querySelector('small').innerHTML=`<span class="nm">${esc(l.nome)} · </span>${n.dentro?curto(val(l)):`<span class="nm">${curto(val(l))}</span>`}`;if(!n.dentro)n.e.querySelector('small').style.background='none';n.e.classList.toggle('quieta',!val(l));n.e.setAttribute('aria-label',`${l.nome}: ${rs(val(l))}`);}
+  const q=S.lojas.filter((l)=>l.hoje).length,u=S.lojas.filter((l)=>l.urgente).length;
+  $('est').innerHTML=`<div><b class="num">${q}</b><span>já venderam hoje</span></div><div><b class="num">${S.lojas.length-q}</b><span>sem venda hoje</span></div><div><b class="num ${u?'cai':''}">${u}</b><span>precisam de atenção</span></div>`;
+}
+function animar(){
+  cancelAnimationFrame(raf);const box=$('orb'),cv=$('cv'),c=cv.getContext('2d'),parts=[];let W=0,H=0,ult=0;
+  feixe=(id,forte)=>{const n=S.nos.find((x)=>x.id===id);if(!n)return;if(forte){n.e.classList.add('brilha');setTimeout(()=>n.e.classList.remove('brilha'),1600);}for(let k=0;k<(forte?26:9);k++)parts.push({n,t:-k*.03,d:(Math.random()-.5)*70});};
+  const q=(t)=>{
+    if(!box.isConnected)return;
+    if(W!==box.clientWidth||H!==box.clientHeight){W=box.clientWidth;H=box.clientHeight;const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;c.setTransform(r,0,0,r,0,0);}
+    const pq=W<700,cx=W/2,cy=H/2,A=pq?[W*.41,H*.4]:[Math.min(W*.3,390),H*.315],B=[Math.min(W*.455,640),H*.435],cs=getComputedStyle(document.documentElement),orb=cs.getPropertyValue('--orb'),ouro=claro()?'#b88a22':'#f0cd7a',T=calmo()?0:t;
+    c.clearRect(0,0,W,H);c.strokeStyle=orb;c.lineWidth=1;c.setLineDash([2,7]);for(const o of pq?[A]:[A,B]){c.beginPath();c.ellipse(cx,cy,o[0],o[1],0,0,7);c.stroke();}c.setLineDash([]);
+    for(const n of S.nos){const o=n.dentro?A:B,g=n.a*Math.PI*2-Math.PI/2+T*(n.dentro?.00005:-.000032);n.x=cx+Math.cos(g)*o[0];n.y=cy+Math.sin(g)*o[1];const z=Math.sin(g);n.e.style.transform=`translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px) translate(-50%,-50%) scale(${(.94+z*.08).toFixed(3)})`;n.e.style.zIndex=n.dentro?3:2;}
+    // no intervalo das leituras, acende só loja que já vendeu hoje, na proporção dos pedidos dela
+    if(!calmo()&&t-ult>650){ult=t;const l=S.nos.map((n)=>[n.id,S.porId[n.id]?.pedidos||0]),s=l.reduce((a,b)=>a+b[1],0);let r=Math.random()*s;for(const [id,p] of l){r-=p;if(p&&r<=0){feixe(id);break;}}}
+    if(!claro())c.globalCompositeOperation='lighter';
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=.011;if(p.t<0)continue;if(p.t>=1){parts.splice(i,1);continue;}const u=1-p.t,e=p.t,mx=(p.n.x+cx)/2+p.d,my=(p.n.y+cy)/2+p.d*.5,x=u*u*p.n.x+2*u*e*mx+e*e*cx,y=u*u*p.n.y+2*u*e*my+e*e*cy,r=1+u*2;c.globalAlpha=Math.min(1,u*1.6);c.fillStyle=ouro;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha*=.22;c.beginPath();c.arc(x,y,r*3.4,0,7);c.fill();}
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';raf=requestAnimationFrame(q);
+  };raf=requestAnimationFrame(q);
+}
+
+/* 2. placar: as lojas correndo, com a cor de onde vendeu */
+function placar(novo){
+  const n=8,pq=innerWidth<821;
+  if(!$('raias')||novo){$('main').innerHTML=`<section class="placar"><div class="pl-n">${modoH()}<div class="v num" id="v"></div><div class="s" id="s"></div><div class="pilha" id="pil"></div><div class="mps" id="mps"></div></div><div class="raias" id="raias"></div></section>`;}
+  conta($('v'),total(),S.troca);$('s').innerHTML=frase();const pm=porMp(),tt=MPS.reduce((t,k)=>t+pm[k],0)||1;
+  $('pil').innerHTML=MPS.map((k)=>`<i style="width:${pm[k]/tt*100}%;background:var(--${k})"></i>`).join('');
+  $('mps').innerHTML=MPS.map((k)=>`<div>${mpI(k)}<span>${NM[k]}</span><em class="num">${rs(pm[k])}</em></div>`).join('');
+  const l=[...S.lojas].filter((x)=>val(x)>0).sort((a,b)=>val(b)-val(a)).slice(0,n),mx=val(l[0]||{hoje:1,mes:1})||1,R=$('raias'),tem=new Set(l.map((x)=>x.id));
+  [...R.children].forEach((e)=>{if(!tem.has(e.dataset.id))e.remove();});
+  l.forEach((x,i)=>{
+    let e=[...R.children].find((k)=>k.dataset.id===x.id);const nova=!e;
+    if(nova){e=document.createElement('div');e.className='raia';e.dataset.id=x.id;e.innerHTML=`<span class="p num"></span><div class="trilho"><div class="corre" style="width:0"></div>${logo(x)}<div class="tx"><b>${esc(x.nome)}</b><span class="num"></span></div></div>`;R.append(e);trocaImg(e);}
+    const m=S.modo[2]==='hoje'?x.mpHoje:x.porMp,s=MPS.reduce((t,k)=>t+(m?.[k]||0),0),w=(pq?14:9)+(pq?34:63)*val(x)/mx;
+    e.querySelector('.p').textContent=i+1;e.querySelector('.tx span').textContent=rs(val(x));e.style.transform=`translateY(${i*72}px)`;
+    e.querySelector('.corre').innerHTML=s?MPS.map((k)=>`<i style="width:${(m[k]||0)/s*100}%;background:var(--${k})"></i>`).join(''):'<i style="width:100%;background:var(--ds-accent)"></i>';
+    const vai=()=>{e.querySelector('.corre').style.width=w+'%';e.querySelector('.lg').style.left=w+'%';e.querySelector('.tx').style.left=w+'%';};
+    if(nova){e.querySelector('.lg').style.left=e.querySelector('.tx').style.left='9%';e.offsetWidth;setTimeout(vai,60+i*70);}else vai();
+  });
+  if(!l.length)R.innerHTML='<div class="vazio">Nenhuma loja vendeu ainda.</div>';
+}
+
+/* 3. mapa: cada loja ocupa o tamanho do que vende */
+function encaixar(l,x,y,w,h){ // treemap "squarified"
+  const out=[],tot=l.reduce((t,i)=>t+i.p,0);if(!tot)return out;const k=w*h/tot,f=l.map((i)=>({...i,a:i.p*k}));
+  const pior=(r,s,c)=>{const m=r.reduce((t,i)=>t+i.a,0);return Math.max(c*c*r[0].a/(m*m),m*m/(c*c*r[r.length-1].a));};
+  while(f.length){const c=Math.min(w,h),r=[f.shift()];while(f.length&&pior([...r,f[0]],0,c)<=pior(r,0,c))r.push(f.shift());
+    const m=r.reduce((t,i)=>t+i.a,0),g=m/c;let o=0;for(const i of r){const q=i.a/g;out.push(w>=h?{...i,x,y:y+o,w:g,h:q}:{...i,x:x+o,y,w:q,h:g});o+=q;}
+    if(w>=h){x+=g;w-=g;}else{y+=g;h-=g;}}
+  return out;
+}
+function mapa(novo){
+  if(!$('mapa')||novo)$('main').innerHTML=`<section><div class="mp-cab"><div class="v num" id="v"></div><div class="s" id="s"></div>${modoH()}</div><div class="mapa" id="mapa"></div><div class="leg"><span><i style="background:var(--t-sobe)"></i>Crescendo no mês</span><span><i style="background:var(--t-cai)"></i>Caindo no mês</span><span><i style="background:var(--t-neu)"></i>Estável ou loja nova</span></div></section>`;
+  conta($('v'),total(),S.troca);$('s').innerHTML=frase();const M=$('mapa'),W=M.clientWidth,H=M.clientHeight;
+  const l=[...S.lojas].filter((x)=>val(x)>0).sort((a,b)=>val(b)-val(a)),mx=val(l[0]||{})||1;
+  // raiz suaviza: sem isso a maior loja engole a tela e as pequenas somem
+  const bs=encaixar(l.map((x)=>({x0:x,p:Math.pow(val(x)/mx,.72)+.006})),0,0,W,H),tem=new Set(l.map((x)=>x.id));
+  [...M.children].forEach((e)=>{if(!tem.has(e.dataset.id))e.remove();});
+  for(const b of bs){const x=b.x0;let e=[...M.children].find((k)=>k.dataset.id===x.id);if(!e){e=document.createElement('button');e.dataset.id=x.id;M.append(e);}
+    const w=b.w-5,h=b.h-5,gr=w>=112&&h>=92,v=x.varMes,cor=v==null||Math.abs(v)<5?'neu':v>0?'sobe':'cai',px=Math.round(gr?Math.min(w*.42,h-62,96):Math.min(w,h)*.66);
+    e.className='bl'+(gr?'':' p');e.style.cssText=`left:${b.x}px;top:${b.y}px;width:${w}px;height:${h}px;background:var(--t-${cor})`;
+    const tv=v==null?'':(v>=0?'+':'−')+(Math.abs(v)>999?'999':Math.abs(Math.round(v)))+'%';e.title=`${x.nome}: ${rs(val(x))}${tv?' · '+tv+' no mês':''}`;e.setAttribute('aria-label',e.title);
+    e.innerHTML=logo(x,Math.max(14,px))+(gr?`<b style="font-size:${w>240?18:14}px">${esc(x.nome)}</b><span class="t num"><span>${curto(val(x))}</span><span>${tv}</span></span>`:'');trocaImg(e);}
+  if(!l.length)M.innerHTML='<div class="vazio">Nenhuma loja vendeu ainda.</div>';
+}
+
+const DES={1:torre,2:placar,3:mapa};
+function desenhar(novo){$('esc').innerHTML=[[1,'1. Torre'],[2,'2. Placar'],[3,'3. Mapa']].map(([k,r])=>`<button data-v="${k}" aria-pressed="${S.v===k}">${r}</button>`).join('');if(S.lojas)DES[S.v](novo);S.troca=false;}
+document.addEventListener('click',(e)=>{const v=e.target.closest('[data-v]'),m=e.target.closest('[data-m]');
+  if(v&&v.closest('#esc')){S.v=Number(v.dataset.v);history.replaceState(null,'','#'+S.v);desenhar(true);}
+  else if(m){S.modo[S.v]=m.dataset.m;S.troca=true;document.querySelectorAll('[data-m]').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.m===m.dataset.m));desenhar(false);}});
+let tr,larg=innerWidth;addEventListener('resize',()=>{if(innerWidth===larg)return;larg=innerWidth;clearTimeout(tr);tr=setTimeout(()=>desenhar(true),200);});
+
+async function iniciar(){
+  S.dia=diaBRT(Date.now());const d7=menosDias(S.dia,7),i=new Date(d7+'T12:00:00Z').getUTCDay();S.sem=['domingo passado','segunda passada','terça passada','quarta passada','quinta passada','sexta passada','sábado passado'][i];
+  const [cl,p]=await Promise.all([getDocs(collection(db,'clientes')),getDoc(doc(db,'faturometro',d7))]);
+  S.clientes=cl.docs.map((d)=>({...d.data(),id:d.id}));S.passada=p.exists()?p.data():null;
+  onSnapshot(doc(db,'faturometro',S.dia),(s)=>{
+    const velho=S.porId;S.hoje=s.exists()?s.data():{total:0,pedidos:0,porMp:{},lojas:[],serie:[]};
+    const cru=Object.fromEntries((S.hoje.lojas||[]).map((l)=>[l.id,l]));
+    S.lojas=montarLojas({clientes:S.clientes,hoje:S.hoje,dias:[],dia:S.dia,agora:Date.now()}).map((l)=>({...l,mpHoje:Object.fromEntries(MPS.map((k)=>[k,Number(cru[l.id]?.porMp?.[k]?.valor??cru[l.id]?.porMp?.[k]??cru[l.id]?.[k]?.valor??cru[l.id]?.[k])||0]))}));
+    S.porId=Object.fromEntries(S.lojas.map((l)=>[l.id,l]));desenhar(!velho);
+    if(velho)for(const l of S.lojas)if(l.hoje>(velho[l.id]?.hoje||0)+.5){if(S.v===1)feixe(l.id,true);if(S.v===3){const e=[...($('mapa')?.children||[])].find((k)=>k.dataset.id===l.id);if(e){e.classList.add('brilha');setTimeout(()=>e.classList.remove('brilha'),1500);}}}
+  },(e)=>{console.error(e);$('main').innerHTML='<div class="vazio">Não consegui ler as vendas de hoje. Atualize a página pra tentar de novo.</div>';});
+}
+desenhar();
+onAuthStateChanged(auth,(u)=>{const m=String(u?.email||'').toLowerCase();
+  if(!u){$('main').innerHTML='<div class="vazio">Entre no <a href="/">sistema</a> primeiro e depois abra esta tela.</div>';return;}
+  if(!['lincoln@lbmarketplace.com.br','caroline@lbmarketplace.com.br'].includes(m)){$('main').innerHTML='<div class="vazio">Este rascunho é só do Lincoln e da Carol.</div>';return;}
+  iniciar().catch((e)=>{console.error(e);$('main').innerHTML='<div class="vazio">Não consegui ler os dados. Atualize a página pra tentar de novo.</div>';});});
+</script>
+</body>
+</html>
