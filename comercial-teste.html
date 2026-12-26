@@ -309,6 +309,7 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
 
 .aud h2{margin:0 0 4px}.aud h3{margin:14px 0 6px;font-size:15px}.aud-sub,.aud-obs{color:var(--dim);font-size:12px}.aud-n td{padding:2px 14px 2px 0}.aud ul,.aud ol{margin:0;padding-left:20px}
 </style>
+<link rel="stylesheet" href="comercial/painel.css?v=1">
 </head>
 <body>
 <div id="login"><div class="box">
@@ -318,12 +319,17 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
 </div></div>
 
 <div id="app" class="hide">
-  <aside>
-    <div class="marca"><div class="logo">LB</div><div><b>COMERCIAL</b><span>LB Marketplace</span></div></div>
-    <nav class="nav" id="nav"></nav>
-    <button class="tema-btn" id="temaBtn" type="button" onclick="window.__lbTemaTrocar()" title="Trocar entre modo claro e escuro"><svg class="t-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="t-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="temaTxt">Modo escuro</span></button>
-    <div class="quem"><div class="av" id="euAv"></div><div><b id="euNome"></b><span id="euPapel"></span></div><button id="btnSair" title="Sair">Sair</button></div>
-  </aside>
+  <header class="lp-topo"><button class="lp-menu-btn" id="btnMenu" type="button" aria-label="Abrir o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="lp-marca"><svg viewBox="0 0 280 65" xmlns="http://www.w3.org/2000/svg" style="width:170px;height:auto;">
+        <defs><linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f0d791"/><stop offset="45%" stop-color="#d4a94a"/><stop offset="100%" stop-color="#a8863c"/></linearGradient></defs>
+        <text x="4" y="52" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="url(#lg2)">LB</text>
+        <line x1="104" y1="10" x2="104" y2="58" stroke="url(#lg2)" stroke-width="1" opacity="0.3"/>
+        <text x="116" y="30" font-family="Montserrat,sans-serif" font-size="13" font-weight="700" fill="url(#lg2)" letter-spacing="2">MARKETPLACE</text>
+        <line x1="116" y1="41" x2="136" y2="41" stroke="url(#lg2)" stroke-width="0.8" opacity="0.5"/>
+        <text x="142" y="45" font-family="Montserrat,sans-serif" font-size="8" fill="url(#lg2)" letter-spacing="3.5" opacity="0.85">ASSESSORIA</text>
+      </svg></div>
+    <div class="lp-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="lpBusca" type="search" placeholder="Pesquisar lead" aria-label="Pesquisar lead" autocomplete="off"><kbd>⌘ K</kbd><div class="lp-achados" id="lpAchados"></div></div>
+    <div class="lp-dir"><button class="sino lp-ic" id="btnSino" type="button" title="Notificações no celular" aria-label="Notificações no celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="sinoTxt">Ligar avisos</span></button><button class="tema-btn lp-ic" id="temaBtn" type="button" onclick="window.__lbTemaTrocar()" title="Trocar entre modo claro e escuro"><svg class="t-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="t-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="temaTxt">Modo escuro</span></button><div class="quem"><div class="av" id="euAv"></div><div><b id="euNome"></b><span id="euPapel"></span></div><button id="btnSair" title="Sair">Sair</button></div></div></header>
+  <aside><nav class="nav" id="nav"></nav></aside>
 <script>
 /* Tema claro/escuro por pessoa (27/11/2026): mesma chave do sistema (lbTema:<email>); sem escolha = claro (padrão desta tela) */
 (function(){
@@ -347,7 +353,7 @@ h1,h2,h3,h4{letter-spacing:-.015em;text-transform:none}
 </script>
 
   <main>
-    <div class="topo"><div><h2 id="tTit"></h2><div class="sub" id="tSub"></div></div><div class="dir"><button class="tema-mini" type="button" onclick="window.__lbTemaTrocar()" title="Modo claro/escuro" aria-label="Modo claro/escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="sino" id="btnSino" type="button" title="Notificações no celular" aria-label="Notificações no celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="sinoTxt">Ligar avisos</span></button><span class="vivo">ao vivo</span></div></div>
+    <div class="topo"><div><h2 id="tTit"></h2><div class="sub" id="tSub"></div></div></div>
     <div class="conteudo" id="conteudo">
       <section class="pg" id="pg-dia"></section>
       <section class="pg" id="pg-hoje"></section>
@@ -523,6 +529,24 @@ onAuthStateChanged(auth, (u) => {
 });
 
 // ---------- navegação ----------
+// 25/12/2026: busca de lead no topo (⌘K), em qualquer tela; abre a ficha
+(() => {
+  const b = $('#lpBusca'), a = $('#lpAchados'); let sel = 0, l = [];
+  const limpo = (x) => low(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const fecha = () => a.classList.remove('on'), abre = (x) => { fecha(); b.value = ''; b.blur(); abrirFicha(x.id); };
+  const pinta = () => {
+    const q = limpo(b.value.trim()), num = q.replace(/\D/g, ''); if (!q) return fecha();
+    l = S.leads.filter(meuLead).filter((x) => limpo([x.nome, x.email, x.empresa].join(' ')).includes(q) || (num.length >= 4 && String(x.whatsapp || '').replace(/\D/g, '').includes(num))).sort((x, y) => M.criadoMs(y) - M.criadoMs(x)).slice(0, 8);
+    sel = Math.max(0, Math.min(sel, l.length - 1));
+    a.innerHTML = l.map((x, i) => `<button type="button" data-i="${i}" class="${i === sel ? 'sel' : ''}">${esc(x.nome || 'Lead')}<span>${esc(etapaRot(x.stage))}</span></button>`).join('') || `<p>${S.prontoLeads ? 'Nenhum lead encontrado' : 'Lendo o CRM…'}</p>`; a.classList.add('on');
+  };
+  a.onpointerdown = (e) => { const x = e.target.closest('[data-i]'); if (x) { e.preventDefault(); abre(l[x.dataset.i]); } };
+  b.oninput = () => { sel = 0; pinta(); }; b.onfocus = pinta; b.onblur = fecha;
+  b.onkeydown = (e) => { if (e.key === 'ArrowDown') { sel++; pinta(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel--; pinta(); e.preventDefault(); } else if (e.key === 'Enter' && l[sel] && b.value.trim()) abre(l[sel]); else if (e.key === 'Escape') b.blur(); };
+  document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); b.focus(); } });
+  $('#btnMenu').onclick = () => $('#app').classList.toggle('menu-on');
+  $('main').addEventListener('click', () => $('#app').classList.remove('menu-on'));
+})();
 // ---------- notificações no celular (09/12/2026, Lincoln: "app que chega notificação no cel igual ERP") ----------
 // Mesmo esquema do Sistema LB: /sw.js + lb-shopee-gmv/api/push.js (inscrições em pushInscricoes por e-mail).
 // Avisos: lead novo, reunião marcada, reunião em 15 min, retorno na hora, lead passou pra você, como foi a reunião.
@@ -554,13 +578,16 @@ async function pushLigar() {
 
 function montarNav() {
   const ps = Object.entries(PAGINAS).filter(([, p]) => p.papeis.includes(S.papel));
-  $('#nav').innerHTML = ps.map(([k, p]) => `<button data-pg="${k}">${ico(p.ic)}<span>${p.rot}</span><span class="bdg hide" data-bdg="${k}"></span></button>`).join('');
+  const bt = (k) => ps.filter(([x]) => x === k).map(([, p]) => `<button data-pg="${k}">${ico(p.ic)}<span>${p.rot}</span><span class="bdg hide" data-bdg="${k}"></span></button>`).join('');
+  $('#nav').innerHTML = [['Trabalho', ['dia', 'chat', 'funil', 'agenda', 'hoje']], ['Leads', ['resp', 'garimpo', 'prec']], ['Resultados', ['dash', 'camp', 'equipe']]].map(([g, ks]) => { const h = ks.map(bt).join(''); return h && `<h6>${g}</h6>${h}`; }).join('');
   $('#mobBar').innerHTML = ps.filter(([k]) => k !== 'equipe').slice(0, 5).map(([k, p]) => `<button data-pg="${k}">${ico(p.ic)}<span>${p.rot}</span><span class="bdg hide" data-bdg="${k}"></span></button>`).join('');
+  $('#nav').insertAdjacentHTML('beforeend', `<h6>Na reunião</h6><button id="btnProposta" title="Abre em outra aba, só pra equipe. Compartilhe a tela na ligação.">${ico('lista')}<span>Proposta</span></button>`); // 22/12/2026 (Lincoln): fechada, só com login
+  $('#btnProposta').onclick = () => window.open('proposta.html', '_blank');
   document.querySelectorAll('[data-pg]').forEach((b) => (b.onclick = () => irPara(b.dataset.pg)));
 }
 function irPara(pg) {
   if (!PAGINAS[pg]?.papeis.includes(S.papel)) pg = 'dia';
-  S.pagina = pg; history.replaceState(null, '', location.pathname + location.search + '#' + pg);
+  S.pagina = pg; $('#app').dataset.pg = pg; $('#app').classList.remove('menu-on'); history.replaceState(null, '', location.pathname + location.search + '#' + pg);
   document.querySelectorAll('[data-pg]').forEach((b) => b.classList.toggle('on', b.dataset.pg === pg));
   document.querySelectorAll('.pg').forEach((s) => s.classList.toggle('on', s.id === 'pg-' + pg));
   $('#tTit').textContent = PAGINAS[pg].rot; $('#tSub').textContent = PAGINAS[pg].sub;
@@ -604,7 +631,7 @@ function periodoAnterior(p) { const dias = Math.round((Date.parse(p.ate) - Date.
 const chipsPeriodo = () => `<div class="chips">${[['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['mesant', 'Mês passado'], ['90', '90 dias']].map(([k, r]) => `<button class="chip ${S.periodo === k ? 'on' : ''}" data-per="${k}">${r}</button>`).join('')}</div>`;
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-per]'); if (b) { S.periodo = b.dataset.per; render(); if (S.pagina === 'camp' || S.pagina === 'dash') carregarMeta(true); } });
 
-const kpi = (cor, ic, rot, val, sub, subCls = '') => `<div class="card kpi ${cor}"><div class="ic">${ico(ic)}</div><div><span>${rot}</span><b>${val}</b><em class="${subCls}">${sub || ''}</em></div></div>`;
+const kpi = (cor, ic, rot, val, sub, subCls = '') => `<div class="card kpi"><div><span>${rot}</span><b>${val}</b><em class="${subCls}">${sub || ''}</em></div></div>`;
 function variacao(a, b, inverso = false) { if (a == null || b == null || !b) return ['', '']; const d = Math.round(((a - b) / b) * 100); if (!d) return ['= período anterior', '']; const bom = inverso ? d < 0 : d > 0; return [`${d > 0 ? '▲' : '▼'} ${Math.abs(d)}% vs período anterior`, bom ? 'bom' : 'ruim']; }
 
 // ================= DASHBOARD (gestor) =================
@@ -616,10 +643,9 @@ function rDash() {
   const mv = M.movimento(L, p), cs = M.conversasStats(S.convs.filter((c) => !ehCliente(c)), p);
   const diag = M.diagnostico(f, ps, resp, S.metas);
   const v = (a, b, inv) => variacao(a, b, inv);
-  const cores = ['#c9a24a', '#7c93e6', '#2f8fe0', '#16a8a0', '#e08a2e', '#16a34a'];
   const linhas = [['Leads', 'chegaram', f.leads], ['Contatados', 'SDR chamou', f.contatados], ['Agendados', 'marcaram reunião', f.agendados], ['Compareceram', 'vieram na reunião', f.compareceram], ['Qualificados', 'com perfil', f.qualificados], ['Fechados', 'viraram cliente', f.fechados]];
   const max = Math.max(1, f.leads);
-  const funilHtml = linhas.map(([r, s, n], i) => `<div class="f-lin"><div class="rot">${r}<em>${s}</em></div><div class="f-bar"><i style="width:${Math.max(3, (n / max) * 100)}%;background:${cores[i]}"></i><span>${i ? P(Math.round((n / max) * 1000) / 10) + ' do total' : ''}</span></div><div class="n">${N(n)}</div></div>${i < ps.length ? passoHtml(ps[i]) : ''}`).join('');
+  const funilHtml = linhas.map(([r, s, n], i) => `<div class="f-lin"><div class="rot">${r}<em>${s}</em></div><div class="f-tr"><i style="width:${n ? Math.max(1, (n / max) * 100) : 0}%"></i></div><div class="n">${N(n)}</div><div class="pc">${i ? P(Math.round((n / max) * 1000) / 10) : ''}</div></div>${i < ps.length ? passoHtml(ps[i]) : ''}`).join('');
   const kRes = v(resp.medianaMin, respA.medianaMin, true);
   el.innerHTML = `
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">${chipsPeriodo()}<div class="chips"><span style="color:var(--dim);font-size:12.5px">${brData(p.de)} a ${brData(p.ate)} · leads que entraram no período</span><button class="btn sm" id="btnMetas">Metas</button></div></div>
@@ -634,10 +660,10 @@ function rDash() {
     ${kpi('c-ou', 'grafico', 'Conversão total', P(f.taxas.total), ...v(f.taxas.total, fa.taxas.total))}
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card painel"><h3>Funil da safra</h3><div class="ds">De cada lead que chegou no período, até onde foi. Vermelho = abaixo da meta.</div><div class="funil">${funilHtml}</div></div>
+    <div class="card painel"><h3>Funil da safra</h3><div class="ds">Até onde foi cada lead que chegou no período, em % do total.</div><div class="funil">${funilHtml}</div></div>
     <div class="card painel"><h3>Onde está o gargalo</h3><div class="ds">Leitura automática dos números contra as metas.</div><div class="diag">${diag.map((d) => `<div class="${d.nivel}">${d.gargalo ? '<b>Maior gargalo · </b>' : ''}${esc(d.texto)}${d.quem ? `<small>Responsável: ${esc(d.quem)}</small>` : ''}</div>`).join('')}</div></div>
   </div>
-  <div class="card painel" style="margin-top:14px;border-color:#ddd6fe;background:linear-gradient(180deg,#faf7ff,#fff)" id="iaBox">${iaHtml(p)}</div>
+  <div class="card painel" style="margin-top:14px" id="iaBox">${iaHtml(p)}</div>
   <div class="sec">O que aconteceu no período</div>
   <div class="grid g7">
     ${kpi('c-az', 'tel', 'Contatos feitos', N(mv.contatos), 'ligações e WhatsApp')}
@@ -672,7 +698,7 @@ function rDash() {
 // ---------- análise da IA (Claude) ----------
 function iaHtml(p) {
   const chave = p.de + '|' + p.ate; const a = S.ia?.[chave];
-  const cab = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">✨ Análise da IA</h3><span style="color:var(--dim);font-size:12.5px">lê os números do período e as reuniões gravadas</span><button class="btn sm pri" id="iaGerar" style="margin-left:auto" ${S.iaCarregando ? 'disabled' : ''}>${S.iaCarregando ? 'Analisando…' : a ? 'Analisar de novo' : 'Analisar agora'}</button></div>`;
+  const cab = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Análise da IA</h3><span style="color:var(--dim);font-size:12.5px">lê os números do período e as reuniões gravadas</span><button class="btn sm pri" id="iaGerar" style="margin-left:auto" ${S.iaCarregando ? 'disabled' : ''}>${S.iaCarregando ? 'Analisando…' : a ? 'Analisar de novo' : 'Analisar agora'}</button></div>`;
   if (!a) return cab + `<div class="ds" style="margin:8px 0 0">${S.iaErro ? 'Não deu: ' + esc(S.iaErro) : 'Clique pra IA dizer onde está travando, o que cada pessoa precisa melhorar e as 3 ações da semana.'}</div>`;
   const li = (arr) => arr.map((x) => `<li style="margin:4px 0">${esc(x)}</li>`).join('');
   return cab + `<p style="font-size:14.5px;line-height:1.55;margin:12px 0">${esc(a.resumo)}</p>
@@ -721,14 +747,14 @@ function tabelaOrigem(L, p) {
   return `<table class="tb"><thead><tr><th>Origem</th><th class="num">Leads</th><th class="num">Agendou</th><th class="num">Compareceu</th><th class="num">Fechou</th>${gestor() && S.meta ? '<th class="num">Investido</th><th class="num">Custo/agend.</th>' : ''}</tr></thead><tbody>${o.slice(0, 14).map((x) => { const g = custo[x.origem]; return `<tr><td>${esc(x.origem)}${x.anuncio ? ' <span class="tag az">Meta</span>' : ''}</td><td class="num">${N(x.leads)}</td><td class="num">${N(x.agendados)} <span style="color:var(--dim)">${P(x.taxaAgendamento)}</span></td><td class="num">${N(x.compareceram)}</td><td class="num"><b>${N(x.fechados)}</b></td>${gestor() && S.meta ? `<td class="num">${g ? R(g) : '—'}</td><td class="num">${g && x.agendados ? R(g / x.agendados) : '—'}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
 }
 function barrasMotivos(L, p) { const m = M.motivosPerda(L, p); if (!m.length) return '<div class="vazio">Nenhuma perda no período.</div>'; const mx = m[0].n; return `<div class="barras">${m.slice(0, 8).map((x) => `<div class="l"><span>${esc(x.motivo)}</span><div class="t"><i style="width:${(x.n / mx) * 100}%"></i></div><b>${x.n}</b></div>`).join('')}</div>`; }
-function mapaCalorHtml(m) { const mx = Math.max(1, ...m.flat()); const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; return `<div class="calor"><span></span>${Array.from({ length: 24 }, (_, h) => `<span class="h">${h % 3 === 0 ? h + 'h' : ''}</span>`).join('')}${m.map((lin, d) => `<span>${dias[d]}</span>${lin.map((v, h) => `<i title="${dias[d]} ${h}h: ${v} lead(s)" style="background:${v ? `rgba(37,99,235,${0.12 + (v / mx) * 0.85})` : '#f3f4f6'}"></i>`).join('')}`).join('')}</div>`; }
+function mapaCalorHtml(m) { const mx = Math.max(1, ...m.flat()); const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; return `<div class="calor"><span></span>${Array.from({ length: 24 }, (_, h) => `<span class="h">${h % 3 === 0 ? h + 'h' : ''}</span>`).join('')}${m.map((lin, d) => `<span>${dias[d]}</span>${lin.map((v, h) => `<i title="${dias[d]} ${h}h: ${v} lead(s)" style="background:${v ? `color-mix(in srgb,var(--ouro) ${Math.round(14 + (v / mx) * 86)}%,var(--card))` : 'var(--soft)'}"></i>`).join('')}`).join('')}</div>`; }
 function graficoLinhas(s) {
   const W = 600, H = 190, pad = 24, n = s.dias.length; if (n < 2) return '<div class="vazio">Escolha um período maior.</div>';
   const mx = Math.max(1, ...s.leads, ...s.agendamentos);
   const x = (i) => pad + (i / (n - 1)) * (W - pad * 2), y = (v) => H - pad - (v / mx) * (H - pad * 2);
-  const linha = (arr, cor, area) => `${area ? `<path d="M${x(0)},${H - pad} ${arr.map((v, i) => `L${x(i)},${y(v)}`).join(' ')} L${x(n - 1)},${H - pad}Z" fill="${cor}" opacity=".12"/>` : ''}<polyline fill="none" stroke="${cor}" stroke-width="2.4" stroke-linejoin="round" points="${arr.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
-  const rot = s.dias.map((d, i) => (i % Math.ceil(n / 8) === 0 ? `<text x="${x(i)}" y="${H - 6}" font-size="10" fill="#9ca3af" text-anchor="middle">${brData(d)}</text>` : '')).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${[0.25, 0.5, 0.75, 1].map((f) => `<line x1="${pad}" x2="${W - pad}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="#eef0f3"/>`).join('')}${linha(s.leads, '#2563eb', true)}${linha(s.agendamentos, '#7c3aed')}${linha(s.fechamentos, '#16a34a')}${rot}</svg><div class="chips" style="font-size:12px;gap:14px"><span style="color:#2563eb">● Leads</span><span style="color:#7c3aed">● Agendamentos</span><span style="color:#16a34a">● Fechamentos</span></div>`;
+  const linha = (arr, cor, area) => `${area ? `<path d="M${x(0)},${H - pad} ${arr.map((v, i) => `L${x(i)},${y(v)}`).join(' ')} L${x(n - 1)},${H - pad}Z" style="fill:${cor}" opacity=".1"/>` : ''}<polyline fill="none" style="stroke:${cor}" stroke-width="2" stroke-linejoin="round" points="${arr.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>`;
+  const rot = s.dias.map((d, i) => (i % Math.ceil(n / 8) === 0 ? `<text x="${x(i)}" y="${H - 6}" font-size="10" style="fill:var(--mut)" text-anchor="middle">${brData(d)}</text>` : '')).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${[0.25, 0.5, 0.75, 1].map((f) => `<line x1="${pad}" x2="${W - pad}" y1="${y(mx * f)}" y2="${y(mx * f)}" style="stroke:var(--line)"/>`).join('')}${linha(s.leads, 'var(--s1)', true)}${linha(s.agendamentos, 'var(--s2)')}${linha(s.fechamentos, 'var(--s3)')}${rot}</svg><div class="leg"><span><i style="background:var(--s1)"></i>Leads</span><span><i style="background:var(--s2)"></i>Agendamentos</span><span><i style="background:var(--s3)"></i>Fechamentos</span></div>`;
 }
 function abrirMetas() {
   const m = S.metas;
@@ -763,7 +789,7 @@ function rDia() {
   const linhaLead = (l, tag) => { const c = convDoLead(l); return `<div class="item"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><b data-ficha="${l.id}">${esc(l.nome || 'Lead')}</b><em>${tag} · ${esc(etapaRot(l.stage))} · ${esc(l.origem || '—')}${!vendedor() ? ' · ' + esc(l.donoNome || (l.donoEmail ? '' : 'Sem dono')) : ''}</em>${l.ia?.proximoPasso ? `<em style="color:var(--roxo)">IA: ${esc(l.ia.proximoPasso)}</em>` : ''}</div><div class="ac">${l.whatsapp ? `<a class="btn sm" href="tel:+55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">Ligar</a>` : ''}${c ? `<button class="btn sm zap" data-conv="${c.id}">WhatsApp</button>` : l.whatsapp ? `<a class="btn sm zap" target="_blank" href="https://wa.me/55${String(l.whatsapp).replace(/\D/g, '').replace(/^55/, '')}">WhatsApp</a>` : ''}<button class="btn sm" data-tent="nao_atendeu" data-id="${l.id}">Não atendeu</button><button class="btn sm ouro" data-marcar="${l.id}">Marcar reunião</button></div></div>`; };
   const bloco = (tit, sub, lista, fn, vazio, id = '') => `<div class="card" style="margin-top:14px;scroll-margin-top:14px"${id ? ` id="${id}"` : ''}><div class="bloco-cab"><b>${tit}</b><span class="n">${lista.length}</span><em>${sub}</em></div>${lista.length ? lista.slice(0, S.blocoTodo?.[tit] ? 200 : 12).map(fn).join('') : `<div class="vazio">${vazio}</div>`}${lista.length > 12 && !S.blocoTodo?.[tit] ? `<button class="btn sm" style="margin:8px 12px 12px" data-bloco-todo="${esc(tit)}">Ver mais ${Math.min(lista.length, 200) - 12}${lista.length > 200 ? ' (o resto no Funil)' : ''}</button>` : ''}</div>`;
   const irKpi = (alvo, html) => html.replace('<div class="card kpi ', `<div data-ir="${alvo}" title="Ver a lista" style="cursor:pointer" class="card kpi `);
-  el.innerHTML = `<div style="font-size:20px;font-weight:800;margin-bottom:12px">${ola}, ${esc(S.nome)}</div>
+  el.innerHTML = `<div style="font-size:15px;color:var(--dim);margin-bottom:12px">${ola}, ${esc(S.nome)}</div>
   <div class="grid g5">
     ${irKpi('blkNovos', kpi('c-vm', 'users', vendedor() ? 'Leads novos meus' : 'Pra chamar agora', N(f.novos.length), 'sem nenhum contato', f.novos.length ? 'ruim' : 'bom'))}
     ${irKpi('blkEsp', kpi('c-ve', 'chat', 'WhatsApp', N(esp.length), 'esperando resposta', esp.length ? 'ruim' : 'bom'))}
@@ -774,8 +800,8 @@ function rDia() {
   ${S.agenda && reunHoje.length ? `<div class="card" id="blkReun" style="margin-top:14px;scroll-margin-top:14px"><div class="bloco-cab"><b>Reuniões de hoje</b><span class="n">${reunHoje.length}</span></div>${reunHoje.map(eventoHtml).join('')}</div>` : ''}
   ${(() => { const prox = meus.filter((l) => l.stage === 'agendado' && M.ms(l.reuniaoMarcada?.inicio) > Date.now() && M.ms(l.reuniaoMarcada.inicio) < Date.now() + 30 * 3600000).sort((a, b) => M.ms(a.reuniaoMarcada.inicio) - M.ms(b.reuniaoMarcada.inicio));
     return prox.length ? bloco('Próximas reuniões — confirmação', 'o robô manda lembrete na véspera e 1h antes', prox, (l) => { const c = convDoLead(l); const r = l.reuniaoMarcada; const tel = String(l.whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return `<div class="item"><div class="av" style="background:var(--azul2);color:var(--azul)">${hora(r.inicio)}</div><div class="inf"><b data-ficha="${l.id}">${esc(l.nome)}</b><em>${M.diaBR(r.inicio) === h ? 'hoje' : 'amanhã'} às ${hora(r.inicio)} · com ${esc(r.comNome || '—')}</em><div>${confirmacaoTag(l)}</div></div><div class="ac">${tel ? `<a class="btn sm" href="tel:+55${tel}">Ligar</a>` : ''}${c ? `<button class="btn sm zap" data-conv="${c.id}">WhatsApp</button>` : ''}</div></div>`; }, '') : ''; })()}
-  ${bloco('Leads novos — chamar agora', `meta: 1º contato em até ${S.metas.respostaMin} min`, f.novos, (l) => linhaLead(l, `<span class="tag ${Date.now() - M.criadoMs(l) < 30 * 60000 ? 've' : 'vm'}">chegou ${quando(M.criadoMs(l))}</span>`), 'Nenhum lead novo esperando. 👏', 'blkNovos')}
-  ${bloco('WhatsApp esperando resposta', 'quem escreveu e ninguém respondeu', esp, (c) => { const l = leadDaConv(c); const u = [...(c.mensagens || [])].reverse().find((m) => m.de === 'lead'); return `<div class="item"><div class="av" style="background:#dcfce7;color:#166534">${esc(iniciais(c.nome || c.telefone))}</div><div class="inf"><b data-conv="${c.id}">${esc(c.nome || l?.nome || c.telefone || c.id)}</b><em>"${esc(String(u?.texto || '[' + (u?.tipo || 'mídia') + ']').slice(0, 120))}" · ${quando(u?.em)}</em></div><div class="ac"><button class="btn sm zap" data-conv="${c.id}">Responder</button></div></div>`; }, 'Nenhuma conversa esperando.', 'blkEsp')}
+  ${bloco('Leads novos — chamar agora', `meta: 1º contato em até ${S.metas.respostaMin} min`, f.novos, (l) => linhaLead(l, `<span class="tag ${Date.now() - M.criadoMs(l) < 30 * 60000 ? 've' : 'vm'}">chegou ${quando(M.criadoMs(l))}</span>`), 'Nenhum lead novo esperando.', 'blkNovos')}
+  ${bloco('WhatsApp esperando resposta', 'quem escreveu e ninguém respondeu', esp, (c) => { const l = leadDaConv(c); const u = [...(c.mensagens || [])].reverse().find((m) => m.de === 'lead'); return `<div class="item"><div class="av">${esc(iniciais(c.nome || c.telefone))}</div><div class="inf"><b data-conv="${c.id}">${esc(c.nome || l?.nome || c.telefone || c.id)}</b><em>"${esc(String(u?.texto || '[' + (u?.tipo || 'mídia') + ']').slice(0, 120))}" · ${quando(u?.em)}</em></div><div class="ac"><button class="btn sm zap" data-conv="${c.id}">Responder</button></div></div>`; }, 'Nenhuma conversa esperando.', 'blkEsp')}
   ${bloco('Retornos de hoje e atrasados', 'cadência e próximos contatos marcados', f.retornos, (l) => linhaLead(l, `<span class="tag ${l.proximoContato < h ? 'vm' : 'la'}">${l.proximoContato < h ? 'atrasado desde ' + brData(l.proximoContato) : 'hoje' + (l.proximoHora ? ' às ' + esc(l.proximoHora) : '')}${l.cadencia && l.cadencia !== 'fim' ? ' · ' + esc(l.cadencia) : ''}</span>`), 'Nada atrasado.', 'blkRet')}
   ${bloco('Em contato sem retorno marcado', 'ninguém marcou a próxima ligação — o mais esquecido primeiro', f.semRetorno, (l) => linhaLead(l, `<span class="tag la">${l.tentativas ? N(l.tentativas) + ' tentativa' + (l.tentativas > 1 ? 's' : '') : 'sem tentativa'} · último contato ${quando(Math.max(M.ms(l.atualizadoEm), ...(l.atividades || []).map((a) => M.ms(a.quando)), M.criadoMs(l)))}</span>`), 'Todo lead em contato tem retorno marcado.', 'blkSemRet')}
   ${!vendedor() || f.negoc.length ? bloco('Em negociação', 'compareceram e ainda não fecharam', f.negoc, (l) => linhaLead(l, `<span class="tag la">${l.compareceuEm ? 'reunião ' + brData(l.compareceuEm) : 'negociação'}</span>`), 'Ninguém em negociação.') : ''}`;
@@ -807,7 +833,7 @@ function rHoje() {
   ${comHora.length ? comHora.map((l) => linha(l, `${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(l.donoNome || '—') : ''}`)).join('') : `<div class="vazio">Nenhum retorno com hora pra ${ehHoje ? 'hoje' : 'esse dia'}. Na ficha do lead, em Próximo contato, coloque a hora (ou no "Chamar depois" escreva ex: 18h).</div>`}</div>` : ''}
   <div class="card" style="margin-top:14px"><div class="bloco-cab"><b>${ehHoje ? 'Atendidos hoje' : 'Atendidos em ' + brData(dia)}</b><span class="n">${atendidos.length}</span><em>todo mundo com contato registrado ${ehHoje ? 'hoje' : 'nesse dia'} · o mais recente primeiro</em></div>
   ${atendidos.length ? atendidos.map(({ l, ats }) => { const u = ats.at(-1); const nota = [...ats].reverse().find((a) => a.nota && !notaAuto.test(a.nota))?.nota || '';
-    return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">📝 ${esc(nota)}</span>` : ''}`); }).join('') : `<div class="vazio">${ehHoje ? 'Ninguém atendido hoje ainda.' : 'Ninguém atendido nesse dia.'}</div>`}</div>`;
+    return linha(l, `<span class="tag az">${hm(u.quando)} · ${esc(ROT_CONTATO[u.tipo] || u.tipo)}${u.tipo === 'etapa' ? ' → ' + esc(etapaRot(u.para)) : ''}</span>${ats.length > 1 ? ` <span class="tag">${ats.length} registros</span>` : ''} ${retTag(l)} · ${esc(etapaRot(l.stage))}${quem === 'todos' ? ' · ' + esc(u.por || '') : ''}${nota ? `<br><span style="white-space:normal">${esc(nota)}</span>` : ''}`); }).join('') : `<div class="vazio">${ehHoje ? 'Ninguém atendido hoje ainda.' : 'Ninguém atendido nesse dia.'}</div>`}</div>`;
   el.querySelectorAll('[data-hojequem]').forEach((b) => (b.onclick = () => { S.hojeQuem = b.dataset.hojequem; rHoje(); }));
   el.querySelectorAll('[data-hojedia]').forEach((b) => (b.onclick = () => { S.hojeDia = b.dataset.hojedia; S.hojeMes = S.hojeDia.slice(0, 7); rHoje(); }));
   el.querySelectorAll('[data-hojemes]').forEach((b) => (b.onclick = () => { S.hojeMes = b.dataset.hojemes; rHoje(); }));
@@ -875,8 +901,8 @@ function listaLeadsChat(fil) {
   if (q) lista = lista.filter((l) => low([l.nome, l.whatsapp, l.email].join(' ')).normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q));
   $('#chatItens').innerHTML = lista.length ? lista.slice(0, 200).map((l) => { const c = convDoLead(l); const r = l.reuniaoMarcada; const tel = telLead(l);
     const tag = fil === 'lagend' ? (r?.inicio ? (M.ms(r.inicio) < Date.now() - 2 * 3600000 ? `<span class="tag vm">reunião ${brData(M.diaBR(r.inicio))} ${hora(r.inicio)} já passou${r.comNome ? ' · ' + esc(r.comNome) : ''} — marcar compareceu/faltou</span>` : `<span class="tag az">reunião ${M.diaBR(r.inicio) === hoje() ? 'hoje' : brData(M.diaBR(r.inicio))} ${hora(r.inicio)}${r.comNome ? ' · ' + esc(r.comNome) : ''}</span>${confirmacaoTag(l)}`) : '<span class="tag la">sem horário</span>')
-      : fil === 'lnovos' ? `<span class="tag ${Date.now() - M.criadoMs(l) < 30 * 60000 ? 've' : 'vm'}">chegou ${quando(M.criadoMs(l))}</span>${l.tentativas ? `<span class="tag">${N(l.tentativas)} tentativa(s)</span>` : ''}`
-      : `<span class="tag">${N(l.tentativas || 0)} tentativa(s)</span>${l.proximoContato ? `<span class="tag ${l.proximoContato <= hoje() ? 'vm' : 'la'}">retorno ${l.proximoContato <= hoje() ? (l.proximoContato < hoje() ? 'atrasado' : 'hoje') : brData(l.proximoContato)}</span>` : '<span class="tag la">sem retorno</span>'}`;
+      : fil === 'lnovos' ? `<span class="tag ${Date.now() - M.criadoMs(l) < 30 * 60000 ? 've' : 'vm'}">chegou ${quando(M.criadoMs(l))}</span>${l.tentativas ? `<span class="tag">${N(l.tentativas)} tentativas</span>` : ''}`
+      : `<span class="tag">${N(l.tentativas || 0)} tentativas</span>${l.proximoContato ? `<span class="tag ${l.proximoContato <= hoje() ? 'vm' : 'la'}">retorno ${l.proximoContato <= hoje() ? (l.proximoContato < hoje() ? 'atrasado' : 'hoje') : brData(l.proximoContato)}</span>` : '<span class="tag la">sem retorno</span>'}`;
     const u = c ? (c.mensagens || []).at(-1) : null;
     return `<div class="ci ${S.chatLead === l.id || (c && S.chatAberta === c.id) ? 'on' : ''}" data-lead="${l.id}"><div class="av">${esc(iniciais(l.nome))}</div><div class="inf"><div class="l1"><b>${esc(l.nome || 'Lead')}</b>${c && naoLidas(c) ? `<span class="naolida">${naoLidas(c)}</span>` : ''}${tel ? `<a class="btn sm" style="margin-left:auto;padding:2px 9px" href="tel:+${tel}" title="Ligar">Ligar</a>${vendedor() ? `<a class="btn sm zap" style="padding:2px 9px" target="_blank" href="https://wa.me/${tel}" title="Abre o WhatsApp do seu aparelho (seu número)">Meu Zap</a>` : ''}` : ''}</div>
       <div class="pv">${u ? (u.de !== 'lead' ? '↗ ' : '') + esc(String(u.texto || '[' + (u.tipo || 'mídia') + ']').slice(0, 80)) : '<i>ainda sem conversa no WhatsApp da LB</i>'}</div><div>${tag}${!c ? '<span class="tag ro">começa por template</span>' : !(c.mensagens || []).some((m) => m.de === 'lead') ? '<span class="tag la">ainda não respondeu · só template</span>' : foraJanela(c) ? '<span class="tag la">fora das 24h · só template</span>' : '<span class="tag ve">pode escrever</span>'}${l.donoNome && !vendedor() ? `<span class="tag az">${esc(l.donoNome)}</span>` : ''}</div></div></div>`; }).join('') : '<div class="vazio">Ninguém nessa fila.</div>';
@@ -912,8 +938,8 @@ function listaChat() {
   lista.sort((a, b) => ultimaEm(b) - ultimaEm(a));
   $('#chatItens').innerHTML = lista.length ? lista.slice(0, 200).map((c) => { const l = leadDaConv(c); const u = (c.mensagens || []).at(-1); const st = M.statusConversa(c); const nl = naoLidas(c); const dono = c.donoNome || l?.donoNome;
     const pr = pendenteReuniao(c); const espera = pr ? Math.round((Date.now() - pr.desde) / 60000) : st.status === 'responder' ? Math.round((Date.now() - st.desde) / 60000) : null;
-    return `<div class="ci ${S.chatAberta === c.id ? 'on' : ''}" data-abrir="${c.id}"><div class="av" style="background:#dcfce7;color:#166534">${esc(iniciais(c.nome || l?.nome || c.telefone))}</div><div class="inf"><div class="l1"><b>${esc(l?.nome || c.nome || c.telefone || c.id)}</b>${nl ? `<span class="naolida">${nl}</span>` : ''}<span>${quando(u?.em)}</span></div><div class="pv">${u?.de !== 'lead' ? '↗ ' : ''}${esc(String(u?.texto || '[' + (u?.tipo || 'mídia') + ']').slice(0, 90))}</div>
-      <div>${espera != null && (c.modo !== 'auto' || pr) ? `<span class="tag ${espera < 10 ? 've' : espera < 30 ? 'la' : 'vm'}">⏱ ${M.fmtMin(espera)}</span>` : ''}${pr && c.modo === 'auto' && u?.de !== 'lead' ? '<span class="tag vm">tem reunião · IA respondeu, confira</span>' : ''}${c.modo === 'auto' ? '<span class="tag ro">IA</span>' : ''}${ehCliente(c) ? `<span class="tag az">Cliente · ${esc(S.clientesTel[chaveTel(c.telefone || c.id)] || 'LB')}</span>` : l ? `<span class="tag">${esc(etapaRot(l.stage))}</span>` : '<span class="tag la">sem ficha</span>'}${dono ? `<span class="tag az">${esc(dono)}</span>` : ''}</div></div></div>`; }).join('') : '<div class="vazio">Nenhuma conversa aqui.</div>';
+    return `<div class="ci ${S.chatAberta === c.id ? 'on' : ''}" data-abrir="${c.id}"><div class="av">${esc(iniciais(c.nome || l?.nome || c.telefone))}</div><div class="inf"><div class="l1"><b>${esc(l?.nome || c.nome || c.telefone || c.id)}</b>${nl ? `<span class="naolida">${nl}</span>` : ''}<span>${quando(u?.em)}</span></div><div class="pv">${u?.de !== 'lead' ? '↗ ' : ''}${esc(String(u?.texto || '[' + (u?.tipo || 'mídia') + ']').slice(0, 90))}</div>
+      <div>${espera != null && (c.modo !== 'auto' || pr) ? `<span class="tag ${espera < 10 ? 've' : espera < 30 ? 'la' : 'vm'}">${M.fmtMin(espera)}</span>` : ''}${pr && c.modo === 'auto' && u?.de !== 'lead' ? '<span class="tag vm">tem reunião · IA respondeu, confira</span>' : ''}${c.modo === 'auto' ? '<span class="tag ro">IA</span>' : ''}${ehCliente(c) ? `<span class="tag az">Cliente · ${esc(S.clientesTel[chaveTel(c.telefone || c.id)] || 'LB')}</span>` : l ? `<span class="tag">${esc(etapaRot(l.stage))}</span>` : '<span class="tag la">sem ficha</span>'}${dono ? `<span class="tag az">${esc(dono)}</span>` : ''}</div></div></div>`; }).join('') : '<div class="vazio">Nenhuma conversa aqui.</div>';
   document.querySelectorAll('[data-abrir]').forEach((d) => (d.onclick = () => abrirConversa(d.dataset.abrir)));
 }
 function abrirConversa(id) {
@@ -942,7 +968,7 @@ function convChat(rolar) {
   // e o clique em Enviar (ou na sugestão da IA) caía num botão que já tinha sido trocado → não enviava.
   const chave = [c.id, S.chatNota ? 'n' : 'm', foraJanela(c) ? 'f' : 'd', l?.id || ''].join('|');
   if (box.dataset.k !== chave || !$('#envTexto')) { box.dataset.k = chave; montarEnvio(box, c, l); }
-  $('#cCab').innerHTML = `<div class="c-cab"><button class="btn sm" id="cVoltar" style="display:${matchMedia('(max-width:900px)').matches ? 'inline-flex' : 'none'}">‹</button><div class="av" style="background:#dcfce7;color:#166534">${esc(iniciais(c.nome || l?.nome))}</div><div class="inf"><b>${esc(l?.nome || c.nome || c.telefone)}</b><em>${esc(c.telefone || c.id)}${dono ? ' · ' + esc(dono) : ' · sem dono'}${c.modo === 'auto' ? ' · IA respondendo' : ''}</em></div>
+  $('#cCab').innerHTML = `<div class="c-cab"><button class="btn sm" id="cVoltar" style="display:${matchMedia('(max-width:900px)').matches ? 'inline-flex' : 'none'}">‹</button><div class="av">${esc(iniciais(c.nome || l?.nome))}</div><div class="inf"><b>${esc(l?.nome || c.nome || c.telefone)}</b><em>${esc(c.telefone || c.id)}${dono ? ' · ' + esc(dono) : ' · sem dono'}${c.modo === 'auto' ? ' · IA respondendo' : ''}</em></div>
     <button class="btn sm" id="cIA" title="IA responde sozinha / equipe assume">${c.modo === 'auto' ? 'Assumir' : 'Devolver pra IA'}</button>
     ${!dono || (low(c.donoEmail) !== S.email && !vendedor()) ? `<button class="btn sm" id="cPegar">Pegar pra mim</button>` : ''}
     <button class="btn sm" id="cResolver">${st.status === 'resolvida' ? 'Reabrir' : 'Resolver'}</button><button class="btn sm" id="cFicha">Ficha</button></div>`;
@@ -962,9 +988,9 @@ function montarEnvio(box, c, l) {
   const rascunho = $('#envTexto')?.value || ''; const focado = document.activeElement?.id === 'envTexto';
   box.innerHTML = `<div id="cCab" style="display:contents"></div><div class="c-msgs" id="cMsgs"></div>
   <div class="c-env ${S.chatNota ? 'nota' : ''}">${foraJanela(c) && !S.chatNota ? '<div class="aviso">Passou de 24h desde a última mensagem do lead: o WhatsApp só deixa mandar <b>template aprovado</b>.</div>' : ''}
-    <div class="lin"><textarea id="envTexto" rows="1" placeholder="${S.chatNota ? 'Nota interna (o lead não vê)…' : 'Escreva a mensagem… (Enter envia, Shift+Enter quebra linha)'}"></textarea>${S.chatNota ? '' : `<button class="btn" id="envAudio" title="Gravar áudio">🎤</button>`}<button class="btn pri" id="envBtn">${S.chatNota ? 'Salvar nota' : 'Enviar'}</button></div>
+    <div class="lin"><textarea id="envTexto" rows="1" placeholder="${S.chatNota ? 'Nota interna (o lead não vê)…' : 'Escreva a mensagem… (Enter envia, Shift+Enter quebra linha)'}"></textarea>${S.chatNota ? '' : `<button class="btn" id="envAudio" title="Gravar áudio" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`}<button class="btn pri" id="envBtn">${S.chatNota ? 'Salvar nota' : 'Enviar'}</button></div>
     <div id="envGrav" style="display:none"></div>
-    <div class="chips"><button class="btn sm" id="envIA">✨ Sugestão da IA</button><button class="btn sm" id="envTpl">Template</button><button class="btn sm" id="envNota">${S.chatNota ? 'Voltar pra mensagem' : 'Nota interna'}</button>${l ? `<button class="btn sm ouro" data-marcar="${l.id}">Marcar reunião</button>` : ''}</div></div>`;
+    <div class="chips"><button class="btn sm" id="envIA">Sugestão da IA</button><button class="btn sm" id="envTpl">Template</button><button class="btn sm" id="envNota">${S.chatNota ? 'Voltar pra mensagem' : 'Nota interna'}</button>${l ? `<button class="btn sm ouro" data-marcar="${l.id}">Marcar reunião</button>` : ''}</div></div>`;
   const ta = $('#envTexto'); ta.value = rascunho; if (focado || rascunho) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; }; ta.oninput();
   ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(max-width:900px)').matches) { e.preventDefault(); enviar(); } };
@@ -1048,7 +1074,7 @@ async function sugerirIA() {
   const c = S.convs.find((x) => x.id === S.chatAberta); if (!c) return; const ta = $('#envTexto'); const b = $('#envIA'); b.disabled = true; b.textContent = 'Pensando…';
   try { const r = await api(WA_API, { acao: 'sugerir_resposta', telefone: c.id, instrucao: ta.value.trim(), cliente: null }); if (r.ok === false || !r.texto && !r.sugestao) throw new Error(r.erro || 'sem sugestão'); ta.value = r.texto || r.sugestao; ta.dispatchEvent(new Event('input')); ta.focus(); }
   catch (e) { toast('IA: ' + e.message); }
-  b.disabled = false; b.textContent = '✨ Sugestão da IA';
+  b.disabled = false; b.textContent = 'Sugestão da IA';
 }
 async function verMidia(id, tipo) {
   const box = document.querySelector(`[data-midiabox="${CSS.escape(id)}"]`); if (!box) return; box.textContent = 'Abrindo…';
@@ -1147,7 +1173,7 @@ function rFunil() {
   const L = leadsFunil(); const focoBusca = document.activeElement?.id === 'fBusca';
   const donos = [['todos', 'Todos'], ['eu', 'Meus'], ...TIME.filter((p) => p.email !== S.email).map((p) => [p.email, p.nome])];
   const etapa = S.funilEtapaMob || (M.ETAPAS.find((e) => L.some((l) => (l.stage || 'novo') === e.key)) || { key: 'novo' }).key; // celular: abre na 1ª etapa com gente
-  const html = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px"><input type="search" id="fBusca" placeholder="Buscar lead…" style="max-width:280px" value="${esc(S.funilBusca)}"><button class="btn ${S.ffAberto || filtrosAtivos() ? 'on' : ''}" id="fFiltros">Filtros${filtrosAtivos() ? ` (${filtrosAtivos()})` : ''}</button>${!S.ffAberto && !filtrosAtivos() ? `<span class="n">${L.length} lead(s)</span>` : ''}${vendedor() ? '' : `<div class="chips">${donos.map(([k, r]) => `<button class="chip ${S.funilDono === k ? 'on' : ''}" data-dono="${k}">${r}</button>`).join('')}</div>`}${gestor() ? '<button class="btn" id="fAuto" style="margin-left:auto">Automação</button>' : ''}<button class="btn pri" id="fNovo" style="${gestor() ? '' : 'margin-left:auto'}">+ Novo lead</button></div>${filtrosHtml(L.length)}
+  const html = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px"><input type="search" id="fBusca" placeholder="Buscar lead…" style="max-width:280px" value="${esc(S.funilBusca)}"><button class="btn ${S.ffAberto || filtrosAtivos() ? 'on' : ''}" id="fFiltros">Filtros${filtrosAtivos() ? ` (${filtrosAtivos()})` : ''}</button>${!S.ffAberto && !filtrosAtivos() ? `<span class="n">${N(L.length)} leads</span>` : ''}${vendedor() ? '' : `<div class="chips">${donos.map(([k, r]) => `<button class="chip ${S.funilDono === k ? 'on' : ''}" data-dono="${k}">${r}</button>`).join('')}</div>`}${gestor() ? '<button class="btn" id="fAuto" style="margin-left:auto">Automação</button>' : ''}<button class="btn pri" id="fNovo" style="${gestor() ? '' : 'margin-left:auto'}">+ Novo lead</button></div>${filtrosHtml(L.length)}
   <div class="kan">${M.ETAPAS.filter((e) => !S.ff.etapa || e.key === S.ff.etapa).map((e) => { const ls = L.filter((l) => (l.stage || 'novo') === e.key); const min = S.funilMin.includes(e.key); return `<div class="kcol ${min ? 'min' : ''}"><div class="kcab" data-min="${e.key}"><i style="background:${e.cor}"></i><span class="nm">${e.label}</span><span class="n">${ls.length}</span>${min ? `<span>${e.label} · ${ls.length}</span>` : ''}</div>${(() => { const tot = ls.reduce((t, l) => t + valorLead(l), 0), q = ls.filter(valorLead).length; return !min && tot ? `<div class="ksoma" title="${q} lead(s) com valor de contrato">${RK(tot)}/mês <em>· ${q} com valor</em></div>` : ''; })()}${e.key === 'fechado' && !min ? selFechado() : ''}<div class="kcards" data-drop="${e.key}">${ls.slice(0, 120).map(cartao).join('')}${ls.length > 120 ? `<div class="vazio">+${ls.length - 120} (use a busca)</div>` : ''}</div></div>`; }).join('')}</div>
   <div class="k-mob"><div class="c-filtros" style="margin-bottom:10px">${M.ETAPAS.map((e) => `<button class="${etapa === e.key ? 'on' : ''}" data-emob="${e.key}">${e.label} ${L.filter((l) => (l.stage || 'novo') === e.key).length}</button>`).join('')}</div>${etapa === 'fechado' ? selFechado() : ''}<div style="display:flex;flex-direction:column;gap:8px">${L.filter((l) => (l.stage || 'novo') === etapa).slice(0, 150).map(cartao).join('') || '<div class="vazio">Ninguém nessa etapa.</div>'}</div></div>`;
   if (html === funilHtml) return; // 09/11/2026: lead/conversa mudou mas os cartões não: não refaz a tela
@@ -1214,7 +1240,7 @@ async function moverEtapa(id, stage, extra = {}) {
   const p = mudancaEtapa(l, stage); if (motivo) { p.motivoPerda = motivo; p.atividades.at(-1).nota = motivo; }
   Object.assign(p, extra);
   if (M.ATIVAS.includes(stage) && !l.proximoContato && !p.proximoContato) p.proximoContato = M.somaDias(hoje(), 1);
-  try { await updateDoc(doc(db, 'crmLeads', id), p); toast(`${l.nome}: ${etapaRot(stage)}${stage === 'fechado' ? ' 🎉' : ''}`); if (['compareceu', 'negociacao'].includes(stage)) fetch(`${PUSH_API}?acao=passar_closer&id=${encodeURIComponent(id)}`, { headers: await authH() }).catch(() => { }); }
+  try { await updateDoc(doc(db, 'crmLeads', id), p); toast(`${l.nome}: ${etapaRot(stage)}${stage === 'fechado' ? '' : ''}`); if (['compareceu', 'negociacao'].includes(stage)) fetch(`${PUSH_API}?acao=passar_closer&id=${encodeURIComponent(id)}`, { headers: await authH() }).catch(() => { }); }
   catch (e) { toast('Não moveu: ' + e.message); }
 }
 function perguntarMotivo(l) { return new Promise((res) => modal(`<h3>Por que perdeu ${esc(l.nome)}?</h3><p class="ds">O motivo entra no relatório de perdas.</p><div class="etapas">${MOTIVOS.map((m) => `<button data-mot="${esc(m)}">${esc(m)}</button>`).join('')}</div><label>Detalhe (opcional)</label><input type="text" id="motDet"><div class="acoes"><button class="btn" data-fechar>Cancelar</button></div>`, (ov) => { ov.querySelectorAll('[data-mot]').forEach((b) => (b.onclick = () => { const d = ov.querySelector('#motDet').value.trim(); ov.remove(); res(b.dataset.mot + (d ? ': ' + d : '')); })); ov.addEventListener('fechou', () => res(null)); })); }
@@ -1252,7 +1278,7 @@ function fichaHtml(l) {
   ${tv ? '' : `<h4>Etapa</h4><div class="etapas">${M.ETAPAS.map((e) => `<button data-etapa="${e.key}" class="${st === e.key ? 'on' : ''}" style="${st === e.key ? `background:${e.cor}` : ''}">${e.label}</button>`).join('')}</div>
   <h4>Contrato</h4><div class="lin" style="flex-wrap:wrap"><select id="fxTipoC" style="max-width:260px"><option value="">Tipo de contrato…</option>${TIPOS_CONTRATO.map((t) => `<option ${l.tipoContrato === t ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="text" inputmode="decimal" id="fxValorC" placeholder="Valor fixo/mês (R$)" value="${l.valorContrato ? esc(Number(l.valorContrato).toLocaleString('pt-BR')) : ''}" style="max-width:150px"><input type="text" inputmode="decimal" id="fxPctC" placeholder="% variável" value="${l.percentualVariavel ? esc(String(l.percentualVariavel).replace('.', ',')) : ''}" style="max-width:100px;${/variável/.test(l.tipoContrato || '') ? '' : 'display:none'}"></div>`}
   ${M.ATIVAS.includes(st) ? `<h4>Registrar contato</h4><div class="etapas"><button data-tent="nao_atendeu" data-id="${l.id}">Liguei — não atendeu</button><button data-tent="whatsapp" data-id="${l.id}">Mandei WhatsApp</button>${tv ? '' : `<button data-tent="respondeu" data-id="${l.id}">Respondeu</button><button data-tent="depois" data-id="${l.id}">Chamar depois</button><button data-tent="sem_interesse" data-id="${l.id}">Sem interesse</button>`}</div>
-  <h4>Próximo contato</h4><div class="lin">${tv ? `<b style="font-size:13px">${l.proximoContato ? brData(l.proximoContato) + (l.proximoHora ? ' às ' + esc(l.proximoHora) : '') : '—'}</b>` : `<input type="date" id="fxProx" value="${esc(l.proximoContato || '')}" style="max-width:180px"><input type="time" id="fxHora" value="${esc(l.proximoHora || '')}" title="Hora do retorno (opcional) — aparece em Atendidos hoje" style="max-width:120px">`}${l.cadencia ? `<span class="tag">${esc(l.cadencia)}</span>` : ''}${l.tentativas ? `<span class="tag">${l.tentativas} tentativa(s)</span>` : ''}</div>` : ''}
+  <h4>Próximo contato</h4><div class="lin">${tv ? `<b style="font-size:13px">${l.proximoContato ? brData(l.proximoContato) + (l.proximoHora ? ' às ' + esc(l.proximoHora) : '') : '—'}</b>` : `<input type="date" id="fxProx" value="${esc(l.proximoContato || '')}" style="max-width:180px"><input type="time" id="fxHora" value="${esc(l.proximoHora || '')}" title="Hora do retorno (opcional) — aparece em Atendidos hoje" style="max-width:120px">`}${l.cadencia ? `<span class="tag">${esc(l.cadencia)}</span>` : ''}${l.tentativas ? `<span class="tag">${l.tentativas} tentativas</span>` : ''}</div>` : ''}
   ${l.followup && M.ATIVAS.includes(st) ? `<h4>Follow-up automático</h4><div class="lin">${l.followup.enviados ? `<span class="tag az">${l.followup.enviados} de 9 mensagens</span>` : '<span class="tag">começa depois da 1ª ligação</span>'}${l.followup.ligacoes > 1 ? `<span class="tag la">${l.followup.ligacoes}ª ligação avisada</span>` : ''}${l.followup.foraDaJanela ? `<span class="tag vm" title="O lead não escreveu nas últimas 24h: o WhatsApp só deixa mandar template.">${l.followup.foraDaJanela} sem janela</span>` : ''}</div>` : ''}
   ${l.ia?.resumo || l.ia?.proximoPasso ? `<h4>Análise da IA</h4><div class="ia-box">${l.ia.resumo ? esc(l.ia.resumo) + '<br>' : ''}${l.ia.objecao ? `<b>Objeção:</b> ${esc(l.ia.objecao)}<br>` : ''}${l.ia.proximoPasso ? `<b>Próximo passo:</b> ${esc(l.ia.proximoPasso)}` : ''}</div>` : ''}
   <h4>Dados</h4>
@@ -1588,7 +1614,7 @@ function statusReuniao(e, l) {
   if (r?.inicio && M.ms(r.inicio) > ini + 60000) return 'remarcou'; // o lead já tem outra reunião depois desta
   return '';
 }
-const AG_LEG = '<div class="ag-leg"><span><i style="background:var(--verde)"></i>compareceu</span><span><i style="background:#d4a006"></i>reagendou</span><span><i style="background:var(--verm)"></i>faltou</span></div>';
+const AG_LEG = '<div class="ag-leg"><span><i style="background:var(--verde)"></i>compareceu</span><span><i style="background:var(--ouro)"></i>reagendou</span><span><i style="background:var(--verm)"></i>faltou</span></div>';
 const ST_REU = { veio: ['ve', 'compareceu'], faltou: ['vm', 'faltou'], remarcou: ['la', 'reagendou'] };
 function eventoHtml(e) {
   const l = leadDoEvento(e); const cl = closersDoEvento(e).map((em) => CLOSERS.find((c) => c[0] === em)?.[1]).filter(Boolean);
@@ -1614,8 +1640,9 @@ function rAgenda() {
   const dias = Array.from({ length: 14 }, (_, i) => M.somaDias(hoje(), i));
   const nomeDia = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
   const quemFaz = vendedor() ? CLOSERS.filter(([e]) => e === S.email) : CLOSERS;
-  el.innerHTML = `<div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px" id="agGrid">
-    <div>${AG_LEG}<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">${agVistaBtns()}<b style="font-size:15px">Próximas reuniões</b>${agTagSel()}${gestor() ? '<button class="btn sm" id="agLemb" style="margin-left:auto">Lembretes automáticos</button>' : ''}<button class="btn sm" id="agRec" style="${gestor() ? '' : 'margin-left:auto'}">Atualizar</button></div>
+  el.innerHTML = `<div class="barra">${agVistaBtns()}${agTagSel()}<span class="fim"></span>${gestor() ? '<button class="btn" id="agLemb">Lembretes automáticos</button>' : ''}<button class="btn" id="agRec">Atualizar</button></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px" id="agGrid">
+    <div>${AG_LEG}
       ${dias.map((d) => { const ev = evs.filter((e) => M.diaBR(e.start.dateTime) === d).sort((a, b) => M.ms(a.start.dateTime) - M.ms(b.start.dateTime)); return ev.length ? `<div class="ag-dia"><b>${d === hoje() ? 'Hoje · ' : ''}${nomeDia(d)}</b><div class="card">${ev.map(eventoHtml).join('')}</div></div>` : ''; }).join('') || '<div class="card vazio">Nenhuma reunião nos próximos 14 dias.</div>'}</div>
     <div><div class="card painel" style="position:sticky;top:0"><h3>Horários livres</h3><div class="ds">${vendedor() ? 'Seus horários livres no dia.' : 'Toque num horário livre pra marcar um lead direto.'}</div>
       <div class="c-filtros" style="margin-bottom:12px">${dias.slice(0, JANELA_AGENDA_DIAS + 1).map((d) => `<button class="${d === dia ? 'on' : ''}" data-agdia="${d}">${d === hoje() ? 'Hoje' : nomeDia(d)}</button>`).join('')}</div>
@@ -1629,7 +1656,7 @@ function rAgenda() {
 }
 // ---------- 30/10/2026 (Lincoln): agenda tradicional (semana em grade) com filtros ----------
 const COR_CLOSER = { 'guilherme@lbmarketplace.com.br': '#2563eb', 'duda@lbmarketplace.com.br': '#db2777', 'felipesoares@potencialmidia.com': '#0d9488', 'lincoln@lbmarketplace.com.br': '#b45309', 'caroline@lbmarketplace.com.br': '#7c3aed' };
-const agVistaBtns = () => `<div class="chips"><button class="chip ${S.agVista !== 'semana' ? 'on' : ''}" data-agvista="lista">Lista</button><button class="chip ${S.agVista === 'semana' ? 'on' : ''}" data-agvista="semana">Semana</button></div><button class="btn sm ouro" id="agMarcar">Marcar reunião</button>`;
+const agVistaBtns = () => `<div class="chips"><button class="chip ${S.agVista !== 'semana' ? 'on' : ''}" data-agvista="lista">Lista</button><button class="chip ${S.agVista === 'semana' ? 'on' : ''}" data-agvista="semana">Semana</button></div><button class="btn pri" id="agMarcar">Marcar reunião</button>`;
 function ligarVista(el) { const bm = el.querySelector('#agMarcar'); if (bm) bm.onclick = () => escolherLeadPraSlot('', '', vendedor() ? S.email : (S.agFQuem && S.agFQuem !== 'todos' ? S.agFQuem : REUNIAO_LINCOLN_VAI_PARA)); el.querySelectorAll('[data-agvista]').forEach((b) => (b.onclick = () => { S.agVista = b.dataset.agvista; gravarLS('cmAgVista', S.agVista); rAgenda(); })); }
 const agTagOk = (e) => !S.agFTag || (leadDoEvento(e)?.etiquetas || []).includes(S.agFTag);
 const agTagSel = () => { const t = todasTags(); return t.length ? `<select id="agTag" style="width:auto;flex:0 0 auto;min-height:32px;padding:4px 8px;font-size:12.5px"><option value="">Tag: todas</option>${t.map(([x, q]) => `<option value="${esc(x)}" ${S.agFTag === x ? 'selected' : ''}>${esc(x)} (${q})</option>`).join('')}</select>` : ''; };
@@ -1773,6 +1800,9 @@ async function abrirAutomacao() {
   const ov = modal(`<h3>Automação do comercial</h3><p class="ds">O que o robô faz sozinho com os leads.</p>
     <label><input type="checkbox" id="auFollow" ${cfg.followupAuto !== false ? 'checked' : ''}> Follow-up automático do lead novo (9 mensagens em 7 dias, mais no 1º dia) + aviso pra Lídia ligar de novo</label>
     <label>Template pra quem não respondeu em 24h (vazio = não manda, só avisa a Lídia pra ligar — sem custo na Meta)</label><input type="text" id="auTpl" value="${esc(cfg.followupTemplate || '')}" placeholder="nome do template aprovado (opcional)">
+    <label style="margin-top:16px">Nome do vendedor da IA (ela se apresenta assim no WhatsApp; vazio = sem nome)</label><input type="text" id="auVend" value="${esc(cfg.vendedorIA || '')}" placeholder="ex.: Lucas">
+    <label style="margin-top:16px"><input type="checkbox" id="auOferta" ${cfg.ofertaAuto === true ? 'checked' : ''}> Condição especial pro lead que esfriou (1 vez por lead, antes da janela de 24h fechar — sem custo na Meta)</label>
+    <label>Qual é a condição (a IA usa exatamente isso, com prazo até amanhã)</label><textarea id="auOfTx" rows="2" placeholder="ex.: Raio-X completo da loja de graça na conversa com o especialista">${esc(cfg.ofertaTexto || '')}</textarea>
     <label style="margin-top:16px">Sequência pré-reunião (vai pra todo lead que marcar reunião). Use {nome} {dia} {hora} {com} {meet}</label><div id="auSeq">${seq.map(linhaSeq).join('')}</div><button class="btn sm" id="auMais" style="margin-top:8px">+ Mensagem</button>
     <div id="auSim" style="margin-top:14px;font-size:12.5px;color:var(--dim)">Simulando o follow-up…</div>
     <div class="acoes"><button class="btn" data-fechar>Fechar</button><button class="btn pri" id="auSalvar">Salvar</button></div>`);
@@ -1780,10 +1810,10 @@ async function abrirAutomacao() {
   const desenha = () => { ov.querySelector('#auSeq').innerHTML = seq.map(linhaSeq).join('') || '<div class="vazio">Nenhuma mensagem ainda — cole aqui as mensagens do Guilherme.</div>'; ov.querySelectorAll('[data-prem]').forEach((b) => (b.onclick = () => { ler(); seq.splice(Number(b.dataset.prem), 1); desenha(); })); };
   desenha();
   ov.querySelector('#auMais').onclick = () => { ler(); seq.push({ minutos: seq.length ? (Number(seq.at(-1).minutos) || 0) + 30 : 0, texto: '' }); desenha(); };
-  ov.querySelector('#auSalvar').onclick = async () => { ler(); try { await setDoc(doc(db, 'configuracoes', 'comercial'), { followupAuto: ov.querySelector('#auFollow').checked, followupTemplate: ov.querySelector('#auTpl').value.trim(), preReuniao: seq.filter((x) => String(x.texto || '').trim()) }, { merge: true }); toast('Automação salva.'); ov.remove(); } catch (e) { toast('Não salvou: ' + e.message); } };
+  ov.querySelector('#auSalvar').onclick = async () => { ler(); try { await setDoc(doc(db, 'configuracoes', 'comercial'), { followupAuto: ov.querySelector('#auFollow').checked, followupTemplate: ov.querySelector('#auTpl').value.trim(), vendedorIA: ov.querySelector('#auVend').value.trim(), ofertaAuto: ov.querySelector('#auOferta').checked, ofertaTexto: ov.querySelector('#auOfTx').value.trim(), preReuniao: seq.filter((x) => String(x.texto || '').trim()) }, { merge: true }); toast('Automação salva.'); ov.remove(); } catch (e) { toast('Não salvou: ' + e.message); } };
   const r = await api(PUSH_API + '?acao=followup', null, 'GET');
   const el = ov.querySelector('#auSim'); if (!el) return;
-  el.innerHTML = !r.ok ? 'Não simulou: ' + esc(r.erro || '') : r.plano.length ? '<b>Nos próximos 5 minutos:</b> ' + r.plano.map((x) => esc(x.lead) + ' — ' + (x.pre ? `pré-reunião ${x.pre}${x.foraDaJanela ? ' (esperando o lead escrever)' : ''}` : [x.mensagem ? `follow-up ${x.mensagem}${x.janela ? '' : ' (sem janela)'}` : '', x.ligacao ? `avisar ligação ${x.ligacao}` : ''].filter(Boolean).join(' + '))).join(' · ') : 'Nada pra fazer nos próximos 5 minutos.';
+  el.innerHTML = !r.ok ? 'Não simulou: ' + esc(r.erro || '') : r.plano.length ? '<b>Nos próximos 5 minutos:</b> ' + r.plano.map((x) => esc(x.lead) + ' — ' + (x.oferta ? 'condição especial' : x.pre ? `pré-reunião ${x.pre}${x.foraDaJanela ? ' (esperando o lead escrever)' : ''}` : [x.mensagem ? `follow-up ${x.mensagem}${x.janela ? '' : ' (sem janela)'}` : '', x.ligacao ? `avisar ligação ${x.ligacao}` : ''].filter(Boolean).join(' + '))).join(' · ') : 'Nada pra fazer nos próximos 5 minutos.';
 }
 async function abrirLembretes() {
   const ov = modal(`<h3>Lembretes automáticos de reunião</h3><p class="ds">O robô manda no WhatsApp da LB: na véspera (pede pra responder SIM) e 1h antes (com o link do Meet). Sem resposta 3h antes, avisa a Lídia e quem faz a reunião no celular. Quando o lead não escreveu nas últimas 24h, vai pelo template aprovado pela Meta.</p><div id="lbPlano" class="carreg">Simulando…</div><div class="acoes"><button class="btn" id="lbTpl">Criar template na Meta</button><button class="btn" data-fechar>Fechar</button></div>`);
@@ -1818,8 +1848,8 @@ async function marcarReuniao(id, pre = {}) {
     <label>E-mail do lead (recebe o convite)</label><input type="email" id="mrEmail" value="${esc(l.email || '')}" placeholder="email@cliente.com">
     <div class="acoes"><button class="btn" data-fechar>Cancelar</button><button class="btn ouro" id="mrOk">${reag ? 'Reagendar' : 'Marcar'}</button></div>`, (ov) => {
     const desenha = () => { const d = ov.querySelector('#mrDia').value, em = ov.querySelector('#mrCom').value, dur = Number(ov.querySelector('#mrDur').value); const ls = livresDoDia(d, em, S.agenda?.eventos || [], dur); const sel = ov.querySelector('#mrHora').value;
-      ov.querySelector('#mrLivres').innerHTML = ls.filter((x) => x.livre).map((x) => `<button type="button" data-h="${x.h}" style="${x.h === sel ? 'background:#166534;color:#fff' : ''}">${x.h}</button>`).join('') || '<span style="color:var(--dim);font-size:12.5px">Nenhum horário livre — escolha outro dia.</span>';
-      if (sel && !ls.some((x) => x.livre && x.h === sel)) ov.querySelector('#mrLivres').insertAdjacentHTML('afterbegin', `<button type="button" style="background:#166534;color:#fff">${sel}</button>`);
+      ov.querySelector('#mrLivres').innerHTML = ls.filter((x) => x.livre).map((x) => `<button type="button" data-h="${x.h}" class="${x.h === sel ? 'sel' : ''}">${x.h}</button>`).join('') || '<span style="color:var(--dim);font-size:12.5px">Nenhum horário livre — escolha outro dia.</span>';
+      if (sel && !ls.some((x) => x.livre && x.h === sel)) ov.querySelector('#mrLivres').insertAdjacentHTML('afterbegin', `<button type="button" class="sel">${sel}</button>`);
       ov.querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => { ov.querySelector('#mrHora').value = b.dataset.h; desenha(); })); };
     ['#mrDia', '#mrCom', '#mrDur'].forEach((s) => (ov.querySelector(s).onchange = desenha)); desenha();
     ov.querySelector('#mrOutra').onchange = (k) => { if (k.target.value) { ov.querySelector('#mrHora').value = k.target.value; desenha(); } };
@@ -1913,7 +1943,7 @@ function respCorpo() {
     + kpi('c-vm', 'chat', 'Parou no meio', inc, 'só nome, e-mail e WhatsApp') + kpi('c-az', 'grafico', 'Já vendem', tot ? Math.round((sim / tot) * 100) + '%' : '—', top ? 'mais comum: ' + top[0] : '');
   const dt = (l) => { const m = M.criadoMs(l); return m ? new Date(m).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; };
   const max = 300;
-  $('#respTb').innerHTML = lst.slice(0, max).map(({ l, r }) => `<tr data-ficha="${l.id}" style="cursor:pointer"><td>${dt(l)}</td><td><b>${esc(l.nome || '—')}</b></td><td>${esc(l.whatsapp || '')}</td><td>${esc(l.email || '')}</td><td>${esc(r.tipo || '—')}</td><td style="white-space:normal;min-width:160px">${esc(r.onde || '—')}</td><td>${r.vende ? `<span class="tag ${/^sim/i.test(r.vende) ? 've' : 'ou'}">${esc(r.vende)}</span>` : '—'}</td><td>${esc(r.form)}${r.fonte ? `<br><em style="color:var(--sub);font-size:12px">${esc(r.fonte)}</em>` : ''}</td><td>${r.incompleto ? '<span class="tag vm">parou no meio</span>' : '<span class="tag ve">completo</span>'}</td><td>${esc(etapaRot(l.stage))}</td></tr>`).join('') || '<tr><td colspan="10"><div class="vazio">Nenhuma resposta com esses filtros.</div></td></tr>';
+  $('#respTb').innerHTML = lst.slice(0, max).map(({ l, r }) => `<tr data-ficha="${l.id}" style="cursor:pointer"><td>${dt(l)}</td><td><b>${esc(l.nome || '—')}</b></td><td>${esc(l.whatsapp || '')}</td><td>${esc(l.email || '')}</td><td>${esc(r.tipo || '—')}</td><td style="white-space:normal;min-width:160px">${esc(r.onde || '—')}</td><td>${r.vende ? `<span class="tag ${/^sim/i.test(r.vende) ? 've' : 'ou'}">${esc(r.vende)}</span>` : '—'}</td><td>${esc(r.form)}${r.fonte ? `<br><em style="color:var(--dim);font-size:12px">${esc(r.fonte)}</em>` : ''}</td><td>${r.incompleto ? '<span class="tag vm">parou no meio</span>' : '<span class="tag ve">completo</span>'}</td><td>${esc(etapaRot(l.stage))}</td></tr>`).join('') || '<tr><td colspan="10"><div class="vazio">Nenhuma resposta com esses filtros.</div></td></tr>';
   $('#respMais').innerHTML = tot > max ? `<div class="vazio">Mostrando as ${max} mais novas de ${tot} — use a busca ou baixe a planilha.</div>` : '';
 }
 function respCsv() {
@@ -1996,7 +2026,7 @@ function garCorpo() {
     <td><a href="${esc(l.link || '#')}" target="_blank" rel="noopener"><b>${esc(l.loja || l.nick)}</b></a><div style="font-size:12px;color:var(--dim)">${esc(l.cidade || '')}${l.nicho ? ' · ' + esc(l.nicho) : ''}</div></td>
     <td>${esc(REP_ROT[l.reputacao] || 'Sem cor')}${l.powerSeller ? `<div style="font-size:12px;color:var(--dim)">MercadoLíder ${esc(l.powerSeller)}</div>` : ''}</td>
     <td>${l.vendasTotais ?? '—'}</td><td>${l.ativos ?? '—'}</td><td>${brl(l.precoMedio)}</td><td>${l.amostra ? `${l.comDesconto} de ${l.amostra}` : '—'}</td>
-    <td style="max-width:320px">${(l.sinais || []).slice(0, 3).map((s) => `<span class="tag">${esc(s.texto)}</span>`).join('')}</td>
+    <td class="quebra">${(l.sinais || []).slice(0, 3).map((s) => `<span class="tag">${esc(s.texto)}</span>`).join('')}</td>
     <td style="white-space:nowrap"><button class="btn sm" data-garaud="${esc(l.id)}">Auditoria</button>
       ${l.status === 'funil' ? '<span class="tag">No funil</span>' : `<button class="btn sm ouro" data-garfunil="${esc(l.id)}">Levar pro funil</button> <button class="btn sm" data-gardesc="${esc(l.id)}" title="Não é perfil">Descartar</button>`}</td></tr>`).join('')
     : '<tr><td colspan="8">Nenhuma loja aqui. A coleta é feita pelo Claude no Mac.</td></tr>';
@@ -2102,7 +2132,7 @@ function perfilPorAnuncio(ads) {
 
 function rCamp() {
   const pg = $('#pg-camp'); const g = gestor();
-  if (!pg.querySelector('#campMeta')) { pg.innerHTML = (g ? `<div class="sec" style="margin-top:0;display:flex;align-items:center;gap:10px">Campanha de Black Friday · leads que não fecharam <button class="btn sm" id="campRec">Atualizar</button></div><div id="campBox"><div class="carreg">Montando a campanha…</div></div><div class="sec">Meta Ads</div>` : '') + '<div id="campMeta"></div>'; if (g) { campanhaHtml(); $('#campRec').onclick = campanhaHtml; } }
+  if (!pg.querySelector('#campMeta')) { pg.innerHTML = '<div id="campMeta"></div>' + (g ? `<details class="guardada" id="campBlack"><summary>Disparo da Black Friday <span>· encerrado em 27/11, o texto ainda diz "hoje é Black Friday"</span></summary><div style="margin-top:14px"><button class="btn sm" id="campRec">Atualizar</button></div><div id="campBox" style="margin-top:12px"><div class="carreg">Montando a campanha…</div></div></details>` : ''); if (g) { $('#campBlack').ontoggle = (e) => { if (e.target.open && !e.target.dataset.lido) { e.target.dataset.lido = '1'; campanhaHtml(); } }; $('#campRec').onclick = campanhaHtml; } }
   const el = pg.querySelector('#campMeta');
   const cab = `<div class="chips" style="margin-bottom:14px">${[7, 30, 90].map((d) => `<button class="chip ${S.metaDias === d ? 'on' : ''}" data-mdias="${d}">Últimos ${d} dias</button>`).join('')}<button class="btn sm" id="mRec" style="margin-left:auto">Atualizar</button></div>`;
   if (!S.meta) { el.innerHTML = cab + (S.metaErro ? `<div class="card painel">Não li o Meta: ${esc(S.metaErro)}</div>` : '<div class="carreg">Lendo a conta de anúncios…</div>'); ligCamp(); return; }
@@ -2206,9 +2236,9 @@ function rEquipe() {
   el.innerHTML = `<div style="margin-bottom:14px">${chipsPeriodo()}</div><div class="card painel"><h3>Produtividade</h3><div class="ds">${esc(p.rot)} · contatos = ligações e WhatsApp registrados no CRM.</div><div class="tabw">${tabelaEquipe(p)}</div></div>
   <div class="grid g2" style="margin-top:14px">${pes.map((x) => { const ab = abertosDe(x.email); const atr = ab.filter((l) => l.proximoContato && l.proximoContato < h).sort((a, b) => a.proximoContato.localeCompare(b.proximoContato)); const sem = ab.filter((l) => !l.proximoContato);
     return `<div class="card"><div class="bloco-cab"><div class="av">${esc(iniciais(x.nome))}</div><b>${esc(x.nome)}</b><span class="tag">${esc(x.papel)}</span><em>${N(cs.porPessoa[x.nome] || 0)} msgs no WhatsApp · ${N(ab.length)} leads abertos</em></div>
-    <div style="padding:12px 16px"><div class="grid g4" style="gap:8px;margin-bottom:10px">${[['Contatos', x.contatos], ['Marcou', x.marcou], ['Fechou', x.fechados], ['Atrasados', atr.length]].map(([r, v]) => `<div style="background:var(--soft);border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:var(--dim);font-weight:600;text-transform:uppercase">${r}</div><b style="font-size:19px">${N(v)}</b></div>`).join('')}</div>
-    ${atr.length ? `<div style="font-size:12px;font-weight:700;color:var(--verm);margin:6px 0 4px">Atrasados</div>${atr.slice(0, 6).map((l) => `<div style="font-size:13px;padding:3px 0;cursor:pointer" data-ficha="${l.id}">${esc(l.nome)} <span style="color:var(--dim)">· desde ${brData(l.proximoContato)} · ${esc(etapaRot(l.stage))}</span></div>`).join('')}${atr.length > 6 ? `<div style="color:var(--dim);font-size:12px">+${atr.length - 6}</div>` : ''}` : ''}
-    ${sem.length ? `<div style="font-size:12px;font-weight:700;color:var(--lar);margin:8px 0 4px">${sem.length} sem próximo contato</div>` : ''}</div></div>`; }).join('')}</div>`;
+    <div style="padding:12px 16px"><div class="eq-n">${[['Contatos', x.contatos], ['Marcou', x.marcou], ['Fechou', x.fechados], ['Atrasados', atr.length]].map(([r, v]) => `<div>${r}<b>${N(v)}</b></div>`).join('')}</div>
+    ${atr.length ? `<div class="eq-t">Retornos atrasados</div>${atr.slice(0, 6).map((l) => `<div style="font-size:13px;padding:3px 0;cursor:pointer" data-ficha="${l.id}">${esc(l.nome)} <span style="color:var(--dim)">· desde ${brData(l.proximoContato)} · ${esc(etapaRot(l.stage))}</span></div>`).join('')}${atr.length > 6 ? `<div style="color:var(--dim);font-size:12px">+${atr.length - 6}</div>` : ''}` : ''}
+    ${sem.length ? `<div class="eq-t">${N(sem.length)} sem próximo contato</div>` : ''}</div></div>`; }).join('')}</div>`;
 }
 
 // ---------- modal genérico ----------
