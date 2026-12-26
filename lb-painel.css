@@ -537,3 +537,5 @@ html body #page-checklisthub .chk-hub-grid{display:block!important;background:va
 .tl-pes{flex:1 1 128px;padding:12px 14px;min-width:0}.tl-pes em{display:block}.tl-pes:first-child em{display:block}
 .cb-pe{display:flex;flex-direction:column}.cb-pe i{font-style:normal}
 .jn-bol{position:relative}.jn-et.pronta .jn-bol::after{content:'';position:absolute;left:6.5px;top:3.5px;width:4px;height:8px;border:solid var(--ds-surface);border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
+.clb-rot .rt-av{flex:none}.clb-rot.off .rt-av{opacity:.6}
+@media(max-width:760px){.cb-dia .cb-pe{display:none}.tl-i>.jn-q{order:4;margin:0 0 0 30px}.jn-et .tl-i .tl-acs{margin-left:auto}}

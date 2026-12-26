@@ -429,12 +429,6 @@ textarea{resize:vertical;min-height:70px;}
 .com-entries-table tr:hover td{background:var(--bg-card2);}
 
 /* ===== QUADRO DE TAREFAS (Kanban pessoal) ===== */
-.kanban-board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;}
-.kanban-col{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:16px;min-height:200px;transition:background .15s,border-color .15s;}
-.kanban-col.drag-over{border-color:var(--gold-dim);background:var(--gold-soft);}
-.kanban-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
-.kanban-col-title{font-size:13px;font-weight:700;color:var(--text-dim);display:flex;align-items:center;gap:8px;}
-.kanban-count{background:var(--bg-soft);color:var(--text-dim);font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;}
 /* ===== Tarefas da equipe (07/10/2026) ===== */
 .tf-tipos{display:flex;gap:6px;flex-wrap:wrap}
 .tf-tipo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:transparent;color:var(--text-dim);border-radius:99px;padding:5px 11px;font-size:12px;cursor:pointer}
@@ -452,19 +446,8 @@ textarea{resize:vertical;min-height:70px;}
 .tf-pessoa.on{border-color:var(--gold);background:var(--gold-soft)}
 .tf-pessoa b{display:block;font-size:13px}.tf-pessoa small{font-size:11px;color:var(--text-dim)}.tf-pessoa em{font-style:normal}.tf-pessoa em.atr{color:var(--red)}.tf-pessoa em.hj{color:var(--amber)}
 #tfPessoaFiltroBar{display:flex;gap:10px;flex-wrap:wrap}#tfPessoaFiltroBar.hidden{display:none}
-.kanban-add{background:transparent;border:1px solid var(--border);color:var(--text-dim);width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
-.kanban-add:hover{border-color:var(--gold);color:var(--gold);}
-.kanban-cards{display:flex;flex-direction:column;gap:10px;min-height:60px;}
-.kanban-card{background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:13px 14px;cursor:grab;transition:border-color .15s,transform .15s;}
-.kanban-card-fixa{border-left:3px solid var(--gold);cursor:default;}
 .kb-fixa-pendente{background:transparent;border:1px solid var(--border);cursor:pointer;}
 .kb-fixa-feito{background:var(--green-bg,#1a2e22);color:var(--green,#5cb88a);border:1px solid var(--green,#5cb88a);cursor:pointer;}
-.kanban-feito-toggle{width:100%;background:transparent;border:1px dashed var(--border);color:var(--text-dim);padding:10px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:8px;text-align:left;}
-.kanban-feito-toggle:hover{border-color:var(--gold-dim);color:var(--gold);}
-.kanban-card:hover{border-color:var(--gold-dim);}
-.kanban-card.dragging{opacity:.4;}
-.kanban-card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;line-height:1.4;}
-.kanban-card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .kb-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
 .kb-prio-baixa{background:#5cb88a20;color:#5cb88a;}
 .kb-prio-media{background:#e0a35220;color:#e0a352;}
@@ -475,7 +458,6 @@ textarea{resize:vertical;min-height:70px;}
 .kb-prazo.prazo-perto{background:var(--amber-bg);color:var(--amber);}
 .kb-cliente{background:var(--gold-soft);color:var(--gold);}
 .kb-resp{background:var(--bg-chip);color:var(--text-dim);}
-.kanban-empty{text-align:center;color:var(--text-dim);font-size:12px;padding:20px 10px;}
 
 /* ===== CHECKLIST HUB ===== */
 .chk-hub-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
@@ -681,7 +663,6 @@ textarea{resize:vertical;min-height:70px;}
 /* ===== RESPONSIVIDADE COMPLETA — CELULAR ===== */
 @media(max-width:900px){
   .topbar-actions{flex-wrap:wrap;justify-content:flex-end;row-gap:8px;}
-  .kanban-board{grid-template-columns:1fr;}
   .gastos-summary{grid-template-columns:repeat(2,1fr);}
   .perf-cards{grid-template-columns:repeat(2,1fr);}
   .chk-hub-grid{grid-template-columns:1fr;}
@@ -2280,54 +2261,11 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
             <div class="page" id="page-checklisthub">
         <div class="page-head">
           <div class="page-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-          <div class="page-head-text"><h2 class="page-title">Checklist</h2><p class="page-sub">Acompanhe todas as etapas para configurar e otimizar suas lojas nos marketplaces.</p></div>
+          <div class="page-head-text"><h2 class="page-title">Checklist das lojas</h2><p class="page-sub">Passo a passo de cada marketplace</p></div>
         </div>
 
         <div class="chk-hub-view" id="chkHubView">
-          <div class="chk-hub-grid">
-            <div class="chk-card">
-              <div class="chk-card-nome">Shopee</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Configure sua loja na Shopee e acompanhe todas as etapas do checklist.</div>
-                <button class="chk-card-btn" onclick="window.__chkAbrir('shopee')">Abrir</button>
-              </div>
-            </div>
-            <div class="chk-card">
-              <div class="chk-card-nome">TikTok Shop</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Configure sua loja na TikTok Shop e acompanhe todas as etapas do checklist.</div>
-                <button class="chk-card-btn" onclick="window.__chkAbrir('tiktok')">Abrir</button>
-              </div>
-            </div>
-            <div class="chk-card">
-              <div class="chk-card-nome">SHEIN</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Configure sua loja na Shein e acompanhe todas as etapas do checklist.</div>
-                <button class="chk-card-btn" onclick="window.__chkAbrir('shein')">Abrir</button>
-              </div>
-            </div>
-            <div class="chk-card">
-              <div class="chk-card-nome">Mercado Livre</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Configure sua loja no Mercado Livre e acompanhe todas as etapas do checklist.</div>
-                <button class="chk-card-btn" onclick="window.open('https://sistema.lbmarketplace.com.br/checklist-ml.html','_blank')">Abrir</button>
-              </div>
-            </div>
-            <div class="chk-card">
-              <div class="chk-card-nome">UpSeller</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Cadastro e gestão de contas UpSeller para clientes da LB.</div>
-                <button class="chk-card-btn" onclick="window.__chkAbrir('upseller')">Abrir</button>
-              </div>
-            </div>
-            <div class="chk-card">
-              <div class="chk-card-nome">Diretor Criativo</div>
-              <div class="chk-card-body">
-                <div class="chk-card-desc">Como usar o GPT Diretor Criativo para gerar fotos e anúncios.</div>
-                <button class="chk-card-btn" onclick="window.__chkAbrir('diretor')">Abrir</button>
-              </div>
-            </div>
-          </div>
+          <div class="chk-hub-grid"><button type="button" class="ck-i" onclick="window.__chkAbrir('shopee')"><span class="ck-ico" data-mp="shopee"></span><span><b>Shopee</b><small>Montar e revisar a loja na Shopee</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="ck-i" onclick="window.__chkAbrir('tiktok')"><span class="ck-ico" data-mp="tiktok"></span><span><b>TikTok Shop</b><small>Montar e revisar a loja no TikTok Shop</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="ck-i" onclick="window.open('https://sistema.lbmarketplace.com.br/checklist-ml.html','_blank')"><span class="ck-ico" data-mp="ml"></span><span><b>Mercado Livre</b><small>Montar e revisar a loja no Mercado Livre (abre em outra aba)</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="ck-i" onclick="window.__chkAbrir('shein')"><span class="ck-ico" data-mp="shein"></span><span><b>SHEIN</b><small>Montar e revisar a loja na SHEIN</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="ck-i" onclick="window.__chkAbrir('upseller')"><span class="ck-ico" data-mp="">U</span><span><b>UpSeller</b><small>Cadastro e gestão das contas UpSeller</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="ck-i" onclick="window.__chkAbrir('diretor')"><span class="ck-ico" data-mp="">D</span><span><b>Diretor Criativo</b><small>Como gerar fotos e anúncios com o Diretor Criativo</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
         </div>
 
         <div class="chk-detail" id="chkDetailShopee">
@@ -3196,62 +3134,22 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 </div>
 <div class="page" id="page-calendario">
   <style>
-  .clb-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
-  .clb-mes{display:flex;gap:8px;align-items:center}.clb-mes h3{font:600 20px Inter,sans-serif;min-width:170px;text-align:center}
-  .clb-filtros{display:flex;gap:6px;flex-wrap:wrap}.clb-filtros button{border:1px solid var(--border);background:var(--bg-card);color:var(--text-dim);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
-  .clb-filtros button i{width:8px;height:8px;border-radius:50%;background:var(--c)}.clb-filtros button.on{border-color:var(--gold);color:var(--text)}
-  .clb-corpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
-  .clb-sem,.clb-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.clb-sem span{font-size:11px;color:var(--text-dim2);text-align:center;padding:4px 0;}
-  .clb-dia{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:8px;min-height:104px;padding:5px;display:flex;flex-direction:column;gap:3px;min-width:0}
-  .clb-dia.fora{opacity:.4}.clb-dia.hoje{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-  .clb-n{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:var(--text-dim)}.clb-dia.hoje .clb-n span{color:var(--gold);font-weight:700}
-  .clb-data{font-size:11px;background:rgba(229,72,77,.15);color:#ff7a7f;border-radius:6px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .clb-chip{font-size:11px;line-height:1.25;border-left:3px solid var(--c);background:var(--bg-card2);border-radius:5px;padding:3px 5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .clb-chip.feito{opacity:.5;text-decoration:line-through}.clb-chip.esc{background:transparent;border:1px dashed var(--border);color:var(--text-dim);-webkit-line-clamp:3}.clb-chip small{display:block;font-size:11px}
-  .clb-lado{display:flex;flex-direction:column;gap:12px}.clb-box{padding:14px}.clb-box h4{font:600 14px Inter,sans-serif;color:var(--gold);margin-bottom:8px;letter-spacing:.3px}.clb-box.atr h4{color:#ff7a7f}
-  .clb-pdia{margin-bottom:10px}.clb-pdia h5{font-size:12px;color:var(--text-dim);margin-bottom:4px;text-transform:capitalize;display:flex;gap:6px;align-items:center}
-  .clb-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border-soft);cursor:pointer}.clb-item input{margin-top:3px;width:16px;height:16px;flex:none}
-  .clb-item b{font-size:13px;font-weight:500;display:block}.clb-item small{font-size:11px;color:var(--text-dim2)}.clb-item.feito b{text-decoration:line-through;opacity:.6}
   .clb-rot{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft);cursor:pointer}.clb-rot i{width:8px;height:8px;border-radius:50%;flex:none}.clb-rot span{flex:1;min-width:0}
   .clb-rot b{font-size:13px;font-weight:500;display:block}.clb-rot small{font-size:11px;color:var(--text-dim2)}.clb-rot.off{opacity:.5}
   .clb-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900;display:flex;align-items:center;justify-content:center;padding:16px}
-  .clb-janela{width:min(660px,100%);max-height:88vh;overflow:auto;padding:18px;background:#121212!important;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.6)}.clb-janela p{font-size:14px;line-height:1.5;margin:8px 0}
+  .clb-janela{width:min(660px,100%);max-height:88vh;overflow:auto;padding:18px;background:var(--ds-surface)!important;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.6)}.clb-janela p{font-size:14px;line-height:1.5;margin:8px 0}
   .clb-form{display:flex;flex-direction:column;gap:10px}.clb-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-dim)}
   .clb-form input:not([type=checkbox]),.clb-form textarea,.clb-form select{background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:14px}
   .clb-sw input{width:auto!important;flex:none;margin:0}
   .clb-sw{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:5px;margin-right:10px;font-size:12px;color:var(--text-dim);cursor:pointer}
-  @media(max-width:1000px){.clb-corpo{grid-template-columns:1fr}.clb-dia{min-height:70px}.clb-chip{font-size:11px}}
-  @media(max-width:600px){.clb-chip:not(.esc){font-size:0;height:6px;padding:0;border-left-width:0;background:var(--c)}.clb-chip.esc{display:none}.clb-dia{min-height:54px}}
   </style>
   <div id="clbRoot"></div>
 </div>
 <div class="page" id="page-jornada">
   <style>
-  .jr-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  .jr-board{display:grid;grid-template-columns:repeat(8,minmax(160px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
-  .jr-col{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:120px}
-  .jr-col h4{font:600 13px Inter,sans-serif;letter-spacing:.5px;color:var(--gold);margin-bottom:2px}
-  .jr-card.jr-op{padding:7px 10px}
-  .jr-col .jr-dono{font-size:11px;color:var(--text-dim2);margin-bottom:8px}
-  .jr-card{background:var(--bg-card2);border:1px solid var(--border-soft);border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
-  .jr-card:hover{border-color:var(--gold-dim)}
-  .jr-card.sel{border-color:var(--gold)}
-  .jr-card b{font-size:13px;display:block}
-  .jr-bar{height:4px;border-radius:3px;background:var(--border);margin:6px 0 5px;overflow:hidden}.jr-bar i{display:block;height:100%;background:var(--gold)}
-  .jr-prox{font-size:12px;color:var(--text-dim)}
-  .jr-pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid var(--border-strong);color:var(--text-dim);white-space:nowrap}
-  .jr-pill.Guilherme{color:#7fb3f0;border-color:#7fb3f055}.jr-pill.Caroline{color:#b9a7f5;border-color:#b9a7f555}.jr-pill.Duda{color:#f09ac0;border-color:#f09ac055}.jr-pill.Isa{color:#6fd3b3;border-color:#6fd3b355}.jr-pill.Lincoln{color:var(--gold);border-color:var(--gold-soft)}
-  .jr-estr{border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin:12px 0;background:rgba(201,162,74,.06)}
-.jr-det{margin-top:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:16px}
-  .jr-etapa{margin-top:14px}.jr-etapa h4{font:600 14px Inter,sans-serif;color:var(--gold);margin-bottom:6px}
-  .jr-it{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--border-soft);font-size:13px}
-  .jr-it.ok span.t{color:var(--text-dim2);text-decoration:line-through}.jr-it.na span.t{color:var(--text-dim2);font-style:italic}
-  .jr-chk{width:22px;height:22px;border-radius:6px;border:1px solid var(--border-strong);background:transparent;color:var(--green);cursor:pointer;font-size:13px}
-  .jr-it.ok .jr-chk{background:var(--green-bg);border-color:var(--green)}
   .jr-meta{font-size:11px;color:var(--text-dim2)}
-  .jr-minha{outline:1px solid var(--gold-soft);border-radius:8px}
   </style>
-  <div class="jr-top" id="jrTop"></div>
+  <div class="page-head"><div class="page-head-text"><h2 class="page-title">Jornada do cliente</h2><p class="page-sub" id="jrSub"></p></div><div id="jrTop"></div></div>
   <div id="jrCorpo"><div class="empty-state" style="padding:20px">Carregando…</div></div>
   <div id="jrDet"></div>
 </div>
@@ -3260,37 +3158,17 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
         <div id="acRoot"></div></div>
 <div class="page" id="page-tarefas">
         <div class="page-head">
-          <div class="page-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-          <div class="page-head-text"><h2 class="page-title">Minhas tarefas</h2><p class="page-sub" id="tarefasSub">Seu quadro pessoal — só você vê estas tarefas.</p></div>
-          <button class="btn btn-ghost btn-sm hidden" id="tarefasFixasBtn" style="margin-left:auto" onclick="window.__abrirTarefasFixas()">Tarefas Fixas</button>
+          <div class="page-head-text"><h2 class="page-title">Tarefas</h2><p class="page-sub" id="tarefasSub"></p></div>
+          <div class="tl-topo"><button class="btn btn-ghost btn-sm hidden" id="tarefasFixasBtn" onclick="window.__abrirTarefasFixas()">Tarefas fixas</button><button class="btn btn-gold btn-sm" onclick="window.__novaTarefa('afazer')">Nova tarefa</button></div>
         </div>
-        <div class="calc-mode-selector" style="margin-bottom:20px">
-          <button class="calc-mode-btn active" data-tfview="meu">Meu Quadro</button>
-          <button class="calc-mode-btn" data-tfview="atribuidas">Tarefas da Equipe</button>
-        </div>
-        <div class="field" style="max-width:420px;margin-bottom:16px">
-          <input type="text" id="tfBuscaInput" placeholder="Buscar tarefa por título, cliente ou descrição...">
-        </div>
-        <div class="toolbar hidden" id="tfPessoaFiltroBar" style="margin-bottom:16px">
-          <button class="chip active" data-tfpessoa="todos">Todos</button>
-          <button class="chip" data-tfpessoa="Guilherme">Guilherme</button>
-          <button class="chip" data-tfpessoa="Caroline">Caroline</button>
-          <button class="chip" data-tfpessoa="Duda">Duda</button>
-          <button class="chip" data-tfpessoa="Lídia">Lídia</button>
-        </div>
-        <div class="kanban-board">
-          <div class="kanban-col" data-coluna="afazer">
-            <div class="kanban-col-head"><div class="kanban-col-title">A Fazer <span class="kanban-count" id="countAfazer">0</span></div><button class="kanban-add" onclick="window.__novaTarefa('afazer')">+</button></div>
-            <div class="kanban-cards" id="colAfazer"></div>
+        <div class="tl-pess hidden" id="tfPessoaFiltroBar"></div>
+        <div class="tl-quadro">
+          <div class="tl-barra">
+            <div class="tl-seg"><button type="button" class="active" aria-pressed="true" data-tfview="meu">Minhas</button><button type="button" aria-pressed="false" data-tfview="atribuidas">Da equipe</button></div>
+            <div class="tl-abas" id="tfAbas"></div>
+            <input type="search" id="tfBuscaInput" placeholder="Buscar tarefa ou cliente" aria-label="Buscar tarefa ou cliente">
           </div>
-          <div class="kanban-col" data-coluna="fazendo">
-            <div class="kanban-col-head"><div class="kanban-col-title">Fazendo <span class="kanban-count" id="countFazendo">0</span></div><button class="kanban-add" onclick="window.__novaTarefa('fazendo')">+</button></div>
-            <div class="kanban-cards" id="colFazendo"></div>
-          </div>
-          <div class="kanban-col" data-coluna="feito">
-            <div class="kanban-col-head"><div class="kanban-col-title">Feito <span class="kanban-count" id="countFeito">0</span></div><button class="kanban-add" onclick="window.__novaTarefa('feito')">+</button></div>
-            <div class="kanban-cards" id="colFeito"></div>
-          </div>
+          <div id="tfLista"><p class="tl-vazio">Carregando as tarefas…</p></div>
         </div>
       </div>
     </div>
@@ -3816,7 +3694,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
 <div id="toast"></div>
 <script type="module">
 const firebaseConfig={apiKey:"AIzaSyD7kPODN3ZHzM8SuRlB_vdYC276YOzzXPE",authDomain:"lb-gestao-clientes.firebaseapp.com",projectId:"lb-gestao-clientes",storageBucket:"lb-gestao-clientes.firebasestorage.app",messagingSenderId:"344033285587",appId:"1:344033285587:web:fbdae7d44eaf5bac760b26"};
-const USERS_MAP={"lincoln@lbmarketplace.com.br":"Lincoln","guilherme@lbmarketplace.com.br":"Guilherme","caroline@lbmarketplace.com.br":"Caroline","duda@lbmarketplace.com.br":"Duda","felipesoares@potencialmidia.com":"Felipe","roma@lbmarketplace.com.br":"Roma Aviamentos","duda@lbmarketplace.com.br":"Akemi","isalbmarketplace@gmail.com":"Isa","lidia@lbmarketplace.com.br":"Lídia","conexoes@lbmarketplace.com.br":"Conexões LB","revisor@lbmarketplace.com.br":"Revisor TikTok"};
+const USERS_MAP={"lincoln@lbmarketplace.com.br":"Lincoln","guilherme@lbmarketplace.com.br":"Guilherme","caroline@lbmarketplace.com.br":"Caroline","duda@lbmarketplace.com.br":"Duda","felipesoares@potencialmidia.com":"Felipe","roma@lbmarketplace.com.br":"Roma Aviamentos","isalbmarketplace@gmail.com":"Isa","lidia@lbmarketplace.com.br":"Lídia","conexoes@lbmarketplace.com.br":"Conexões LB","revisor@lbmarketplace.com.br":"Revisor TikTok"};
 /* 16/11/2026 (Lincoln): login só pra conectar as APIs dos clientes (abrir no navegador/perfil do cliente). Só vê os cards de conexão. */
 /* Revisor da TikTok (04/12/2026): só lê a loja de demonstração CATOLIS (regra do Firestore libera só esse doc) */
 const REVISOR_TT='revisor@lbmarketplace.com.br',DEMO_REVISOR='Cvxb1UTWldoo1yLljP5d';const ehRevisorTT=()=>String(currentEmail||'').toLowerCase()===REVISOR_TT;
@@ -4714,58 +4592,44 @@ let tarefasCache=[],todasTarefasCache=[],unsubTarefas=null,tarefaEditId=null,tar
 function tfDiffDias(s){if(!s)return null;const hoje=new Date();hoje.setHours(0,0,0,0);const d=new Date(s+'T00:00:00');return Math.round((d-hoje)/86400000);}
 function tfStatusPrazo(s){const d=tfDiffDias(s);if(d===null)return{cls:'',label:''};if(d<0)return{cls:'prazo-atrasado',label:'Atrasado'};if(d===0)return{cls:'prazo-hoje',label:'Hoje'};if(d<=2)return{cls:'prazo-perto',label:'Em '+d+'d'};return{cls:'',label:fmtBR ? fmtBR(s.replace(/-/g,'-')) : d+'d'};}
 function tfFmtPrazoCurto(s){if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m;}
+/* 26/12/2026: antes lia as 2.200 tarefas a cada abertura. Agora: todas as abertas + as dos últimos 30 dias; o resto só quando pedir. */
+let tfAbertas=new Map(),tfRecentes=new Map();
+function tfJuntarListas(){tfPorId.clear();for(const t of tfAntigas)tfPorId.set(t.id,t);for(const t of tfRecentes.values())tfPorId.set(t.id,t);for(const t of tfAbertas.values())tfPorId.set(t.id,t);
+  todasTarefasCache=[...tfPorId.values()].sort((a,b)=>(b.timestamp?.seconds||9e12)-(a.timestamp?.seconds||9e12));
+  tfAtualizarLista();tfRenderBoard();
+  if(document.getElementById('page-calendario')?.classList.contains('active')&&window.__clb?.rotinas&&!window.__clb.aberto&&window.__clb.editando==null)clbRender();}
 function startTarefasListener(){
-  if(unsubTarefas)return;
-  unsubTarefas=onSnapshot(query(collection(db,"tarefas"),orderBy("timestamp","desc")),snap=>{
-    todasTarefasCache=snap.docs.map(d=>({id:d.id,...d.data()}));
-    tfAtualizarLista();
-    tfRenderBoard();
-  });
+  if(unsubTarefas)return;const corte=new Date(Date.now()-30*864e5);corte.setHours(0,0,0,0);
+  const falhou=e=>{console.error('[tarefas]',e);const el=document.getElementById('tfLista');if(el)el.innerHTML=`<p class="tl-vazio">Não deu pra carregar as tarefas (${esc(e.code||e.message)}). Atualize a página.</p>`;};
+  unsubTarefas=onSnapshot(query(collection(db,"tarefas"),where('coluna','in',['afazer','fazendo'])),sn=>{
+    const novas=new Map(sn.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+    sn.docChanges().forEach(c=>{if(c.type==='removed'&&tfRecentes.has(c.doc.id)&&tfRecentes.get(c.doc.id).coluna!=='feito'&&!tfRecentesVivas.has(c.doc.id))tfRecentes.delete(c.doc.id);});
+    tfAbertas=novas;tfJuntarListas();},falhou);
+  onSnapshot(query(collection(db,"tarefas"),where('timestamp','>=',corte)),sn=>{tfRecentesVivas=new Set(sn.docs.map(d=>d.id));
+    const m=new Map(sn.docs.map(d=>[d.id,{id:d.id,...d.data()}]));for(const [id,t] of tfRecentes)if(!m.has(id)&&t.coluna==='feito'&&(t.timestamp?.toMillis?.()||0)<+corte)m.set(id,t);
+    tfRecentes=m;tfJuntarListas();},falhou);
   onSnapshot(collection(db,"tarefasFixas"),snap=>{
     tarefasFixasCache=snap.docs.map(d=>({id:d.id,...d.data()}));
     tfRenderBoard();
   });
 }
-let tarefaBuscaTexto='';
+let tfRecentesVivas=new Set();
+let tarefaBuscaTexto='',tfAba='abertas',tfVerTudo={},tfAntigas=[],tfAntigasFim=false;
+const tfPorId=new Map(); /* 26/12/2026: id → tarefa, pro calendário saber o que já foi feito pelas tarefas */
 function tfAtualizarLista(){
-  if(tarefaView==='meu'){
-    tarefasCache=todasTarefasCache.filter(t=>t.responsavelEmail===currentEmail);
-  }else{
-    tarefasCache=todasTarefasCache.filter(t=>t.responsavelEmail&&t.responsavelEmail!==currentEmail);
-    if(tarefaPessoaFiltro!=='todos'){
-      tarefasCache=tarefasCache.filter(t=>t.responsavel===tarefaPessoaFiltro);
-    }
-  }
-  if(tarefaBuscaTexto.trim()){
-    const q=tarefaBuscaTexto.trim().toLowerCase();
-    tarefasCache=tarefasCache.filter(t=>
-      (t.titulo||'').toLowerCase().includes(q) ||
-      (t.descricao||'').toLowerCase().includes(q) ||
-      (t.clienteNome||'').toLowerCase().includes(q) ||
-      (t.responsavel||'').toLowerCase().includes(q) ||
-      (TF_TIPOS[t.tipo]?.label||'').toLowerCase().includes(q)
-    );
-  }
+  const meu=tarefaView==='meu',q=tfNorm(tarefaBuscaTexto);
+  tarefasCache=todasTarefasCache.filter(t=>meu?t.responsavelEmail===currentEmail:t.responsavelEmail&&t.responsavelEmail!==currentEmail);
+  if(!meu&&tarefaPessoaFiltro!=='todos')tarefasCache=tarefasCache.filter(t=>tfDono(t)===tarefaPessoaFiltro);
+  if(q)tarefasCache=tarefasCache.filter(t=>tfNorm([t.titulo,t.descricao,t.clienteNome,t.responsavel,TF_TIPOS[t.tipo]?.label].join(' ')).includes(q));
   notifRecalcular();
 }
-document.getElementById('tfBuscaInput')?.addEventListener('input',(e)=>{
-  tarefaBuscaTexto=e.target.value;
-  tfAtualizarLista();tfRenderBoard();
-});
+/* dono pelo e-mail: o nome gravado varia ("Carol"/"Caroline") e a tarefa sumia do filtro */
+const tfDono=t=>Object.keys(JR_EMAIL).find(n=>n!=='Isa'&&JR_EMAIL[n]===t.responsavelEmail)||'Outros';
+document.getElementById('tfBuscaInput')?.addEventListener('input',e=>{tarefaBuscaTexto=e.target.value;tfAtualizarLista();tfRenderBoard();});
 document.querySelectorAll('[data-tfview]').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('[data-tfview]').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  tarefaView=b.dataset.tfview;
-  document.getElementById('tarefasSub').textContent=tarefaView==='meu'?'Suas tarefas — as que você criou e as que passaram pra você.':'Tarefas de cada pessoa da equipe — clique numa pessoa pra filtrar.';
-  document.querySelectorAll('.kanban-add').forEach(btn=>btn.style.display=tarefaView==='meu'?'':'none');
+  document.querySelectorAll('[data-tfview]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b);});
+  tarefaView=b.dataset.tfview;tarefaPessoaFiltro='todos';tfVerTudo={};
   document.getElementById('tfPessoaFiltroBar').classList.toggle('hidden',tarefaView!=='atribuidas');
-  if(tarefaView==='meu'){tarefaPessoaFiltro='todos';document.querySelectorAll('[data-tfpessoa]').forEach(x=>x.classList.remove('active'));document.querySelector('[data-tfpessoa="todos"]')?.classList.add('active');}
-  tfAtualizarLista();tfRenderBoard();
-}));
-document.querySelectorAll('[data-tfpessoa]').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('[data-tfpessoa]').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');
-  tarefaPessoaFiltro=b.dataset.tfpessoa;
   tfAtualizarLista();tfRenderBoard();
 }));
 // Tipos de tarefa da equipe (Lincoln, 07/10/2026): cor + prazo padrão em dias (null = sem prazo automático)
@@ -4820,101 +4684,74 @@ function tfOrdenar(lista){
   const ts=t=>t.timestamp?.toMillis?t.timestamp.toMillis():0;
   return [...lista].sort((a,b)=>{const pa=a.prazo||'9999-99-99',pb=b.prazo||'9999-99-99';if(pa!==pb)return pa<pb?-1:1;return ts(b)-ts(a);});
 }
-window.__tfPessoa=(n)=>{tarefaPessoaFiltro=n;tfAtualizarLista();tfRenderBoard();};
+window.__tfPessoa=n=>{tarefaPessoaFiltro=n;tfVerTudo={};tfAtualizarLista();tfRenderBoard();};
+window.__tfAba=a=>{tfAba=a;tfRenderBoard();};
+window.__tfMais=g=>{tfVerTudo[g]=true;tfRenderBoard();};
+const tfAtrasada=t=>{const d=tfDiffDias(t.prazo);return d!==null&&d<0;};
+/* foto da pessoa por CSS: a imagem entra 1x na página, não 1x por linha */
+(function(){const s=document.createElement('style');s.textContent=Object.entries(USER_FOTOS).map(([n,f])=>`.rt-av[data-p="${n}"]{background-image:url("${f}")}.rt-av[data-p="${n}"]>*{display:none}`).join('');document.head.appendChild(s);})();
+const rtAv=(p,px=22)=>`<span class="rt-av" data-p="${esc(p||'')}" title="${esc(p||'')}" style="width:${px}px;height:${px}px"><i>${esc((p||'?').charAt(0))}</i></span>`;
 function tfRenderResumoEquipe(){
   const bar=document.getElementById('tfPessoaFiltroBar');if(!bar||tarefaView!=='atribuidas')return;
-  const pessoas=['Guilherme','Caroline','Lídia','Duda','Lincoln'].filter(n=>USERS_MAP&&Object.values(USERS_MAP).includes(n));
-  const abertas=todasTarefasCache.filter(t=>t.coluna!=='feito'&&t.responsavelEmail&&t.responsavelEmail!==currentEmail);
-  const card=(n,label,lista)=>{const atr=lista.filter(t=>tfDiffDias(t.prazo)!==null&&tfDiffDias(t.prazo)<0).length,hj=lista.filter(t=>tfDiffDias(t.prazo)===0).length;
-    return `<button class="tf-pessoa ${tarefaPessoaFiltro===n?'on':''}" onclick="window.__tfPessoa('${n}')">${n==='todos'?'<span class="tf-av" style="width:34px;height:34px;background:#334155;font-size:14px">★</span>':tfAvatarHtml(n,34)}<span><b>${label}</b><small>${lista.length} aberta(s)${atr?` · <em class="atr">${atr} atrasada(s)</em>`:''}${hj?` · <em class="hj">${hj} hoje</em>`:''}</small></span></button>`;};
-  bar.innerHTML=card('todos','Equipe toda',abertas)+pessoas.filter(n=>nome(currentEmail)!==n).map(n=>card(n,n,abertas.filter(t=>t.responsavel===n))).join('');
+  const ab=todasTarefasCache.filter(t=>t.coluna!=='feito'&&t.responsavelEmail&&t.responsavelEmail!==currentEmail);
+  const pessoas=['Caroline','Lídia','Guilherme','Duda','Lincoln','Outros'].filter(n=>JR_EMAIL[n]!==currentEmail&&(n!=='Outros'||ab.some(t=>tfDono(t)===n)));
+  const bt=(n,rot,l)=>{const atr=l.filter(tfAtrasada).length;return `<button type="button" class="tl-pes ${tarefaPessoaFiltro===n?'on':''}" aria-pressed="${tarefaPessoaFiltro===n}" onclick="window.__tfPessoa('${n}')">${n==='todos'?'':rtAv(n,30)}<span><b>${rot}</b><small>${l.length} aberta${l.length===1?'':'s'}${atr?`<em>${atr} atrasada${atr>1?'s':''}</em>`:''}</small></span></button>`;};
+  bar.innerHTML=bt('todos','Todos',ab)+pessoas.map(n=>bt(n,n==='Outros'?'Quem saiu':n,ab.filter(t=>tfDono(t)===n))).join('');
 }
-function tfCardFixaHtml(f){
-  const mensal=f.periodicidade==='mensal';
-  const chaveAtual=mensal?new Date().toISOString().slice(0,7):new Date().toISOString().slice(0,10);
-  const feito=f.feitoHojeData===chaveAtual;
-  const labelBadge=mensal?(feito?'✓ Feito este mês':'○ Marcar feito este mês'):(feito?'✓ Feito hoje':'○ Marcar feito hoje');
-  return `<div class="kanban-card kanban-card-fixa" data-fixaid="${f.id}">
-    <div class="kanban-card-title">${esc(f.titulo)}${mensal?' <span class="kb-badge" style="opacity:.65">mensal</span>':''}</div>
-    <div class="kanban-card-meta">
-      <button class="kb-badge ${feito?'kb-fixa-feito':'kb-fixa-pendente'}" onclick="window.__toggleFixaHoje('${f.id}')">${labelBadge}</button>
-    </div>
-  </div>`;
-}
-window.__toggleFixaHoje=async(fixaId)=>{
-  const f=tarefasFixasCache.find(x=>x.id===fixaId);if(!f)return;
-  const mensal=f.periodicidade==='mensal';
-  const chaveAtual=mensal?new Date().toISOString().slice(0,7):new Date().toISOString().slice(0,10);
-  const jaFeito=f.feitoHojeData===chaveAtual;
-  try{await updateDoc(doc(db,"tarefasFixas",fixaId),{feitoHojeData:jaFeito?null:chaveAtual});}catch(e){showToast('Erro.');}
-};
+const tfFixaChave=f=>f.periodicidade==='mensal'?clbHoje().slice(0,7):clbHoje();
+function tfFixaHtml(f){const ok=f.feitoHojeData===tfFixaChave(f);
+  return `<div class="tl-i ${ok?'feita':''}"><button type="button" class="tl-ck" aria-pressed="${ok}" aria-label="Marcar: ${esc(f.titulo)}" onclick="window.__toggleFixaHoje('${f.id}')"></button><div class="tl-m"><b>${esc(f.titulo)}</b></div><span class="tl-pz">${f.periodicidade==='mensal'?'Todo mês':'Todo dia'}</span></div>`;}
+window.__toggleFixaHoje=async fixaId=>{const f=tarefasFixasCache.find(x=>x.id===fixaId);if(!f)return;const ch=tfFixaChave(f);
+  try{await updateDoc(doc(db,"tarefasFixas",fixaId),{feitoHojeData:f.feitoHojeData===ch?null:ch});}catch(e){showToast('Não salvou. Tente de novo.');}};
 // 18/12/2026 (Lincoln): tarefa do link/Central da cliente abre direto na Central da Loja, com o pedido em cima
 const tfDaLoja=t=>!!(t&&t.clienteId&&['Link da cliente','Central do cliente'].includes(t.criadoPor));
 window.__tfAbrirLoja=id=>{const t=(tarefasCache||[]).find(x=>x.id===id);if(!t)return;
   window.__ljAbrir(t.clienteId);lj.tarefa={id:t.id,clienteId:t.clienteId,titulo:t.titulo||'',descricao:t.descricao||'',simulacao:t.simulacao||null,auto:t.auto||null,criadoPor:t.criadoPor,coluna:t.coluna,aberto:false};
   setTimeout(()=>{window.__ljTab('produtos');document.getElementById('ljCorpo')?.scrollIntoView({behavior:'smooth',block:'start'});},60);};
-function tfCardHtml(t){
-  const prazoSt=tfStatusPrazo(t.prazo);
-  const prazoHtml=t.prazo&&t.coluna!=='feito'?`<span class="kb-badge kb-prazo ${prazoSt.cls}">${prazoSt.label||tfFmtPrazoCurto(t.prazo)}</span>`:'';
-  const cliHtml=t.clienteNome?`<button class="kb-badge kb-cliente tf-cli-link" title="Abrir a ficha do cliente" onclick="event.stopPropagation();window.__client360('${t.clienteId}')">${esc(t.clienteNome)}</button>`:'';
-  const prioHtml=t.urgente&&t.coluna!=='feito'?'<span class="kb-badge kb-prio-alta">Urgente</span>':t.prioridade==='alta'?'<span class="kb-badge kb-prio-alta">Alta</span>':'';
-  const tipo=TF_TIPOS[t.tipo];
-  const tipoHtml=tipo?`<span class="tf-tipo-chip" style="--c:${tipo.cor}"><i></i>${tipo.label}</span>`:'';
-  const mostraResp=t.responsavelEmail&&t.responsavelEmail!==currentEmail;
-  const criadorHtml=(tarefaView!=='meu'&&t.criadoPor&&t.criadoPor!==t.responsavel)?`<span class="tf-criador">de ${esc(t.criadoPor)}</span>`:((tarefaView==='meu'&&t.criadoPor&&t.criadoPor!==currentUser)?`<span class="tf-criador">de ${esc(t.criadoPor)}</span>`:'');
-  const arrastavel=tarefaView==='meu';
-  return `<div class="kanban-card tf-card ${prazoSt.cls&&t.coluna!=='feito'?'tf-'+prazoSt.cls:''}" draggable="${arrastavel}" data-id="${t.id}" style="${arrastavel?'':'cursor:pointer'};${tipo?`--c:${tipo.cor}`:''}" onclick="${tfDaLoja(t)?`window.__tfAbrirLoja('${t.id}')`:`window.__editTarefa('${t.id}')`}">
-    ${tipoHtml?`<div class="tf-card-top">${tipoHtml}</div>`:''}
-    <div class="kanban-card-title">${esc(t.titulo)}</div>
-    ${tfDaLoja(t)?`<div style="display:flex;gap:6px;margin:-2px 0 8px"><span class="kb-badge" style="background:var(--gold-dim,transparent);color:var(--gold)">Abrir na Central da Loja →</span><button class="kb-badge" style="cursor:pointer" title="Ver/editar a tarefa" onclick="event.stopPropagation();window.__editTarefa('${t.id}')">Detalhes</button></div>`:''}
-    ${(prazoHtml||cliHtml||prioHtml||criadorHtml||mostraResp)?`<div class="kanban-card-meta">${prazoHtml}${cliHtml}${prioHtml}${criadorHtml}${mostraResp?`<span style="margin-left:auto">${tfAvatarHtml(t.responsavel,24)}</span>`:''}</div>`:''}
-  </div>`;
-}
-let tfFeitoAberto=false;
+/* a mesma rotina em vários dias vira uma linha só ("6 dias") */
+const tfCal=t=>{const m=String(t.chaveAuto||'').split('|');return m[0]==='calendario'&&m.length>=4?{ds:m[1],id:m[2]}:null;};
+function tfJuntar(l){const m=new Map();for(const t of l){const c=tfCal(t);const k=c?`${c.id}|${t.responsavelEmail}`:t.id;if(!m.has(k))m.set(k,[]);m.get(k).push(t);}return[...m.values()];}
+function tfPrazoTxt(p){const d=tfDiffDias(p);if(d===null)return'';if(d<0)return`<span class="tl-pz neg">Atrasada ${-d} dia${d<-1?'s':''}</span>`;if(d===0)return'<span class="tl-pz hj">Hoje</span>';return`<span class="tl-pz">${d===1?'Amanhã':tfFmtPrazoCurto(p)}</span>`;}
+function tfLinhaHtml(g){const t=g[0],n=g.length,feita=t.coluna==='feito',meu=tarefaView==='meu',ids=g.map(x=>x.id).join(',');
+  const cli=t.clienteNome,noTit=cli&&tfNorm(t.titulo).includes(tfNorm(cli));
+  const info=[n>1?`${n} dias acumulados`:'',t.urgente&&!feita?'<em>Urgente</em>':'',TF_TIPOS[t.tipo]?.label||'',cli&&!noTit?esc(cli):'',t.criadoPor&&t.criadoPor!==currentUser&&t.criadoPor!==t.responsavel?'de '+esc(String(t.criadoPor).replace(/ \(automático\)$/,'')):''].filter(Boolean).join(' · ');
+  const quando=feita?`<span class="tl-pz">${(()=>{const s=t.concluidoEm?.seconds||t.timestamp?.seconds;return s?new Date(s*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';})()}</span>`:tfPrazoTxt(t.prazo);
+  return `<div class="tl-i ${feita?'feita':''}"><button type="button" class="tl-ck" aria-pressed="${feita}" title="${feita?'Reabrir':'Concluir'}" aria-label="${feita?'Reabrir':'Concluir'}: ${esc(t.titulo)}" onclick="window.__tfConcluir('${ids}',${!feita})"></button>
+    <button type="button" class="tl-m" onclick="window.__editTarefa('${t.id}')"><b>${esc(t.titulo)}</b>${info?`<small>${info}</small>`:''}</button>
+    <span class="tl-acs">${tfDaLoja(t)&&!feita?`<button type="button" class="tl-bt" onclick="window.__tfAbrirLoja('${t.id}')">Abrir a loja</button>`:cli?`<button type="button" class="tl-bt" onclick="window.__client360('${t.clienteId}')">Ver cliente</button>`:''}${meu&&!feita&&n===1?`<button type="button" class="tl-bt" onclick="window.__tfMover('${t.id}','${t.coluna==='fazendo'?'afazer':'fazendo'}')">${t.coluna==='fazendo'?'Pausar':'Começar'}</button>`:''}</span>
+    ${quando||'<span class="tl-pz"></span>'}${meu?'':rtAv(tfDono(t)==='Outros'?t.responsavel:tfDono(t),24)}</div>`;}
+/* tarefa que veio do Calendário: quando todo mundo da rotina fez, o dia fica marcado lá também */
+async function tfEspelharCalendario(t,feito){const c=tfCal(t);if(!c)return;const r=(window.__clb.rotinas||[]).find(x=>x.id===c.id);
+  if(feito&&(r?.quem||[]).some(p=>{const o=tfPorId.get(clbTarId(c.ds,c.id,p));return o&&o.id!==t.id&&o.coluna!=='feito';}))return;
+  const k=`${c.ds}_${c.id}`,dado={data:c.ds,rotina:c.id,titulo:t.titulo,feito,por:currentEmail,porNome:USERS_MAP[currentEmail]||currentEmail,em:serverTimestamp()};
+  await setDoc(doc(db,'calendarioFeitos',k),dado);window.__clb.feitos[k]={...dado,em:new Date()};}
+window.__tfConcluir=async(ids,feito)=>{const l=ids.split(',').map(i=>tfPorId.get(i)).filter(Boolean);if(!l.length)return;
+  if(l.length>1&&!await lbConfirmar(`Concluir "${l[0].titulo}" nos ${l.length} dias acumulados?`,{okTxt:'Concluir',perigo:false}))return;
+  try{for(const t of l){await updateDoc(doc(db,'tarefas',t.id),feito?{coluna:'feito',concluidoEm:serverTimestamp(),concluidoPor:currentUser}:{coluna:'afazer',concluidoEm:deleteField(),concluidoPor:deleteField()});
+      t.coluna=feito?'feito':'afazer';t.concluidoEm=feito?{seconds:Date.now()/1000}:null;if(!tfRecentes.has(t.id))tfRecentes.set(t.id,t);await tfEspelharCalendario(t,feito);}
+    showToast(feito?(l.length>1?`${l.length} tarefas concluídas.`:'Tarefa concluída.'):'Tarefa reaberta.');tfJuntarListas();}
+  catch(e){console.error('[tarefas]',e);showToast('Não salvou. Tente de novo.');}};
+window.__tfMover=async(id,col)=>{try{await updateDoc(doc(db,'tarefas',id),{coluna:col});}catch(e){showToast('Não salvou. Tente de novo.');}};
+window.__tfMaisAntigas=async b=>{b.disabled=true;b.textContent='Buscando…';
+  try{const ult=[...tfRecentes.values(),...tfAntigas].map(t=>t.timestamp).filter(x=>x?.toMillis).sort((a,c)=>a.toMillis()-c.toMillis())[0]||new Date();
+    const sn=await getDocs(query(collection(db,'tarefas'),where('timestamp','<',ult),orderBy('timestamp','desc'),limit(300)));
+    tfAntigas.push(...sn.docs.map(d=>({id:d.id,...d.data()})));tfAntigasFim=sn.docs.length<300;tfVerTudo.feitas=true;tfJuntarListas();}
+  catch(e){showToast('Não deu pra buscar: '+e.message);tfRenderBoard();}};
 function tfRenderBoard(){
-  const cols={afazer:[],fazendo:[],feito:[]};
-  tarefasCache.forEach(t=>{(cols[t.coluna]||cols.afazer).push(t);});
-  cols.afazer=tfOrdenar(cols.afazer);cols.fazendo=tfOrdenar(cols.fazendo);
-  tfRenderResumoEquipe();
-  const ids={afazer:'colAfazer',fazendo:'colFazendo',feito:'colFeito'};
-  const counts={afazer:'countAfazer',fazendo:'countFazendo',feito:'countFeito'};
-  Object.keys(cols).forEach(k=>{
-    const el=document.getElementById(ids[k]);
-    document.getElementById(counts[k]).textContent=cols[k].length;
-    if(k==='afazer'){
-      const fixasDoUsuario=(tarefasFixasCache||[]).filter(f=>f.responsavelEmail===currentEmail&&tarefaView==='meu');
-      const pinadas=fixasDoUsuario.map(tfCardFixaHtml).join('');
-      const resto=cols[k].length?cols[k].map(tfCardHtml).join(''):(fixasDoUsuario.length?'':'<div class="kanban-empty">Nenhuma tarefa aqui.</div>');
-      el.innerHTML=pinadas+resto;
-    }else if(k==='feito'){
-      if(!cols[k].length){el.innerHTML='<div class="kanban-empty">Nenhuma tarefa aqui.</div>';}
-      else{
-        el.innerHTML=`<button class="kanban-feito-toggle" onclick="window.__toggleFeitoAberto()">${tfFeitoAberto?'▾':'▸'} ${cols[k].length} concluída${cols[k].length>1?'s':''}</button>`+(tfFeitoAberto?cols[k].map(tfCardHtml).join(''):'');
-      }
-    }else{
-      el.innerHTML=cols[k].length?cols[k].map(tfCardHtml).join(''):'<div class="kanban-empty">Nenhuma tarefa aqui.</div>';
-    }
-  });
-  tfAttachDragEvents();
-}
-window.__toggleFeitoAberto=()=>{tfFeitoAberto=!tfFeitoAberto;tfRenderBoard();};
-function tfAttachDragEvents(){
-  if(tarefaView!=='meu')return;
-  document.querySelectorAll('.kanban-card').forEach(card=>{
-    card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',card.dataset.id);card.classList.add('dragging');});
-    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
-  });
-  document.querySelectorAll('.kanban-col').forEach(col=>{
-    col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('drag-over');});
-    col.addEventListener('dragleave',()=>col.classList.remove('drag-over'));
-    col.addEventListener('drop',async e=>{
-      e.preventDefault();col.classList.remove('drag-over');
-      const id=e.dataTransfer.getData('text/plain');
-      const novaColuna=col.dataset.coluna;
-      const t=tarefasCache.find(x=>x.id===id);
-      if(t&&t.coluna!==novaColuna){try{await updateDoc(doc(db,"tarefas",id),{coluna:novaColuna});}catch(err){showToast('Erro ao mover tarefa.');}}
-    });
-  });
+  const el=document.getElementById('tfLista');if(!el)return;tfRenderResumoEquipe();const meu=tarefaView==='meu';
+  const ab=tfOrdenar(tarefasCache.filter(t=>t.coluna!=='feito')),fe=tarefasCache.filter(t=>t.coluna==='feito').sort((a,b)=>(b.concluidoEm?.seconds||b.timestamp?.seconds||0)-(a.concluidoEm?.seconds||a.timestamp?.seconds||0));
+  const d=t=>tfDiffDias(t.prazo),resto=ab.filter(t=>t.coluna!=='fazendo');
+  document.getElementById('tarefasSub').textContent=ab.length?`${ab.length} aberta${ab.length>1?'s':''}${ab.filter(tfAtrasada).length?`, ${ab.filter(tfAtrasada).length} atrasada${ab.filter(tfAtrasada).length>1?'s':''}`:''}`:'Nenhuma tarefa aberta';
+  document.getElementById('tfAbas').innerHTML=[['abertas','Abertas',ab.length],['feitas','Feitas','']].map(([k,r,n])=>`<button type="button" class="${tfAba===k?'on':''}" aria-pressed="${tfAba===k}" onclick="window.__tfAba('${k}')">${r}${n!==''?` <span>${n}</span>`:''}</button>`).join('');
+  const bloco=(k,rot,l,max,cls='')=>{if(!l.length)return'';const g=k==='feitas'?l.map(t=>[t]):tfJuntar(l),ver=tfVerTudo[k]?g:g.slice(0,max);
+    return `<section class="tl-g"><h3 class="${cls}">${rot} <span>${k==='feitas'?'':g.length}</span></h3>${ver.map(tfLinhaHtml).join('')}${g.length>ver.length?`<button type="button" class="tl-mais" onclick="window.__tfMais('${k}')">Ver mais ${g.length-ver.length}</button>`:''}</section>`;};
+  if(tfAba==='feitas'){el.innerHTML=(bloco('feitas',tfAntigas.length?'Concluídas':'Últimos 30 dias',fe,40)||'<p class="tl-vazio">Nada concluído nesse filtro.</p>')+(tfAntigasFim?'':'<button type="button" class="tl-mais" onclick="window.__tfMaisAntigas(this)">Buscar mais antigas</button>');return;}
+  const fixas=meu?(tarefasFixasCache||[]).filter(f=>f.responsavelEmail===currentEmail):[];
+  el.innerHTML=(bloco('fazendo','Em andamento',ab.filter(t=>t.coluna==='fazendo'),12)
+    +(fixas.length?`<section class="tl-g"><h3>Todo dia</h3>${fixas.map(tfFixaHtml).join('')}</section>`:'')
+    +bloco('hoje','Hoje',resto.filter(t=>d(t)===0),12)+bloco('atr','Atrasadas',resto.filter(tfAtrasada),12,'neg')
+    +bloco('prox','Próximas',resto.filter(t=>d(t)>0),12)+bloco('sem','Sem prazo',resto.filter(t=>d(t)===null),12))
+    ||`<p class="tl-vazio">${tarefaBuscaTexto?'Nenhuma tarefa com essa busca.':'Tudo em dia por aqui.'}</p>`;
 }
 function tfPreencherClientes(){
   const sel=document.getElementById('tfCliente');
@@ -5947,26 +5784,41 @@ function jrIniciar(){
   jrRender();
 }
 window.__jrFiltro=v=>{jr.filtro=v;jrRender();};
+window.__jrEtapa=k=>{jr.etapa=k;jrRender();};
+window.__jrVoltar=()=>{jr.sel=null;jrRender();};
+const jrNome1=p=>p==='Caroline'?'Carol':p;
+const jrLogo=(c,n,px)=>`<span class="jn-logo" style="width:${px}px;height:${px}px"><i>${esc(ljIni(n))}</i>${/^https:\/\//.test(c?.logoUrl||'')?`<img src="${esc(c.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
+const jrEtapas=j=>jrModelo(j).map(e=>{const n=e.itens.length,ok=e.itens.filter(([k])=>jrSt(j,k)).length;return{...e,n,ok};});
+const jrBarra=j=>`<span class="jn-barra" aria-hidden="true">${jrEtapas(j).map(e=>`<i title="${esc(e.t)}: ${e.ok} de ${e.n}"><u style="width:${Math.round(e.ok/e.n*100)}%"></u></i>`).join('')}</span>`;
+/* "Contas criadas" dizia sempre a mesma frase; agora diz qual conta falta */
+const JR_MP={shopee:'Shopee',tiktok:'TikTok',ml:'Mercado Livre',shein:'SHEIN'};
+function jrProx(p,c){if(p.k==='contas'&&c){const f=(c.marketplaces||[]).filter(m=>JR_CONEXAO[m]&&!JR_CONEXAO[m](c)).map(m=>JR_MP[m]);if(f.length)return'Falta conectar '+f.join(', ').replace(/, ([^,]*)$/,' e $1');}return p.t.split(' — ')[0];}
+const jrPrazoTxt=p=>!p?'':p.resta<0?`<span class="tl-pz neg">Atrasado ${-p.resta} dia${p.resta<-1?'s':''}</span>`:p.resta===0?'<span class="tl-pz hj">Vence hoje</span>':`<span class="tl-pz">Faltam ${p.resta} dia${p.resta>1?'s':''}</span>`;
 function jrRender(){
-  const top=document.getElementById('jrTop'),el=document.getElementById('jrCorpo');if(!el)return;
-  const ativos=(clientesCache||[]).filter(c=>c.ativo!==false&&!jr.lista.some(j=>j.clienteId===c.id&&j.tipo!=='saida'));
-  top.innerHTML=`<button class="btn btn-gold btn-sm" onclick="window.__jrNovo()">+ Colocar cliente na jornada</button>
-    <select id="jrNovoCli" style="max-width:240px"><option value="">— escolha o cliente —</option>${ativos.map(c=>`<option value="${c.id}">${esc(c.nome||c.loja||c.id)}</option>`).join('')}</select>
-    <span style="flex:1"></span><span style="font-size:12px;color:var(--text-dim)">Ver itens de:</span>
-    ${['',...JR_PESSOAS].map(p=>`<button class="btn btn-sm ${jr.filtro===p?'btn-gold':'btn-ghost'}" onclick="window.__jrFiltro('${p}')">${p||'Todos'}</button>`).join('')}`;
-  const inativosIds=new Set((clientesCache||[]).filter(c=>c.ativo===false).map(c=>c.id));
+  const top=document.getElementById('jrTop'),el=document.getElementById('jrCorpo'),det=document.getElementById('jrDet');if(!el)return;
+  const cs=clientesCache||[],cli=id=>cs.find(c=>c.id===id),aberta=jr.lista.find(j=>j.id===jr.sel);
+  document.getElementById('page-jornada').classList.toggle('dentro',!!aberta);
+  if(aberta){jrDetalhe();return;}det.innerHTML='';
+  const ativos=cs.filter(c=>c.ativo!==false&&!jr.lista.some(j=>j.clienteId===c.id&&j.tipo!=='saida'));
+  const escolhido=document.getElementById('jrNovoCli')?.value||'';
+  top.innerHTML=ativos.length?`<select id="jrNovoCli" aria-label="Cliente pra colocar na jornada"><option value="">Escolha o cliente</option>${ativos.map(c=>`<option value="${c.id}" ${c.id===escolhido?'selected':''}>${esc(c.nome||c.loja||c.id)}</option>`).join('')}</select><button class="btn btn-gold btn-sm" onclick="window.__jrNovo()">Colocar na jornada</button>`:'';
+  const inativosIds=new Set(cs.filter(c=>c.ativo===false).map(c=>c.id)),ativosIds=new Set(cs.filter(c=>c.ativo!==false).map(c=>c.id));
   const vivas=jr.lista.filter(j=>!j.concluida&&!(j.tipo!=='saida'&&inativosIds.has(j.clienteId)));
-  const cols=[...JR_ETAPAS.map(e=>({k:e.k,t:e.t,dono:e.dono})),{k:'operacao',t:'Em operação',dono:'Caroline'},{k:'saida',t:'Saída',dono:'Caroline'}];
   // 03/11/2026: cliente que já passou do onboarding fica em "Em operação" (jornada de entrada concluída, cliente ativo, sem saída aberta)
-  const ativosIds=new Set((clientesCache||[]).filter(c=>c.ativo!==false).map(c=>c.id));
-  const opera=jr.lista.filter(j=>j.concluida&&j.tipo!=='saida'&&ativosIds.has(j.clienteId)&&!vivas.some(v=>v.clienteId===j.clienteId)).filter((j,i,a)=>a.findIndex(x=>x.clienteId===j.clienteId)===i).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
-  const naCol=(j,k)=>j.tipo==='saida'?k==='saida':jrStatus(j).etapa===k||(k==='primeiromes'&&jrStatus(j).etapa==='feito');
-  el.innerHTML=`<div class="jr-board">${cols.map(c=>{const cs=vivas.filter(j=>naCol(j,c.k)).filter(j=>!jr.filtro||jrModelo(j).some(e=>e.itens.some(([k,,q])=>q===jr.filtro&&!jrSt(j,k))));
-    if(c.k==='operacao')return `<div class="jr-col"><h4>${c.t} (${opera.length})</h4><div class="jr-dono">${c.dono}</div>${opera.map(j=>`<div class="jr-card jr-op ${jr.sel===j.id?'sel':''}" onclick="window.__jrAbrir('${j.id}')"><b>${esc(j.nome)}</b></div>`).join('')||'<div class="jr-meta">—</div>'}</div>`;
-    return `<div class="jr-col"><h4>${c.t}</h4><div class="jr-dono">${c.dono}</div>${cs.map(j=>{const s=jrStatus(j);const dias=j.criadoEm?.seconds?Math.floor((Date.now()/1000-j.criadoEm.seconds)/86400):0;
-      return `<div class="jr-card ${jr.sel===j.id?'sel':''}" onclick="window.__jrAbrir('${j.id}')"><b>${esc(j.nome)}</b><div class="jr-bar"><i style="width:${s.pct}%"></i></div>
-      <div class="jr-prox">${s.prox?`Próximo: ${esc(s.prox.t)} <span class="jr-pill ${s.prox.q}">${s.prox.q}</span>`:'Tudo feito — pode concluir'}</div><div class="jr-meta" style="margin-top:4px">${s.ok}/${s.tot} · ${dias} dia(s)${(()=>{const p=jrPrazo(j,s.etapa);return p?(p.resta<0?` · <b style="color:var(--red)">atrasado ${-p.resta}d</b>`:` · prazo ${p.resta}d`):'';})()}</div></div>`;}).join('')||'<div class="jr-meta">—</div>'}</div>`;}).join('')}</div>`;
-  jrDetalhe();
+  const opera=jr.lista.filter(j=>j.concluida&&j.tipo!=='saida'&&ativosIds.has(j.clienteId)&&!vivas.some(v=>v.clienteId===j.clienteId)).filter((j,i,a)=>a.findIndex(x=>x.clienteId===j.clienteId)===i);
+  const linhas=vivas.map(j=>{const s=jrStatus(j);return{j,s,p:jrPrazo(j,s.etapa),et:j.tipo==='saida'?'saida':s.etapa==='feito'?'primeiromes':s.etapa};});
+  const passa=l=>!jr.filtro||jrModelo(l.j).some(e=>e.itens.some(([k,,q])=>q===jr.filtro&&!jrSt(l.j,k)));
+  const f=linhas.filter(passa),ent=f.filter(l=>l.et!=='saida');if(!jr.etapa)jr.etapa='todos';
+  const abas=[['todos','Em implantação',ent.length],...JR_ETAPAS.map(e=>[e.k,e.t.replace(' (1º mês)',''),ent.filter(l=>l.et===e.k).length]),['operacao','Em operação',opera.length],['saida','Saída',f.filter(l=>l.et==='saida').length]].filter(([k,,n])=>n||k==='todos'||k===jr.etapa);
+  const mostra=jr.etapa==='operacao'?opera.map(j=>({j,s:jrStatus(j),p:null})):f.filter(l=>jr.etapa==='todos'?l.et!=='saida':l.et===jr.etapa);
+  mostra.sort((a,b)=>(a.p?.resta??999)-(b.p?.resta??999)||String(a.j.nome).localeCompare(String(b.j.nome)));
+  const atr=ent.filter(l=>l.p?.resta<0).length;document.getElementById('jrSub').textContent=`${ent.length} em implantação${atr?`, ${atr} fora do prazo`:''}`;
+  const op=jr.etapa==='operacao';
+  el.innerHTML=`<div class="tl-quadro"><div class="tl-barra jn-abas"><div class="tl-abas">${abas.map(([k,t,n])=>`<button type="button" class="${jr.etapa===k?'on':''}" aria-pressed="${jr.etapa===k}" onclick="window.__jrEtapa('${k}')">${t} <span>${n}</span></button>`).join('')}</div>
+      <select aria-label="Ver só de uma pessoa" onchange="window.__jrFiltro(this.value)"><option value="">Todas as pessoas</option>${JR_PESSOAS.map(p=>`<option value="${p}" ${jr.filtro===p?'selected':''}>${jrNome1(p)}</option>`).join('')}</select></div>
+    ${mostra.length?`<div class="jn-lista ${op?'op':''}">${mostra.map(({j,s,p})=>{const c=cli(j.clienteId),dias=j.criadoEm?.seconds?Math.floor((Date.now()/1000-j.criadoEm.seconds)/86400):0,et=jrModelo(j).find(e=>e.k===s.etapa);
+      return `<button type="button" class="jn-i" onclick="window.__jrAbrir('${j.id}')">${jrLogo(c,j.nome,34)}<span class="jn-n"><b>${esc(j.nome)}</b><small>${op?'Implantação concluída':`há ${dias} dia${dias===1?'':'s'}`}</small></span>${op?'':`<span class="jn-e"><small>${j.tipo==='saida'?'Saída':esc(et?.t||'Tudo feito')}</small>${jrBarra(j)}</span>
+        <span class="jn-p">${s.prox?esc(jrProx(s.prox,c)):'Tudo feito, pode concluir'}</span><span class="jn-q">${s.prox?rtAv(s.prox.q,22)+`<span>${jrNome1(s.prox.q)}</span>`:''}</span>${jrPrazoTxt(p)||'<span class="tl-pz"></span>'}`}</button>`;}).join('')}</div>`:'<p class="tl-vazio">Nenhum cliente nesse filtro.</p>'}</div>`;
 }
 window.__jrNovo=async()=>{const id=document.getElementById('jrNovoCli').value;if(!id)return showToast('Escolha o cliente na lista ao lado.');
   const c=clientesCache.find(x=>x.id===id);
@@ -5975,7 +5827,8 @@ window.__jrNovo=async()=>{const id=document.getElementById('jrNovoCli').value;if
 window.__jrJaTinha=id=>updateDoc(doc(db,'jornadas',id),{'itens.contas':{st:'na',por:currentUser+' (contas já existiam)',em:serverTimestamp()}}).catch(e=>showToast('Erro: '+e.message));
 // Cliente novo (cadastro convertido ou criado à mão) já entra na jornada sozinho.
 async function jrCriarAuto(clienteId,nome){try{if(jr.lista.some(j=>j.clienteId===clienteId&&!j.concluida))return;await addDoc(collection(db,'jornadas'),{clienteId,nome,tipo:'entrada',itens:{},criadoEm:serverTimestamp(),criadoPor:currentUser+' (automático)',concluida:false});}catch(e){console.warn('jornada',e);}}
-window.__jrAbrir=id=>{jr.sel=jr.sel===id?null:id;jrRender();};
+window.__jrAbrir=id=>{jr.sel=id;jrRender();window.scrollTo(0,0);};
+document.querySelector('.nav-item[data-page="jornada"]')?.addEventListener('click',()=>{if(jr.sel){jr.sel=null;jrRender();}});
 // ===== Jornada → tarefas automáticas (15/10/2026, Lincoln): a etapa ATUAL de cada jornada vira 1 tarefa por pessoa (itens dela
 // na descrição, prazo da etapa); fecha sozinha quando a pessoa marca todos os itens dela. Id fixo jr_{jornada}_{etapa}_{pessoa}
 // = não duplica mesmo com várias telas abertas. Roda ao abrir o sistema, quando a Jornada muda e ao criar jornada.
@@ -6013,7 +5866,6 @@ async function jrSincTarefas(lista){
    (tarefas/cal_{data}_{rotina}_{pessoa}); marcar no calendário fecha as tarefas e tarefas feitas marcam o calendário. ===== */
 const CLB_PESSOAS=['Caroline','Lídia','Guilherme','Duda','Lincoln']; /* 14/12/2026: Lídia com rotina própria */
 const CLB_INICIO='2026-11-10'; /* o calendário começou aqui: antes disso nada conta como atrasado */
-const CLB_COR={Caroline:'#c9a24a','Lídia':'#ef6c8f',Guilherme:'#3b82f6',Duda:'#8d93a8',Lincoln:'#10b981'};
 const CLB_PADRAO=[
   {id:'campanhas_duplas',titulo:'Nomear as campanhas das datas duplas / Spike Days do mês',desc:'Criar e nomear as campanhas do mês (data dupla e Spike Days) nas lojas dos clientes.',quem:['Caroline'],regra:{t:'mensal',dia:1,util:true},como:'manual',onde:''},
   {id:'relatorios',titulo:'Mandar os relatórios mensais pros clientes no WhatsApp',desc:'Central de Marketing → Relatório mensal → "Relatórios do mês — todos os clientes": abrir, conferir e mandar pelo WhatsApp.',quem:['Caroline','Lídia'],regra:{t:'mensal',dia:1,util:true},como:'ajuda',onde:'marketing'}, /* 27/11/2026: cada uma manda os dos clientes dela */
@@ -6042,13 +5894,14 @@ function clbDatasVarejo(ano){const nth=(m,sem,n)=>{if(n>0){const d=new Date(ano,
   l.push([`${ano}-03-15`,'Dia do Consumidor'],[nth(5,0,2),'Dia das Mães'],[`${ano}-06-12`,'Dia dos Namorados'],[nth(8,0,2),'Dia dos Pais'],[`${ano}-10-12`,'Dia das Crianças'],[nth(11,5,-1),'Black Friday'],[`${ano}-12-25`,'Natal']);
   const m=new Map();for(const [d,n] of l)m.set(d,m.has(d)?m.get(d)+' / '+n:n);return m;}
 /* dia útil: sábado/domingo passa pra segunda */
-function clbUtil(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x;}
+const clbFeriado=d=>/-(12-25|01-01)$/.test(clbIso(d)); /* 26/12/2026: Natal e 1º de janeiro não têm rotina; a do dia útil passa pro próximo */
+function clbUtil(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6||clbFeriado(x))x.setDate(x.getDate()+1);return x;}
 /* ocorrências de uma rotina no intervalo [ini, fim] (Date) → [{data, titulo}] */
 function clbOcorrencias(r,ini,fim){const out=[];const g=r.regra||{};const add=(d,tit)=>{const s=clbIso(d);if(d>=ini&&d<=fim&&!out.some(o=>o.data===s))out.push({data:s,titulo:tit||r.titulo});};
   if(g.t==='mensal'||g.t==='quinzenal'){const dias=g.t==='mensal'?[g.dia||1]:(g.dias||[1,15]);
     for(let y=ini.getFullYear(),m=ini.getMonth()-1;new Date(y,m,1)<=fim;m++){for(const dd of dias){const ult=new Date(y,m+1,0).getDate();let d=new Date(y,m,Math.min(dd,ult));if(g.util)d=clbUtil(d);add(d);}}}
-  else if(g.t==='semanal'||g.t==='escritorio'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if((g.sem||[]).includes(d.getDay()))add(new Date(d));}
-  else if(g.t==='diario_util'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6)add(new Date(d));}
+  else if(g.t==='semanal'||g.t==='escritorio'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if((g.sem||[]).includes(d.getDay())&&!clbFeriado(d))add(new Date(d));}
+  else if(g.t==='diario_util'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6&&!clbFeriado(d))add(new Date(d));}
   else if(g.t==='antes_datas'){for(const ano of new Set([ini.getFullYear(),fim.getFullYear()]))for(const [ds,nome] of clbDatasVarejo(ano)){const [a,mm,dd]=ds.split('-').map(Number);const d=new Date(a,mm-1,dd-(g.dias||5));add(d,`${r.titulo} (${nome})`);}}
   return out;}
 function clbRegraTxt(g){const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -6066,37 +5919,47 @@ function clbAtivas(){return (window.__clb.rotinas||[]).filter(r=>r.ativa!==false
 function clbDoDia(ds){const d=new Date(ds+'T12:00:00');return clbAtivas().flatMap(r=>clbOcorrencias(r,new Date(ds+'T00:00:00'),new Date(ds+'T23:59:59')).map(o=>({...o,r})));}
 async function clbIniciar(){const root=document.getElementById('clbRoot');if(!root)return;const C=window.__clb;
   if(!C.mes){const h=new Date();C.mes=new Date(h.getFullYear(),h.getMonth(),1);}
-  root.innerHTML='<div class="card" style="padding:18px">Carregando o calendário…</div>';
-  try{if(!C.rotinas)await clbCarregar();const ini=new Date(C.mes.getFullYear(),C.mes.getMonth(),-6),fim=new Date(C.mes.getFullYear(),C.mes.getMonth()+1,14);await clbLerFeitos(ini,fim);}
+  if(!C.rotinas)root.innerHTML='<p class="tl-vazio">Carregando o calendário…</p>';
+  try{if(!C.rotinas)await clbCarregar();let ini=new Date(C.mes.getFullYear(),C.mes.getMonth(),-6);const fim=new Date(C.mes.getFullYear(),C.mes.getMonth()+1,14);await clbLerFeitos(ini,fim);const q=new Date();q.setDate(q.getDate()-15);if(ini>q||fim<new Date())await clbLerFeitos(q,new Date()); /* os 14 dias de atraso entram sempre, em qualquer mês */}
   catch(e){root.innerHTML=`<div class="card" style="padding:18px">Não deu pra abrir o calendário: ${esc(e.message)}</div>`;return;}
   clbRender();}
-function clbChip(o,ds,mini){const k=`${ds}_${o.r.id}`;const feito=!!window.__clb.feitos[k]?.feito;const esc_=o.r.regra?.t==='escritorio';
-  const pessoas=(o.r.quem||[]);const cor=CLB_COR[pessoas[0]]||'#888';
-  return `<div class="clb-chip ${feito?'feito':''} ${esc_?'esc':''}" style="--c:${cor}" title="${esc(o.titulo)} — ${esc(pessoas.join(', '))}" onclick="window.__clbAbrir('${ds}','${o.r.id}')">${esc(mini&&!esc_?o.titulo.slice(0,34):o.titulo)}${esc_?`<small>${esc(pessoas.map(p=>p==='Caroline'?'Carol':p).join(', '))}</small>`:''}</div>`;}
-function clbRender(){const root=document.getElementById('clbRoot');if(!root)return;const C=window.__clb;const hoje=clbHoje();
-  const y=C.mes.getFullYear(),m=C.mes.getMonth();const prim=new Date(y,m,1);const ini=new Date(y,m,1-prim.getDay());const varejo=new Map([...clbDatasVarejo(y),...clbDatasVarejo(y+1)]);
-  const filtra=o=>!C.filtro||(o.r.quem||[]).includes(C.filtro);
+const clbTarId=(ds,id,p)=>`cal_${ds}_${id}_${p}`.replace(/[^\w-]/g,'_');
+/* feito = marcado aqui OU todas as tarefas daquela rotina concluídas (26/12/2026: antes a tarefa feita depois do dia continuava "pra trás") */
+function clbFeito(ds,r){const f=window.__clb.feitos[`${ds}_${r.id}`];if(f?.feito)return f;const q=r.quem||[];if(!q.length)return null;const ts=q.map(p=>tfPorId.get(clbTarId(ds,r.id,p)));return ts.every(t=>t?.coluna==='feito')?{feito:true,porNome:ts[0].concluidoPor||ts[0].responsavel||''}:null;}
+const clbNome=p=>p==='Caroline'?'Carol':p;
+const clbEsc=o=>o.r.regra?.t==='escritorio',clbDiaria=o=>o.r.regra?.t==='diario_util';
+const clbQuem=r=>`<span class="cb-q">${(r.quem||[]).map(p=>rtAv(p,18)).join('')}<span>${esc((r.quem||[]).map(clbNome).join(', '))}</span></span>`;
+function clbLinha(ds,o){const f=clbFeito(ds,o.r);
+  return `<div class="tl-i ${f?'feita':''}"><button type="button" class="tl-ck" aria-pressed="${!!f}" aria-label="${f?'Desmarcar':'Marcar'}: ${esc(o.titulo)}" onclick="window.__clbMarcar('${ds}','${o.r.id}',${!f})"></button><button type="button" class="tl-m" onclick="window.__clbAbrir('${ds}','${o.r.id}')"><b>${esc(o.titulo)}</b><small>${f?.porNome?'feito por '+esc(f.porNome):esc((o.r.quem||[]).map(clbNome).join(', '))}</small></button></div>`;}
+function clbRender(){const root=document.getElementById('clbRoot');if(!root)return;const C=window.__clb,hoje=clbHoje();if(!C.dia)C.dia=hoje;
+  const y=C.mes.getFullYear(),m=C.mes.getMonth(),prim=new Date(y,m,1),ini=new Date(y,m,1-prim.getDay()),varejo=new Map([...clbDatasVarejo(y-1),...clbDatasVarejo(y),...clbDatasVarejo(y+1)]);
+  const filtra=o=>!C.filtro||(o.r.quem||[]).includes(C.filtro),semanas=Math.ceil((prim.getDay()+new Date(y,m+1,0).getDate())/7);
   const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  let grade='';for(let i=0;i<42;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const ds=clbIso(d);const fora=d.getMonth()!==m;
-    const itens=clbDoDia(ds).filter(filtra);const dv=varejo.get(ds);
-    grade+=`<div class="clb-dia ${fora?'fora':''} ${ds===hoje?'hoje':''}"><div class="clb-n"><span>${d.getDate()}</span>${dv?`<b class="clb-data">${esc(dv)}</b>`:''}</div>${itens.sort((a,b)=>(a.r.regra?.t==='escritorio')-(b.r.regra?.t==='escritorio')).map(o=>clbChip(o,ds,true)).join('')}</div>`;}
-  /* próximos 7 dias */
-  let prox='';for(let i=0;i<8;i++){const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()+i);const ds=clbIso(d);const itens=clbDoDia(ds).filter(filtra).filter(o=>o.r.regra?.t!=='escritorio');
-    const dv=varejo.get(ds);if(!itens.length&&!dv)continue;
-    prox+=`<div class="clb-pdia"><h5>${i===0?'Hoje':i===1?'Amanhã':d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}${dv?` <b class="clb-data">${esc(dv)}</b>`:''}</h5>${itens.map(o=>{const k=`${ds}_${o.r.id}`;const f=window.__clb.feitos[k];
-      return `<label class="clb-item ${f?.feito?'feito':''}"><input type="checkbox" ${f?.feito?'checked':''} onchange="window.__clbMarcar('${ds}','${o.r.id}',this.checked)"><span><b>${esc(o.titulo)}</b><small>${esc((o.r.quem||[]).join(', '))} · ${CLB_COMO[o.r.como]?.[0]||''}${f?.feito?` · feito por ${esc(f.porNome||f.por||'')}`:''}</small></span></label>`;}).join('')}</div>`;}
-  /* atrasados (últimos 14 dias sem marcar) */
-  const atr=[];for(let i=1;i<=14;i++){const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()-i);const ds=clbIso(d);if(ds<CLB_INICIO)continue;for(const o of clbDoDia(ds).filter(filtra))if(o.r.regra?.t!=='escritorio'&&!window.__clb.feitos[`${ds}_${o.r.id}`]?.feito)atr.push([ds,o]);}
-  root.innerHTML=`<div class="clb-top"><div class="clb-mes"><button class="btn btn-ghost btn-sm" onclick="window.__clbMes(-1)" aria-label="Mês anterior">‹</button><h3>${MES[m]} ${y}</h3><button class="btn btn-ghost btn-sm" onclick="window.__clbMes(1)" aria-label="Próximo mês">›</button><button class="btn btn-ghost btn-sm" onclick="window.__clbMes(0)">Hoje</button></div>
-      <div class="clb-filtros"><button class="${!C.filtro?'on':''}" onclick="window.__clbFiltro('')">Todos</button>${CLB_PESSOAS.map(p=>`<button class="${C.filtro===p?'on':''}" style="--c:${CLB_COR[p]}" onclick="window.__clbFiltro('${p}')"><i></i>${p==='Caroline'?'Carol':p}</button>`).join('')}</div>
-      ${clbAdmin()?`<button class="btn btn-gold btn-sm" onclick="window.__clbGerenciar()">Rotinas</button>`:''}</div>
-    <div class="clb-corpo"><div class="clb-grade"><div class="clb-sem">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(s=>`<span>${s}</span>`).join('')}</div><div class="clb-dias">${grade}</div></div>
-      <aside class="clb-lado">${atr.length?`<div class="card clb-box atr"><h4>Ficou pra trás (${atr.length})</h4>${atr.slice(0,12).map(([ds,o])=>`<label class="clb-item"><input type="checkbox" onchange="window.__clbMarcar('${ds}','${o.r.id}',this.checked)"><span><b>${esc(o.titulo)}</b><small>${ds.split('-').reverse().slice(0,2).join('/')} · ${esc((o.r.quem||[]).join(', '))}</small></span></label>`).join('')}</div>`:''}
-        <div class="card clb-box"><h4>Próximos dias</h4>${prox||'<small class="lj-sub">Nada nos próximos 7 dias.</small>'}</div>
-        <div class="card clb-box"><h4>Rotinas da LB</h4>${clbAtivas().map(r=>`<div class="clb-rot" onclick="window.__clbAbrir('','${r.id}')"><i style="background:${CLB_COR[(r.quem||[])[0]]||'#888'}"></i><span><b>${esc(r.titulo)}</b><small>${esc(clbRegraTxt(r.regra||{}))} · ${esc((r.quem||[]).join(', '))} · ${CLB_COMO[r.como]?.[0]||''}</small></span></div>`).join('')}
-          ${(C.rotinas||[]).some(r=>r.sugestao&&r.ativa===false)?`<p class="lj-sub" style="margin-top:8px">Tem ${(C.rotinas||[]).filter(r=>r.sugestao&&r.ativa===false).length} rotina(s) sugerida(s) esperando você ligar em "Rotinas".</p>`:''}</div></aside></div>
+  const c14=new Date(hoje+'T12:00:00');c14.setDate(c14.getDate()-14);const corte=clbIso(c14); /* antes disso, dia sem registro não vira "0 de 7" */
+  let grade='';for(let i=0;i<semanas*7;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const ds=clbIso(d),its=clbDoDia(ds).filter(filtra),dv=varejo.get(ds);
+    const dia=its.filter(clbDiaria),esp=its.filter(o=>!clbDiaria(o)&&!clbEsc(o)),esc_=its.some(clbEsc),ok=dia.filter(o=>clbFeito(ds,o.r)).length;
+    grade+=`<button type="button" class="cb-dia ${d.getMonth()!==m?'fora':''} ${ds===hoje?'hoje':''} ${ds===C.dia?'sel':''}" aria-pressed="${ds===C.dia}" aria-label="${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}, ${its.length} rotinas" onclick="window.__clbDia('${ds}')"><span class="cb-n"><b>${d.getDate()}</b>${dv?`<em>${esc(dv)}</em>`:''}</span>
+      ${esp.map(o=>`<span class="cb-e ${clbFeito(ds,o.r)?'feita':''}">${rtAv((o.r.quem||[])[0],14)}<span>${esc(o.titulo)}</span></span>`).join('')}
+      <span class="cb-pe">${dia.length?(ds<corte&&!ok?'':ds<=hoje?`${ok} de ${dia.length} do dia`:`${dia.length} do dia`):''}${esc_?`<i>escritório</i>`:''}</span></button>`;}
+  const dd=new Date(C.dia+'T12:00:00'),doDia=clbDoDia(C.dia).filter(filtra),lDia=doDia.filter(o=>!clbEsc(o)),es=doDia.find(clbEsc);
+  /* ficou pra trás: 14 dias, uma linha por rotina */
+  const atr=new Map();for(let i=1;i<=14;i++){const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()-i);const ds=clbIso(d);if(ds<CLB_INICIO)continue;for(const o of clbDoDia(ds).filter(filtra))if(!clbEsc(o)&&!clbFeito(ds,o.r)){if(!atr.has(o.r.id))atr.set(o.r.id,{o,dias:[]});atr.get(o.r.id).dias.push(ds);}}
+  const br=ds=>ds.slice(8,10)+'/'+ds.slice(5,7);
+  /* próximas: 14 dias, sem as diárias */
+  const prox=[];for(let i=1;i<=14;i++){const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()+i);const ds=clbIso(d);for(const o of clbDoDia(ds).filter(filtra))if(!clbDiaria(o)&&!clbEsc(o))prox.push([ds,o.titulo,o]);if(varejo.get(ds))prox.push([ds,varejo.get(ds),null]);}
+  const sug=(C.rotinas||[]).filter(r=>r.sugestao&&r.ativa===false).length;
+  root.innerHTML=`<div class="cb-top"><div class="cb-mes"><h2>${MES[m]} ${y}</h2><button type="button" onclick="window.__clbMes(-1)" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" onclick="window.__clbMes(1)" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="cb-hj" onclick="window.__clbMes(0)">Hoje</button></div>
+      <div class="tl-seg cb-f"><button type="button" class="${!C.filtro?'active':''}" onclick="window.__clbFiltro('')">Todos</button>${CLB_PESSOAS.map(p=>`<button type="button" class="${C.filtro===p?'active':''}" aria-pressed="${C.filtro===p}" onclick="window.__clbFiltro('${p}')">${rtAv(p,18)}${clbNome(p)}</button>`).join('')}</div>
+      ${clbAdmin()?`<button class="btn btn-ghost btn-sm" onclick="window.__clbGerenciar()">Editar rotinas</button>`:''}</div>
+    <div class="cb-corpo"><div class="cb-grade"><div class="cb-sem">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(s=>`<span>${s}</span>`).join('')}</div><div class="cb-dias">${grade}</div></div>
+      <aside class="cb-lado"><section class="tl-quadro"><h3>${C.dia===hoje?'Hoje, ':''}${dd.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}${varejo.get(C.dia)?` <em>${esc(varejo.get(C.dia))}</em>`:''}</h3>
+          ${es?`<p class="cb-es">No escritório: ${esc((es.r.quem||[]).map(clbNome).join(', '))}</p>`:''}${lDia.map(o=>clbLinha(C.dia,o)).join('')||'<p class="tl-vazio">Nenhuma rotina nesse dia.</p>'}</section>
+        ${atr.size?`<section class="tl-quadro"><h3>Ficou pra trás <span>últimos 14 dias</span></h3>${[...atr.values()].sort((a,b)=>b.dias.length-a.dias.length).map(({o,dias})=>`<details class="cb-atr"><summary><span><b>${esc(o.r.titulo)}</b>${clbQuem(o.r)}</span><em>${dias.length} dia${dias.length>1?'s':''}</em></summary><div>${dias.slice().reverse().map(ds=>`<button type="button" onclick="window.__clbMarcar('${ds}','${o.r.id}',true)" title="Marcar como feito">${br(ds)}</button>`).join('')}<small>Clique no dia que foi feito</small></div></details>`).join('')}</section>`:''}
+        ${prox.length?`<section class="tl-quadro"><h3>Próximas <span>14 dias</span></h3>${prox.map(([ds,t,o])=>`<button type="button" class="cb-px" onclick="window.__clbDia('${ds}')"><time>${br(ds)}</time><span>${esc(t)}</span>${o?rtAv((o.r.quem||[])[0],18):'<em>data</em>'}</button>`).join('')}</section>`:''}
+        <details class="tl-quadro cb-todas"><summary>Todas as rotinas <span>${clbAtivas().length}</span></summary>${clbAtivas().map(r=>`<button type="button" class="cb-rot" onclick="window.__clbAbrir('','${r.id}')"><b>${esc(r.titulo)}</b><small>${esc(clbRegraTxt(r.regra||{}))} · ${esc((r.quem||[]).map(clbNome).join(', '))}</small></button>`).join('')}${sug&&clbAdmin()?`<p class="cb-es">${sug} sugestão${sug>1?'ões':''} desligada${sug>1?'s':''} em "Editar rotinas".</p>`:''}</details></aside></div>
     ${C.editando!=null?clbEditorHtml():''}${C.aberto?clbDetalheHtml():''}`;}
-window.__clbMes=d=>{const C=window.__clb;if(!d){const h=new Date();C.mes=new Date(h.getFullYear(),h.getMonth(),1);}else C.mes=new Date(C.mes.getFullYear(),C.mes.getMonth()+d,1);clbIniciar();};
+window.__clbDia=ds=>{const C=window.__clb;C.dia=ds;const [a,b]=ds.split('-').map(Number);if(C.mes.getFullYear()!==a||C.mes.getMonth()!==b-1){C.mes=new Date(a,b-1,1);clbIniciar();return;}clbRender();};
+window.__clbMes=d=>{const C=window.__clb;if(!d){const h=new Date();C.dia=clbHoje();C.mes=new Date(h.getFullYear(),h.getMonth(),1);}else C.mes=new Date(C.mes.getFullYear(),C.mes.getMonth()+d,1);clbIniciar();};
 window.__clbFiltro=p=>{window.__clb.filtro=p;clbRender();};
 window.__clbMarcar=async(ds,id,feito)=>{const k=`${ds}_${id}`;const r=(window.__clb.rotinas||[]).find(x=>x.id===id);
   const dado={data:ds,rotina:id,titulo:r?.titulo||id,feito,por:currentEmail,porNome:USERS_MAP[currentEmail]||currentEmail,em:serverTimestamp()};
@@ -6106,7 +5969,7 @@ window.__clbMarcar=async(ds,id,feito)=>{const k=`${ds}_${id}`;const r=(window.__
   }catch(e){lbAvisar('Não salvou: '+e.message);}clbRender();};
 window.__clbAbrir=(ds,id)=>{window.__clb.aberto={ds,id};clbRender();};
 window.__clbFechar=()=>{window.__clb.aberto=null;window.__clb.editando=null;clbRender();};
-function clbDetalheHtml(){const {ds,id}=window.__clb.aberto;const r=(window.__clb.rotinas||[]).find(x=>x.id===id);if(!r)return'';const f=ds?window.__clb.feitos[`${ds}_${id}`]:null;
+function clbDetalheHtml(){const {ds,id}=window.__clb.aberto;const r=(window.__clb.rotinas||[]).find(x=>x.id===id);if(!r)return'';const f=ds?clbFeito(ds,r):null;
   return `<div class="clb-modal" onclick="if(event.target===this)window.__clbFechar()"><div class="card clb-janela"><div class="panel-head"><h3>${esc(r.titulo)}</h3><button class="btn btn-ghost btn-sm" onclick="window.__clbFechar()" aria-label="Fechar">✕</button></div>
     <p>${esc(r.desc||'')}</p><p class="lj-sub">Quando: ${esc(clbRegraTxt(r.regra||{}))}${ds?` · ${ds.split('-').reverse().join('/')}`:''}<br>Quem: ${esc((r.quem||[]).join(', '))}<br>${CLB_COMO[r.como]?.[0]||''}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${ds&&r.regra?.t!=='escritorio'?`<button class="btn ${f?.feito?'btn-ghost':'btn-gold'}" onclick="window.__clbMarcar('${ds}','${id}',${!f?.feito});window.__clbFechar()">${f?.feito?'Desmarcar':'Marcar como feito'}</button>`:''}
@@ -6116,7 +5979,7 @@ window.__clbGerenciar=()=>{window.__clb.editando='lista';clbRender();};
 window.__clbEditar=id=>{window.__clb.editando=id;clbRender();};
 function clbEditorHtml(){const C=window.__clb;
   if(C.editando==='lista')return `<div class="clb-modal" onclick="if(event.target===this)window.__clbFechar()"><div class="card clb-janela"><div class="panel-head"><h3>Rotinas da LB</h3><button class="btn btn-ghost btn-sm" onclick="window.__clbFechar()" aria-label="Fechar">✕</button></div>
-    ${(C.rotinas||[]).map(r=>`<div class="clb-rot ${r.ativa===false?'off':''}"><i style="background:${CLB_COR[(r.quem||[])[0]]||'#888'}"></i><span><b>${esc(r.titulo)}</b><small>${esc(clbRegraTxt(r.regra||{}))} · ${esc((r.quem||[]).join(', '))}${r.sugestao?' · sugestão':''}</small></span>
+    ${(C.rotinas||[]).map(r=>`<div class="clb-rot ${r.ativa===false?'off':''}">${rtAv((r.quem||[])[0],20)}<span><b>${esc(r.titulo)}</b><small>${esc(clbRegraTxt(r.regra||{}))} · ${esc((r.quem||[]).join(', '))}${r.sugestao?' · sugestão':''}</small></span>
       <label class="clb-sw"><input type="checkbox" ${r.ativa!==false?'checked':''} onchange="window.__clbAtiva('${r.id}',this.checked)"> ligada</label><button class="btn btn-ghost btn-sm" onclick="window.__clbEditar('${r.id}')">Editar</button></div>`).join('')}
     <button class="btn btn-gold" style="margin-top:12px" onclick="window.__clbEditar('')">+ Nova rotina</button></div></div>`;
   const r=(C.rotinas||[]).find(x=>x.id===C.editando)||{id:'',titulo:'',desc:'',quem:['Caroline'],regra:{t:'mensal',dia:1,util:true},como:'manual',onde:''};const g=r.regra||{};
@@ -6128,7 +5991,7 @@ function clbEditorHtml(){const C=window.__clb;
       <div><span class="lj-aj-lbl">Dias da semana (semanal / escritório)</span>${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((s,i)=>`<label class="clb-sw"><input type="checkbox" class="clbSem" value="${i}" ${(g.sem||[]).includes(i)?'checked':''}> ${s}</label>`).join('')}</div>
       <div><label class="clb-sw"><input type="checkbox" id="clbUtil" ${g.util?'checked':''}> Se cair no fim de semana, passa pra segunda</label></div>
       <label>Como é feito<select id="clbComo">${Object.entries(CLB_COMO).map(([v,[t]])=>`<option value="${v}" ${r.como===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-gold" onclick="window.__clbSalvarRot('${r.id}')">Salvar</button>${r.id?`<button class="btn btn-ghost" style="color:#e5484d" onclick="window.__clbApagar('${r.id}')">Apagar</button>`:''}<button class="btn btn-ghost" onclick="window.__clbGerenciar()">Voltar</button></div></div></div>`;}
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-gold" onclick="window.__clbSalvarRot('${r.id}')">Salvar</button>${r.id?`<button class="btn btn-ghost" style="color:var(--ds-neg)" onclick="window.__clbApagar('${r.id}')">Apagar</button>`:''}<button class="btn btn-ghost" onclick="window.__clbGerenciar()">Voltar</button></div></div></div>`;}
 window.__clbAtiva=async(id,on)=>{const r=window.__clb.rotinas.find(x=>x.id===id);if(!r)return;r.ativa=on;try{await clbSalvar();}catch(e){lbAvisar('Não salvou: '+e.message);}clbRender();};
 window.__clbSalvarRot=async id=>{const C=window.__clb;const v=s=>document.getElementById(s)?.value||'';const t=v('clbTipo');const nums=v('clbDias').split(/[,\s]+/).map(Number).filter(n=>n>0&&n<=31);
   const regra={t};if(t==='mensal')regra.dia=nums[0]||1;if(t==='quinzenal')regra.dias=nums.length?nums.slice(0,2):[1,15];if(t==='antes_datas')regra.dias=nums[0]||5;
@@ -7414,7 +7277,7 @@ function ljRender0(){
 }
 
 // Robô Estruturar loja (14/10/2026) — backend lb-shopee-gmv/api/agentes?acao=estruturar
-const JR_ESTR_ST={feito:['✓','#10b981','feito'],executar:['▶','var(--gold)','o robô faz'],robo:['⟳','#60a5fa','robô diário cuida'],manual:['•','#e0a352','tarefa'],conectar:['!','#ef4444','conectar'],erro:['!','#ef4444','erro']};
+const JR_ESTR_ST={feito:['✓','var(--ds-pos)','feito'],executar:['▶','var(--ds-accent)','o robô faz'],robo:['⟳','var(--ds-text-2)','robô diário cuida'],manual:['•','var(--ds-warn)','tarefa'],conectar:['!','var(--ds-neg)','conectar'],erro:['!','var(--ds-neg)','erro']};
 function jrEstrHtml(r,antigo){if(!r?.passos?.length)return'';const mp={shopee:'Shopee',tiktok:'TikTok',ml:'Mercado Livre',shein:'SHEIN'};
   const grupos=[...new Set(r.passos.map(p=>p.mp))];
   return `${antigo&&r.quando?`<div class="jr-meta" style="margin-top:8px">Última vez: ${new Date(r.quando).toLocaleString('pt-BR')} (${esc(r.por||'')})</div>`:''}${grupos.map(g=>`<div style="margin-top:8px"><div style="font-weight:600;font-size:13px;margin-bottom:4px">${mpIco(g,14)} ${mp[g]||g}</div>${r.passos.filter(p=>p.mp===g).map(p=>{const[i,cor,lab]=JR_ESTR_ST[p.status]||['·','var(--text-dim)',p.status];
@@ -7427,21 +7290,30 @@ window.__jrEstruturar=async(id,exec)=>{const j=jr.lista.find(x=>x.id===id);const
     box.innerHTML=`<div style="margin-top:8px;font-size:13px"><b>${exec?'Feito':'Simulação'}:</b> ${r.resumo.feito} ok · ${r.resumo.executar?r.resumo.executar+' o robô faz · ':''}${r.resumo.robo} robô diário · ${r.resumo.manual} tarefa(s) · ${r.resumo.conectar} pra conectar${r.jornadaMarcada?.length?` · Jornada marcada: ${r.jornadaMarcada.join(', ')}`:''}</div>`+jrEstrHtml(r);
     if(exec)showToast('Estrutura aplicada — veja as tarefas criadas');}
   catch(e){box.innerHTML=`<div style="color:var(--red);margin-top:8px;font-size:13px">Erro: ${esc(e.message)}</div>`;}};
+/* quem está escrevendo uma observação não perde o texto quando outra pessoa mexe na jornada */
+document.getElementById('jrDet')?.addEventListener('focusout',()=>setTimeout(()=>{if(jr.espera&&!document.activeElement?.matches?.('#jrDet input')){jr.espera=false;jrRender();}},120));
+window.__jrAnotar=k=>{const el=document.getElementById('jrObs_'+k);if(!el)return;el.classList.remove('hidden');el.querySelector('input').focus();};
 function jrDetalhe(){const box=document.getElementById('jrDet');const j=jr.lista.find(x=>x.id===jr.sel);if(!box)return;if(!j){box.innerHTML='';return;}
-  const s=jrStatus(j);
-  box.innerHTML=`<div class="jr-det"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="font:600 20px Inter,sans-serif;flex:1">${esc(j.nome)} <span style="font-size:13px;color:var(--text-dim)">${j.tipo==='saida'?'saída':'entrada'} · ${s.ok}/${s.tot}</span></h3>
-    ${j.tipo!=='saida'&&!j.itens?.contas?.st?`<button class="btn btn-ghost btn-sm" onclick="window.__jrJaTinha('${j.id}')">Cliente já tinha as contas (só otimizar)</button>`:''}${j.tipo!=='saida'?`<button class="btn btn-ghost btn-sm" onclick="window.__jrSaida('${j.id}')">Iniciar saída do cliente</button>`:''}
-    <button class="btn btn-ghost btn-sm" onclick="window.__jrConcluir('${j.id}')">Concluir jornada</button></div>
-    ${j.tipo!=='saida'?`<div class="jr-estr"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1">Robô Estruturar loja</b><button class="btn btn-ghost btn-sm" onclick="window.__jrEstruturar('${j.id}',false)">Ver o que falta</button>${isLincoln()?`<button class="btn btn-gold btn-sm" onclick="window.__jrEstruturar('${j.id}',true)">Estruturar agora</button>`:''}</div>
-      <div class="jr-meta" style="margin-top:2px">Lê a loja pelas APIs: põe os produtos no desconto fixo, cria o cupom, coloca no Ads e impulsiona. O que não tem API vira tarefa pra pessoa certa e a Jornada é marcada sozinha.</div><div id="jrEstrRes">${jrEstrHtml(((clientesCache||[]).find(c=>c.id===j.clienteId)||{}).estruturaUltima,true)}</div></div>`:''}
-    ${jrModelo(j).map(e=>`<div class="jr-etapa"><h4>${e.t}${e.prazo?` <span class="jr-meta">· prazo ${e.prazo} dia(s)</span>`:''}</h4>${e.chave?`<div class="jr-meta" style="margin:-2px 0 4px">Chave pra próxima etapa: <b style="color:var(--gold)">${esc(e.chave)}</b></div>`:''}${e.itens.map(([k,t,q])=>{const it={...(j.itens?.[k]||{})};const au=!it.st&&jrAutoInfo(j,k);if(au){it.st=au.st;it.por=au.por;}const cls=it.st==='ok'?'ok':it.st==='na'?'na':'';
-      return `<div class="jr-it ${cls} ${jr.filtro===q&&!it.st?'jr-minha':''}"><button class="jr-chk" title="Clique: feito → não se aplica → pendente" onclick="window.__jrMarcar('${j.id}','${k}')">${it.st==='ok'?'✓':it.st==='na'?'—':''}</button>
-        <span><span class="t">${esc(t)}</span>${it.por?`<div class="jr-meta">${it.st==='na'?'não se aplica':'feito'} — ${esc(it.por)}${it.em?.seconds?' em '+new Date(it.em.seconds*1000).toLocaleDateString('pt-BR'):''}</div>`:''}
-        <input placeholder="observação" value="${esc(it.obs||'')}" onchange="window.__jrObs('${j.id}','${k}',this.value)" style="margin-top:4px;width:100%;font-size:12px;padding:3px 6px;background:transparent;border:1px solid var(--border-soft);border-radius:6px;color:var(--text)"></span>
-        <span class="jr-pill ${q}">${q}</span></div>`;}).join('')}</div>`).join('')}</div>`;}
-window.__jrMarcar=async(id,k)=>{const j=jr.lista.find(x=>x.id===id);const atual=jrSt(j,k);const novo=!atual?'ok':atual==='ok'?'na':null;
-  const v=novo?{...(j.itens?.[k]||{}),st:novo,por:currentUser,em:serverTimestamp()}:{obs:j.itens?.[k]?.obs||''};
-  await updateDoc(doc(db,'jornadas',id),{['itens.'+k]:v,atualizadoEm:serverTimestamp()}).catch(e=>showToast('Erro: '+e.message));};
+  if(document.activeElement?.matches?.('#jrDet input')){jr.espera=true;return;}
+  const s=jrStatus(j),c=(clientesCache||[]).find(x=>x.id===j.clienteId),ets=jrEtapas(j),p=jrPrazo(j,s.etapa),saida=j.tipo==='saida';
+  if(jr.abertaDe!==j.id){jr.abertaDe=j.id;jr.abertas=new Set([s.etapa]);}
+  document.getElementById('jrTop').innerHTML='';document.getElementById('jrCorpo').innerHTML='';
+  box.innerHTML=`<button type="button" class="jn-volta" onclick="window.__jrVoltar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Jornada do cliente</button>
+    <div class="jn-cab">${jrLogo(c,j.nome,44)}<div><h2>${esc(j.nome)}</h2><p>${j.concluida?'Jornada concluída':saida?'Saída do cliente':esc(ets.find(e=>e.k===s.etapa)?.t||'Tudo feito')} · ${s.ok} de ${s.tot} passos ${!j.concluida?jrPrazoTxt(p):''}</p></div>
+      <div class="jn-acs">${c?`<button class="btn btn-ghost btn-sm" onclick="window.__client360('${c.id}')">Ver cliente</button>`:''}${!saida&&!j.concluida&&!jrSt(j,'contas')?`<button class="btn btn-ghost btn-sm" onclick="window.__jrJaTinha('${j.id}')">Já tinha as contas</button>`:''}${!saida?`<button class="btn btn-ghost btn-sm" onclick="window.__jrSaida('${j.id}')">Iniciar saída</button>`:''}${!j.concluida?`<button class="btn ${s.prox?'btn-ghost':'btn-gold'} btn-sm" onclick="window.__jrConcluir('${j.id}')">Concluir jornada</button>`:''}</div></div>
+    <div class="jn-det ${saida?'uma':''}"><div class="tl-quadro">${ets.map(e=>{const pronta=e.ok===e.n;return `<details class="jn-et ${pronta?'pronta':''} ${e.k===s.etapa?'atual':''}" data-k="${e.k}" ${jr.abertas.has(e.k)?'open':''} ontoggle="jr.abertas[this.open?'add':'delete'](this.dataset.k)"><summary><i class="jn-bol"></i><span><b>${esc(e.t)}</b>${e.chave?`<small>Termina com: ${esc(e.chave)}</small>`:''}</span><em>${e.ok} de ${e.n}</em></summary>
+      ${e.itens.map(([k,t,q])=>{const it={...(j.itens?.[k]||{})},au=!it.st&&jrAutoInfo(j,k);if(au){it.st=au.st;it.por=au.por;}
+        return `<div class="tl-i ${it.st?'feita':''} ${it.st==='na'?'na':''}"><button type="button" class="tl-ck" aria-pressed="${it.st==='ok'}" aria-label="${it.st?'Desmarcar':'Marcar'}: ${esc(t)}" onclick="window.__jrMarcar('${j.id}','${k}')"></button>
+          <div class="tl-m"><b>${esc(t)}</b>${it.por?`<small>${it.st==='na'?'Não se aplica':'Feito'}, ${esc(it.por)}${it.em?.seconds?' em '+new Date(it.em.seconds*1000).toLocaleDateString('pt-BR'):''}</small>`:''}
+            <label class="jn-obs ${it.obs?'':'hidden'}" id="jrObs_${k}"><input placeholder="Escreva a observação" aria-label="Observação: ${esc(t)}" value="${esc(it.obs||'')}" onchange="window.__jrObs('${j.id}','${k}',this.value)"></label></div>
+          <span class="tl-acs">${it.obs?'':`<button type="button" class="tl-bt" onclick="window.__jrAnotar('${k}')">Anotar</button>`}${it.st?'':`<button type="button" class="tl-bt" onclick="window.__jrMarcar('${j.id}','${k}','na')">Não se aplica</button>`}</span>
+          <span class="jn-q">${rtAv(q,22)}<span>${jrNome1(q)}</span></span></div>`;}).join('')}</details>`;}).join('')}</div>
+    ${!saida?`<aside class="tl-quadro jn-robo"><h3>Robô Estruturar loja</h3><p>Lê a loja, põe os produtos no desconto fixo, cria o cupom e liga o Ads. O que ele não consegue fazer vira tarefa.</p><div class="jn-robo-b"><button class="btn btn-ghost btn-sm" onclick="window.__jrEstruturar('${j.id}',false)">Ver o que falta</button>${isLincoln()?`<button class="btn btn-gold btn-sm" onclick="window.__jrEstruturar('${j.id}',true)">Estruturar agora</button>`:''}</div><div id="jrEstrRes">${jrEstrHtml(c?.estruturaUltima,true)}</div></aside>`:''}</div>`;}
+/* clique = feito ↔ pendente; "Não se aplica" tem botão próprio. O que o sistema vê sozinho (loja conectada…) não desmarca. */
+window.__jrMarcar=async(id,k,qual='ok')=>{const j=jr.lista.find(x=>x.id===id);if(!j)return;const meu=j.itens?.[k]?.st;
+  if(!meu&&jrAuto(j,k)){showToast('Esse o sistema marca sozinho, pelo que está na loja.');return;}
+  const v=meu?{obs:j.itens[k].obs||''}:{...(j.itens?.[k]||{}),st:qual,por:currentUser,em:serverTimestamp()};
+  await updateDoc(doc(db,'jornadas',id),{['itens.'+k]:v,atualizadoEm:serverTimestamp()}).catch(e=>showToast('Não salvou: '+e.message));};
 window.__jrObs=(id,k,v)=>updateDoc(doc(db,'jornadas',id),{['itens.'+k+'.obs']:v}).catch(e=>showToast('Erro: '+e.message));
 window.__jrSaida=async id=>{const j=jr.lista.find(x=>x.id===id);if(!await lbConfirmar(`Iniciar a saída de ${j.nome}? Cria a checklist de saída pra Carol.`,{perigo:false}))return;
   const r=await addDoc(collection(db,'jornadas'),{clienteId:j.clienteId,nome:j.nome,tipo:'saida',itens:{},criadoEm:serverTimestamp(),criadoPor:currentUser,concluida:false});
@@ -8216,6 +8088,7 @@ document.getElementById('tfCliente')?.addEventListener('change',e=>{
 });
 
 /* ================= CHECKLIST HUB (navegação interna) ================= */
+document.querySelectorAll('.ck-ico[data-mp]').forEach(e=>{if(e.dataset.mp)e.innerHTML=mpIco(e.dataset.mp,22);});
 window.__chkAbrir=(mk)=>{
   document.getElementById('chkHubView').classList.add('hidden-hub');
   document.querySelectorAll('.chk-detail').forEach(d=>d.classList.remove('active'));
@@ -16807,7 +16680,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=20">
+<link rel="stylesheet" href="lb-painel.css?v=23">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
