@@ -264,3 +264,5 @@ html body #page-loja .lj-prod-busca{margin-left:auto;width:210px;height:34px;pad
 #page-loja .lj-prod-grid .lj-tabela td:last-child:not([colspan]){position:sticky;right:0;background:var(--ds-surface);padding-left:8px}
 @media(max-width:1400px){#page-loja .lj-prod{max-width:230px}#page-loja .lj-prod-grid .lj-tabela td,#page-loja .lj-prod-grid .lj-tabela th{padding-left:8px;padding-right:8px}}
 @media(max-width:760px){#page-loja .lj-prod-grid .lj-tabela td:last-child{position:static}}
+#page-loja .lj-prod-grid .lj-tabela td:last-child:not([colspan]){box-shadow:inset 0 -1px 0 var(--ds-border)}
+#page-loja .lj-prod-grid .lj-tabela tr:last-child td:last-child{box-shadow:none}
