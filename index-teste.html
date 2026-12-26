@@ -4199,7 +4199,7 @@ function renderDashCharts(){
   const porMp={shopee:0,ml:0,tiktok:0,shein:0};
   gmvCache.forEach(g=>{const cli=clientesCache.find(c=>c.id===g.clienteId);const mps=(cli?.marketplaces||['shopee']).filter(m=>porMp.hasOwnProperty(m));if(!mps.length)return;const share=(Number(g.gmv)||0)/mps.length;mps.forEach(m=>porMp[m]+=share);});
   Object.values(gpm).forEach(b=>{if(b.mp){porMp.shopee+=b.mp.shopee;porMp.tiktok+=b.mp.tiktok;porMp.ml+=b.mp.ml;}}); // automático: valor exato por marketplace
-  const _fora=foraTotal(),_foraCor=(getComputedStyle(document.documentElement).getPropertyValue('--ds-text-3')||'#8a877f').trim();const totalMp=Object.values(porMp).reduce((a,b)=>a+b,0)+_fora;
+  const _fora=foraTotal(),_foraCor=(getComputedStyle(document.documentElement).getPropertyValue('--lp-fora')||'#d9d5ca').trim();const totalMp=Object.values(porMp).reduce((a,b)=>a+b,0)+_fora;
   document.getElementById('donutTotal').textContent=fmtRk(totalMp);
   const dctx=document.getElementById('gmvDonut');if(dctx){if(gmvDonutChart)gmvDonutChart.destroy();gmvDonutChart=new Chart(dctx.getContext('2d'),{type:'doughnut',data:{labels:['Shopee','TikTok Shop','Mercado Livre','Shein','Fora do sistema'],datasets:[{data:[porMp.shopee,porMp.tiktok,porMp.ml,porMp.shein,_fora],backgroundColor:[MP_COLOR.shopee,MP_COLOR.tiktok,MP_COLOR.ml,MP_COLOR.shein,_foraCor],borderWidth:0,cutout:'74%'}]},options:{responsive:true,maintainAspectRatio:true,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>' '+fmtR(i.parsed)}}}}});}
   const legend=document.getElementById('donutLegend');const items=[['Shopee','shopee'],['TikTok Shop','tiktok'],['Mercado Livre','ml'],['Shein','shein'],...(_fora?[['Fora do sistema','fora']]:[])];
@@ -16763,7 +16763,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=14">
+<link rel="stylesheet" href="lb-painel.css?v=15">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);

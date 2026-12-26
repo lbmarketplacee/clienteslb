@@ -366,3 +366,7 @@ html body .mk2 .fin-card.prob,html body .mk2 .saude-card.prob{border-color:var(-
 .lp-fora small{font-size:12px;color:var(--ds-text-3)}
 .lp-fora button{border:0;background:none;padding:0;font:inherit;color:var(--ds-text-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lp-fora button:hover{color:var(--ds-text)}
+html{--lp-fora:#57544d}html[data-theme="light"]{--lp-fora:#d9d5ca}
+#page-dashboard .donut-canvas{width:150px;height:150px}
+#page-dashboard .donut-wrap{gap:18px}
+#page-dashboard .dl-item{gap:10px}#page-dashboard .dl-name{white-space:nowrap}
