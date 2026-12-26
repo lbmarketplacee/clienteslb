@@ -1450,61 +1450,6 @@ body.modo-conexao .sub-grupo:not(:first-child){display:none!important}
 .dt-loja summary{list-style:none;cursor:pointer}.dt-loja summary::-webkit-details-marker{display:none}
 .dt-badge{font-family:Inter,sans-serif;font-weight:600;font-size:15px;border:1px solid;border-radius:8px;padding:2px 8px;min-width:52px;text-align:center}
 .dt-det{font-size:13px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}.dt-det ul{margin:4px 0 0 18px;padding:0}
-.fin-abas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;border-bottom:1px solid var(--border);padding-bottom:10px}
-.fin-abas button{background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer}
-.fin-abas button.on{background:var(--gold);border-color:var(--gold);color:#111}
-.fin-abas button span{background:#ef4444;color:#fff;border-radius:999px;padding:0 7px;margin-left:4px;font-size:11px}.fin-abas button span:empty{display:none}
-#page-dre #dashCobrancas>.cm-item,#page-dre #dashCobrancas>.cob-resumo{display:none}
-.fin-fluxo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
-.fin-fluxo>div{border:1px solid var(--border);border-radius:12px;padding:12px 14px}.fin-fluxo small{display:block;font-size:12px;color:var(--text-dim)}.fin-fluxo b{font-family:Inter,sans-serif;font-size:24px}
-.fin-barra{height:10px;border-radius:99px;background:rgba(var(--tint),0.078);overflow:hidden;margin:4px 0 6px}.fin-barra i{display:block;height:100%;background:#10b981}
-.fin-alerta{border:1px solid #ef444466;background:#ef444412;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-@media(max-width:700px){.fin-fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* 27/11/2026: Financeiro LB sóbrio — cartões neutros, números na cor do texto, vermelho/verde só no sinal, dourado só no destaque */
-#page-dre .fin-abas button.on{background:transparent;color:var(--text);border-color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
-#page-dre .fin-abas button span{background:var(--text-dim);color:var(--bg,#111)}
-#page-dre .fin-fluxo>div,#page-dre .cv-card{border-color:var(--border)!important;background:rgba(255,255,255,.015);border-radius:10px}
-#page-dre .fin-fluxo b,#page-dre .cv-card .cv-letra{color:var(--text)!important;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:22px!important;letter-spacing:-.3px}
-#page-dre .fin-fluxo small,#page-dre .cv-sub{text-transform:none;font-size:12px}
-#page-dre .fin-fluxo>div:first-child b{color:var(--gold)!important}
-#page-dre .fin-barra i{background:var(--gold)}
-#page-dre .fin-alerta{border-color:var(--border);background:rgba(255,255,255,.02)}
-#page-dre details summary{color:var(--text)!important;font-weight:600}
-#page-dre .cv-val b[style],#page-dre .cm-item b[style]{color:var(--text)!important}
-#page-dre .fin-neg{color:#d46b6b!important}#page-dre .fin-pos{color:#7fb894!important}
-#page-dre .cm-secao{border-color:var(--border)}
-/* 27/11/2026 (Lincoln: "cara de code, pode ser fundo branco, letras melhores"): Financeiro LB em tema claro, tipo banco */
-html[data-theme="light"] #page-dre{--fx-bg:#f6f4ef;--fx-card:#ffffff;--fx-txt:#1d1b17;--fx-dim:#6f685c;--fx-borda:#e6e1d6;--fx-ouro:#a8812f;background:var(--fx-bg);color:var(--fx-txt);border-radius:18px;padding:26px 28px!important;font-family:Inter,system-ui,-apple-system,sans-serif}
-html[data-theme="light"] #page-dre *{font-family:inherit}
-html[data-theme="light"] #page-dre .page-title,html[data-theme="light"] #page-dre h2,html[data-theme="light"] #page-dre h3,html[data-theme="light"] #page-dre h4{font-family:Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:-.2px!important;color:var(--fx-txt)!important;font-weight:650}
-html[data-theme="light"] #page-dre .page-title{font-size:24px!important}html[data-theme="light"] #page-dre h3{font-size:17px!important}
-html[data-theme="light"] #page-dre .page-sub,html[data-theme="light"] #page-dre small,html[data-theme="light"] #page-dre .cv-sub,html[data-theme="light"] #page-dre p{color:var(--fx-dim)!important}
-html[data-theme="light"] #page-dre .page-head-icon{background:#efe7d4!important;color:var(--fx-ouro)!important;border:none!important;box-shadow:none!important}
-html[data-theme="light"] #page-dre .com-lock-badge{background:#f1ece1;color:var(--fx-dim);border:1px solid var(--fx-borda)}
-html[data-theme="light"] #page-dre .fin-fluxo>div,html[data-theme="light"] #page-dre .cv-card,html[data-theme="light"] #page-dre .cm-secao,html[data-theme="light"] #page-dre .fcm-pess>div{background:var(--fx-card)!important;border:1px solid var(--fx-borda)!important;box-shadow:0 1px 2px rgba(30,25,15,.05)}
-html[data-theme="light"] #page-dre .cm-secao{border-radius:14px;padding:18px 20px}
-html[data-theme="light"] #page-dre .fin-fluxo b,html[data-theme="light"] #page-dre .cv-card .cv-letra,html[data-theme="light"] #page-dre .fcm-pess b{color:var(--fx-txt)!important;font-weight:700}
-html[data-theme="light"] #page-dre .fin-fluxo>div:first-child b{color:var(--fx-ouro)!important}
-html[data-theme="light"] #page-dre .fin-barra{background:#ece6d8}html[data-theme="light"] #page-dre .fin-barra i{background:var(--fx-ouro)}
-html[data-theme="light"] #page-dre .fin-abas{border-color:var(--fx-borda)}
-html[data-theme="light"] #page-dre .fin-abas button{color:var(--fx-dim);border-color:var(--fx-borda);background:#fff;font-weight:600}
-html[data-theme="light"] #page-dre .fin-abas button.on{color:var(--fx-txt);border-color:var(--fx-ouro);box-shadow:inset 0 -2px 0 var(--fx-ouro)}
-html[data-theme="light"] #page-dre .fin-abas button span{background:#e7ddc7;color:var(--fx-txt)}
-html[data-theme="light"] #page-dre input,html[data-theme="light"] #page-dre select,html[data-theme="light"] #page-dre textarea{background:#fff!important;color:var(--fx-txt)!important;border:1px solid var(--fx-borda)!important}
-html[data-theme="light"] #page-dre .btn-gold{background:var(--fx-ouro)!important;color:#fff!important;border:none!important;box-shadow:none!important}
-html[data-theme="light"] #page-dre .btn-ghost{background:#fff!important;color:var(--fx-txt)!important;border:1px solid var(--fx-borda)!important}
-html[data-theme="light"] #page-dre .cm-item,html[data-theme="light"] #page-dre .cv-linha{border-color:var(--fx-borda)!important;color:var(--fx-txt)}
-html[data-theme="light"] #page-dre .cv-nome b,html[data-theme="light"] #page-dre .cm-item .nome,html[data-theme="light"] #page-dre b{color:var(--fx-txt)}
-html[data-theme="light"] #page-dre .empty-state{color:var(--fx-dim)}
-html[data-theme="light"] #page-dre .fin-alerta{background:#fbf3e3;border-color:#ecd9b0;color:var(--fx-txt)}
-html[data-theme="light"] #page-dre .fin-neg{color:#b4423a!important}
-html[data-theme="light"] #page-dre .fcm-tab th{color:var(--fx-dim);border-color:var(--fx-borda)}html[data-theme="light"] #page-dre .fcm-tab td{border-color:var(--fx-borda)}
-html[data-theme="light"] #page-dre .fcm-st{border-color:var(--fx-borda);color:var(--fx-dim);background:#faf8f3}html[data-theme="light"] #page-dre .fcm-st.pago{background:#eef6ef;border-color:#cfe5d3;color:#2f6b3d}
-html[data-theme="light"] #page-dre details{border-color:var(--fx-borda)}
-.fcm-tab{width:100%;border-collapse:collapse;font-size:13px}.fcm-tab th{text-align:left;font-weight:600;color:var(--text-dim);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--border)}.fcm-tab td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}.fcm-tab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fcm-st{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--text-dim);white-space:nowrap}.fcm-st.pago{color:var(--text);border-color:var(--gold)}
-.fcm-pess{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 16px}.fcm-pess>div{border:1px solid var(--border);border-radius:10px;padding:12px 14px}.fcm-pess small{display:block;color:var(--text-dim);font-size:12px}.fcm-pess b{font-size:20px;font-weight:700}
-.fcm-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0}.fcm-form label{font-size:12px;color:var(--text-dim);display:flex;flex-direction:column;gap:4px}.fcm-form input,.fcm-form select{background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:inherit;min-width:120px}
 .cv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
 .cv-card{border:1px solid;border-radius:12px;padding:12px 14px;cursor:pointer}
 .cv-letra{font-family:Inter,sans-serif;font-size:22px;font-weight:600}.cv-num{font-weight:600;font-size:14px}.cv-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
@@ -2550,43 +2495,23 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
       </div>
       <div class="page" id="page-dre">
         <div class="page-head">
-          <div class="page-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg></div>
-          <div class="page-head-text"><h2 class="page-title">Financeiro LB <span class="com-lock-badge">Restrito</span></h2><p class="page-sub">Quanto entra, quanto sai e quanto sobra no mês — cuidado pelo Otto (IA).</p></div>
-          <div style="display:flex;gap:8px;margin-left:auto">
-            <input type="month" id="dreMesInput" style="max-width:160px">
-            <button class="btn btn-gold btn-sm" onclick="window.__dreAtualizar()">Atualizar</button>
+          <div class="page-head-text"><h2 class="page-title">Financeiro LB</h2><p class="page-sub" id="finSub">Só você e a Carol veem esta tela.</p></div>
+          <div class="tl-topo"><input type="month" id="dreMesInput" aria-label="Mês"><button type="button" class="btn btn-ghost btn-sm" onclick="window.finRender()">Atualizar</button></div>
+        </div>
+        <div class="tl-seg fn-abas" id="finAbas"><button type="button" data-fintab="resumo" class="active" aria-pressed="true">Resumo</button><button type="button" data-fintab="deve" aria-pressed="false">Cobranças <span id="finAbaDeveN"></span></button><button type="button" data-fintab="custos" aria-pressed="false">Custos</button><button type="button" data-fintab="comissoes" aria-pressed="false">Comissões</button><button type="button" data-fintab="contrato" aria-pressed="false">Contrato avulso</button></div>
+        <div class="fin-sec" data-finsec="resumo"><div id="finLB"></div></div>
+        <div class="fin-sec hidden" data-finsec="deve">
+          <div class="tl-quadro">
+            <div class="tl-barra"><div class="tl-abas" id="finFiltros"></div><input type="search" id="finBusca" placeholder="Buscar cliente" aria-label="Buscar cliente"><button type="button" class="btn btn-ghost btn-sm" onclick="window.__cobWaSimular()">Avisar pelo WhatsApp</button></div>
+            <div id="cobWaPlano"></div>
+            <div id="finLista"><p class="tl-vazio">Conferindo no Asaas…</p></div>
           </div>
         </div>
-        <div class="fin-abas" id="finAbas"><button type="button" data-fintab="resumo" class="on">Resumo do mês</button><button type="button" data-fintab="deve">Quem deve <span id="finAbaDeveN"></span></button><button type="button" data-fintab="custos">Custos</button><button type="button" data-fintab="comissoes">Comissões</button><button type="button" data-fintab="contrato">Contrato</button></div>
-        <div class="fin-sec" data-finsec="resumo"><div id="finLB"></div></div>
-        <div class="fin-sec hidden" data-finsec="deve"><div id="finConcWrap"></div><div id="finProx7"></div><div class="panel hidden" id="dashCobrancas" style="margin:18px 0 0"></div></div>
         <div class="fin-sec hidden" data-finsec="custos"><div id="finCustosWrap"></div></div>
-        <div class="fin-sec hidden" data-finsec="comissoes"><div id="finComWrap"><div class="empty-state" style="padding:16px">Carregando…</div></div></div>
-        <div class="fin-antigo hidden">
-        <div class="sgmv-summary">
-          <div class="summary-card metric-card glow-teal"><div class="sc-top"><div class="sc-icon green metric-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">Recebido (no Asaas)</div></div></div><div class="sc-value green metric-value" id="dreReceita">R$ 0</div></div>
-          <div class="summary-card metric-card glow-coral"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">Saídas por PIX (no Asaas)</div></div></div><div class="sc-value metric-value" id="dreDespesas">R$ 0</div></div>
-          <div class="summary-card metric-card glow-gold"><div class="sc-top"><div class="sc-icon gold metric-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">Resultado Líquido</div></div></div><div class="sc-value metric-value" id="dreResultado">R$ 0</div></div>
-          <div class="summary-card metric-card glow-purple"><div class="sc-top"><div class="sc-icon purple metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><div><div class="sc-label">MRR (Recorrência Ativa)</div></div></div><div class="sc-value metric-value" id="dreMrr">R$ 0</div><div class="sc-foot" id="dreMrrFoot">&nbsp;</div></div>
-        </div>
-        <div class="cm-secao" style="margin-top:20px">
-          <h3 style="margin-bottom:14px">Vencimentos — Próximas Cobranças Recorrentes</h3>
-          <div id="dreListaVencimentos"><div class="empty-state" style="padding:20px">Escolha o mês e clique em Atualizar.</div></div>
-        </div>
-        <div class="cm-secao" style="margin-top:20px">
-          <h3 style="margin-bottom:14px">Receita por Cliente</h3>
-          <div id="dreListaClientes"><div class="empty-state" style="padding:20px">Escolha o mês e clique em Atualizar.</div></div>
-        </div>
-        <div class="cm-secao" style="margin-top:20px">
-          <h3 style="margin-bottom:14px">Despesas por Colaboradora</h3>
-          <div id="dreListaColaboradoras"><div class="empty-state" style="padding:20px">Escolha o mês e clique em Atualizar.</div></div>
-        </div>
-      
-        </div>
+        <div class="fin-sec hidden" data-finsec="comissoes"><div id="finComWrap"></div></div>
         <div class="fin-sec hidden" data-finsec="contrato">
-        <div class="cm-secao">
-          <div id="contratoAvulsoBox">
-          <h3 style="margin-bottom:14px">Gerar Contrato (PDF)</h3>
+          <div class="tl-quadro fn-form" id="contratoAvulsoBox">
+          <h3>Contrato avulso em PDF</h3>
           <div class="field"><label>Nome do cliente/empresa</label><input type="text" id="caNome" placeholder="Nome completo ou razão social"></div>
           <div class="field"><label>CNPJ/CPF</label><input type="text" id="caCnpjCpf" placeholder="00.000.000/0000-00"></div>
           <div style="display:flex;gap:10px">
@@ -2608,10 +2533,9 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
             <label class="cm-switch" style="flex:2;margin-bottom:14px"><input type="checkbox" id="caUpseller"><span class="cm-switch-trilho"></span> UpSeller absorvido pela LB</label>
             <div class="field" style="flex:1"><label>Valor UpSeller (R$/mês)</label><input type="text" inputmode="decimal" id="caUpsellerValor" value="150,00"></div>
           </div>
-          <button type="button" class="btn btn-gold" id="gerarContratoAvulsoBtn" style="margin-top:10px">Gerar Contrato (.pdf)</button>
+          <button type="button" class="btn btn-gold" id="gerarContratoAvulsoBtn" style="margin-top:10px">Gerar contrato</button>
+          </div>
         </div>
-        </div>
-      </div>
       </div>
 
       <div class="page mk2" id="page-marketing">
@@ -4001,7 +3925,7 @@ function avatarInicial(nm){const p=nm.trim().split(/\s+/);return((p[0]?.[0]||'')
 let __rAllUlt=0,__rAllTimer=null;
 function renderAllAgendado(){const agora=Date.now();if(!__rAllUlt){__rAllUlt=agora;renderAll();return;}if(__rAllTimer)return;
   const falta=Math.max(0,30000-(agora-__rAllUlt));__rAllTimer=setTimeout(function rodar(){if(document.hidden){__rAllTimer=setTimeout(rodar,5000);return;}__rAllTimer=null;__rAllUlt=Date.now();try{renderAll();}catch(e){console.warn('[renderAll]',e);}},falta);}
-function renderAll(){document.getElementById('cmCardCriarProdutos')?.classList.toggle('hidden',!podeProdutos());if(isLincoln())renderDashCobrancas();renderSummary();renderTable();renderDashCharts();notifRecalcular();sgmvRenderizar();mlApiRenderizar();ttRenderizar();ttGmvRenderizar();try{cmRenderShein();}catch(e){}mlOfRenderizar();guRenderizar();cmRenderTudo();adsRenderizar();relPreencherClientes();}
+function renderAll(){document.getElementById('cmCardCriarProdutos')?.classList.toggle('hidden',!podeProdutos());renderSummary();renderTable();renderDashCharts();notifRecalcular();sgmvRenderizar();mlApiRenderizar();ttRenderizar();ttGmvRenderizar();try{cmRenderShein();}catch(e){}mlOfRenderizar();guRenderizar();cmRenderTudo();adsRenderizar();relPreencherClientes();}
 let foraDoc=null,foraUnsub=null;
 function foraIniciar(){if(foraUnsub||!isLincoln())return;foraUnsub=onSnapshot(doc(db,'financeiroLB','foraDoSistema'),d=>{foraDoc=d.exists()?d.data():{};renderSummary();renderDashCharts();},e=>console.warn('[fora do sistema]',e.code));}
 function foraTotal(){return Object.values(foraDoc?.anos||{}).reduce((a,v)=>a+(Number(v)||0),0);}
@@ -5435,180 +5359,158 @@ function dreSetupAcesso(){
   const input=document.getElementById('dreMesInput');
   if(input&&!input.value){const hoje=new Date();input.value=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;}
 }
-window.__dreAtualizar=async()=>{
-  const mes=document.getElementById('dreMesInput').value;
-  if(!mes){showToast('Escolhe o mês primeiro.');return;}
-  const [ano,mesNum]=mes.split('-');
-  const dataInicio=`${ano}-${mesNum}-01`;
-  const ultimoDia=new Date(Number(ano),Number(mesNum),0).getDate();
-  const dataFim=`${ano}-${mesNum}-${ultimoDia}`;
-
-  document.getElementById('dreListaClientes').innerHTML='<div class="empty-state" style="padding:20px">Buscando...</div>';
-  document.getElementById('dreListaColaboradoras').innerHTML='<div class="empty-state" style="padding:20px">Buscando...</div>';
-
-  try{
-    const hAsaas=await authHeaders(); // financeiro exige o login do Lincoln (backend)
-    const [respCobrancas,respTransfer,respClientes,respAssinaturas]=await Promise.all([
-      fetch(`${ASAAS_API}?acao=listar_cobrancas&data_inicio=${dataInicio}&data_fim=${dataFim}`,{headers:hAsaas}).then(r=>r.json()),
-      fetch(`${ASAAS_API}?acao=listar_transferencias&data_inicio=${dataInicio}&data_fim=${dataFim}`,{headers:hAsaas}).then(r=>r.json()),
-      fetch(`${ASAAS_API}?acao=listar_clientes_asaas`,{headers:hAsaas}).then(r=>r.json()),
-      fetch(`${ASAAS_API}?acao=listar_assinaturas`,{headers:hAsaas}).then(r=>r.json())
-    ]);
-
-    if(!respCobrancas.ok){showToast('Erro ao buscar cobranças: '+(respCobrancas.erro||'desconhecido'));return;}
-    if(!respTransfer.ok){showToast('Erro ao buscar transferências: '+(respTransfer.erro||'desconhecido'));return;}
-
-    const mapaNomesClientes={};
-    (respClientes.clientes||[]).forEach(c=>{mapaNomesClientes[c.id]=c.nome;});
-
-    // MRR e vencimentos — só calcula se a busca de assinaturas deu certo (não trava o resto do DRE se falhar)
-    if(respAssinaturas.ok){
-      const assinaturasAtivas=respAssinaturas.assinaturas||[];
-      const mrrTotal=assinaturasAtivas.reduce((s,a)=>s+(Number(a.value)||0),0);
-      animateTo(document.getElementById('dreMrr'),mrrTotal,v=>fmtR(v));
-      document.getElementById('dreMrrFoot').textContent=`${assinaturasAtivas.length} assinatura(s) ativa(s)`;
-
-      const hoje=new Date();
-      const vencimentosOrdenados=assinaturasAtivas
-        .filter(a=>a.nextDueDate)
-        .sort((a,b)=>new Date(a.nextDueDate)-new Date(b.nextDueDate));
-      document.getElementById('dreListaVencimentos').innerHTML=vencimentosOrdenados.length
-        ?vencimentosOrdenados.map(a=>{
-          const nomeCliente=mapaNomesClientes[a.customer]||'Sem nome';
-          const dias=Math.ceil((new Date(a.nextDueDate)-hoje)/(1000*60*60*24));
-          const corDias=dias<0?'var(--red)':dias<=5?'var(--amber)':'var(--text-dim)';
-          const txtDias=dias<0?`Venceu há ${Math.abs(dias)}d`:dias===0?'Vence hoje':`Vence em ${dias}d`;
-          return `<div class="cm-item"><span class="nome">${esc(nomeCliente)}</span><span style="color:${corDias};font-size:12px;margin-right:12px">${txtDias} (${fmtDate(a.nextDueDate)})</span><b>${fmtR(a.value)}</b></div>`;
-        }).join('')
-        :'<div class="empty-state" style="padding:20px">Nenhuma assinatura ativa encontrada.</div>';
-    }else{
-      document.getElementById('dreMrrFoot').textContent='Não foi possível buscar (erro: '+(respAssinaturas.erro||'desconhecido')+')';
-      document.getElementById('dreListaVencimentos').innerHTML='<div class="empty-state" style="padding:20px">Erro ao buscar assinaturas.</div>';
-    }
-
-    // Só conta cobrança realmente recebida (não conta pendente/vencida como receita ainda)
-    const cobrancasRecebidas=(respCobrancas.cobrancas||[]).filter(c=>c.status==='RECEIVED'||c.status==='CONFIRMED'||c.status==='RECEIVED_IN_CASH');
-    const receitaTotal=cobrancasRecebidas.reduce((s,c)=>s+(Number(c.value)||0),0);
-
-    const transferenciasFeitas=(respTransfer.transferencias||[]).filter(t=>t.status==='DONE');
-    const despesaTotal=transferenciasFeitas.reduce((s,t)=>s+(Number(t.value)||0),0);
-
-    animateTo(document.getElementById('dreReceita'),receitaTotal,v=>fmtR(v));
-    animateTo(document.getElementById('dreDespesas'),despesaTotal,v=>fmtR(v));
-    animateTo(document.getElementById('dreResultado'),receitaTotal-despesaTotal,v=>fmtR(v));
-
-    // Agrupa receita por cliente (nome vem direto do cadastro do cliente no Asaas)
-    const porCliente={};
-    cobrancasRecebidas.forEach(c=>{const nome=mapaNomesClientes[c.customer]||c.customerName||c.customer||'Sem nome';porCliente[nome]=(porCliente[nome]||0)+(Number(c.value)||0);});
-    const listaClientes=Object.entries(porCliente).sort((a,b)=>b[1]-a[1]);
-    document.getElementById('dreListaClientes').innerHTML=listaClientes.length
-      ?listaClientes.map(([nome,valor])=>`<div class="cm-item"><span class="nome">${esc(nome)}</span><b style="color:var(--green)">${fmtR(valor)}</b></div>`).join('')
-      :'<div class="empty-state" style="padding:20px">Nenhuma cobrança recebida nesse mês.</div>';
-
-    // Agrupa despesa por colaboradora (usando a descrição da transferência, que já inclui o nome)
-    const porColab={};
-    transferenciasFeitas.forEach(t=>{const desc=t.description||'Sem descrição';porColab[desc]=(porColab[desc]||0)+(Number(t.value)||0);});
-    const listaColab=Object.entries(porColab).sort((a,b)=>b[1]-a[1]);
-    document.getElementById('dreListaColaboradoras').innerHTML=listaColab.length
-      ?listaColab.map(([desc,valor])=>`<div class="cm-item"><span class="nome">${esc(desc)}</span><b style="color:var(--red)">-${fmtR(valor)}</b></div>`).join('')
-      :'<div class="empty-state" style="padding:20px">Nenhuma transferência feita nesse mês.</div>';
-
-  }catch(e){showToast('Erro de conexão ao buscar o DRE.');console.error(e);}
-};
-
-// ---------- Financeiro LB (Otto) — lb-shopee-gmv/api/agentes?acao=financeiro_lb (12/10/2026) ----------
-let finCustos=[];
-function finLucroHtml(r){
-  const L=r.lucro,c=r.lucroCfg||{};
-  const campo=(id,rot,val,dica)=>`<label style="flex:1;min-width:170px;font-size:12px;color:var(--text-dim)">${rot}<input id="${id}" value="${val==null?'':lbFmtValorBR(val)}" inputmode="decimal" placeholder="${dica||''}" style="display:block;width:100%;margin-top:4px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:inherit"></label>`;
-  const corV=v=>v>=0?'var(--text)':'#d46b6b';
-  return `<div class="cm-secao"><h3 style="margin-bottom:6px">Lucro real do mês</h3><p style="font-size:12px;color:var(--text-dim);margin:0 0 10px">Parte do dinheiro que entrou de verdade, não da mensalidade cadastrada. Sem valor digitado, usa o recebido no Asaas.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px">${campo('finRecebido','Entrou no mês (todas as contas)',c.recebidoInformado,'usa o Asaas')}${campo('finComissoes','Comissões do mês',c.comissoes)}${campo('finRetirada','Sua retirada por mês',c.retirada)}<button class="btn btn-gold btn-sm" onclick="window.__finLucroSalvar()">Salvar</button></div>
-    ${L?`<div class="fin-fluxo"><div><small>Entrou</small><b>${fmtR(L.recebido)}</b><small>${c.recebidoInformado!=null?'informado':'recebido no Asaas'}</small></div><div style="border-color:#ef444466"><small>Gastos</small><b style="color:#ef4444">${fmtR(L.custos+L.comissoes)}</b><small>custos ${fmtR(L.custos)} · comissões ${fmtR(L.comissoes)}</small></div><div><small>Lucro líquido</small><b style="color:${corV(L.liquido)}">${fmtR(L.liquido)}</b><small>${L.margem!=null?`margem ${String(L.margem).replace('.',',')}%`:''}</small></div><div style="border-color:${corV(L.livre)}66"><small>Lucro livre</small><b style="color:${corV(L.livre)}">${fmtR(L.livre)}</b><small>depois da retirada ${fmtR(L.retirada)} e da reserva ${fmtR(L.reserva)} (${L.reservaPct}%)</small></div></div>`:'<div class="empty-state" style="padding:12px">Informe quanto entrou no mês.</div>'}</div>`;
-}
-window.__finLucroSalvar=async()=>{
-  const v=id=>document.getElementById(id)?.value.trim()||'';
-  const rec=v('finRecebido');
-  try{const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'lucro_salvar',mes:document.getElementById('dreMesInput')?.value,recebido:rec===''?'':lbValorBR(rec),comissoes:lbValorBR(v('finComissoes')),retirada:lbValorBR(v('finRetirada'))})})).json();if(!r.ok)throw new Error(r.erro);showToast('Lucro do mês salvo.');finRender();}
-  catch(e){showToast('Erro ao salvar: '+e.message);}
-};
+// ---------- Financeiro LB (Otto) — lb-shopee-gmv/api/agentes?acao=financeiro_lb e conciliacao (12/10/2026; tela refeita em 26/12/2026) ----------
+let finCustos=[],finConc=null,finConcErro='',finFiltro='atrasados',finPedido=0,finSujo=false;
+async function finApi(corpo){const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify(corpo)})).json();if(!r.ok)throw new Error(r.erro||'erro no servidor');return r;}
+const finMes=()=>{const i=document.getElementById('dreMesInput');if(i&&!i.value)i.value=new Date(Date.now()-3*3600000).toISOString().slice(0,7);return i?.value;};
+const finMesNome=(m,o={month:'long',year:'numeric'})=>{const [a,b]=m.split('-');return new Date(+a,+b-1,1).toLocaleDateString('pt-BR',o);};
+const finD=v=>v?String(v).slice(0,10).split('-').reverse().slice(0,2).join('/'):'';
+const finPct=v=>String(v).replace('.',',')+'%';
 async function finRender(){
   const el=document.getElementById('finLB');if(!el)return;
-  const mesIn=document.getElementById('dreMesInput');if(mesIn&&!mesIn.value)mesIn.value=new Date(Date.now()-3*3600000).toISOString().slice(0,7);
-  el.innerHTML='<div class="empty-state" style="padding:16px">O Otto está fazendo as contas…</div>';
+  if(finSujo&&!await lbConfirmar('Os custos têm mudança sem salvar\nSe continuar, ela se perde.',{okTxt:'Continuar'}))return;
+  finSujo=false;
+  const mes=finMes(),n=++finPedido;
+  el.innerHTML='<p class="tl-quadro tl-vazio">Fazendo as contas do mês…</p>';document.getElementById('finCustosWrap').innerHTML='<p class="tl-quadro tl-vazio">Carregando…</p>';
+  finConciliar();
   try{
-    const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'financeiro_lb',mes:mesIn?.value})})).json();
-    if(!r.ok)throw new Error(r.erro);
-    window.__finUltimo=r;
-    finCustos=r.custos.itens.filter(i=>!i.automatico).map(i=>({...i}));
-    const cor=r.resultado>=0?'var(--text)':'#d46b6b';
-    const card=(rot,val,sub,c)=>`<div class="cv-card" style="border-color:${c||'var(--border)'}"><div class="cv-sub">${rot}</div><div class="cv-letra" style="font-size:24px;color:${c||'inherit'}">${val}</div><div class="cv-sub">${sub||''}</div></div>`;
-    const prev=r.receitaPrevista||0,rec=r.recebidoAsaas||0,pct=prev?Math.min(100,Math.round(rec/prev*100)):0;
-    el.innerHTML=`<div id="finAlerta"></div>
-      <div class="fin-fluxo"><div><small>Previsto no mês</small><b>${fmtR(prev)}</b><small>${r.clientesPagantes} clientes pagantes · ticket ${fmtR(r.ticketMedio)}</small></div>
-        <div style="border-color:#10b98166"><small>Já recebido (Asaas)</small><b style="color:#10b981">${r.recebidoAsaas!=null?fmtR(rec):'—'}</b><div class="fin-barra"><i style="width:${pct}%"></i></div><small>${pct}% do previsto</small></div>
-        <div><small>Falta receber no mês</small><b>${fmtR(Math.max(0,prev-rec))}</b><small>inclui quem paga por fora do Asaas</small></div>
-        <div style="border-color:#ef444466"><small>Em atraso</small><b id="finAtrasado" style="color:#ef4444">…</b><small id="finAtrasadoSub">conferindo no Asaas</small></div></div>
-      <div class="cv-cards">${card('Sai (custos do mês)',fmtR(r.custos.total),`fixos ${fmtR(r.custos.fixos)} · tráfego ${fmtR(r.custos.trafego)} · UpSeller ${fmtR(r.custos.upseller)} · taxas Asaas ${fmtR(r.custos.taxasAsaas)} — <a href="#" onclick="event.preventDefault();window.__finAba('custos')" style="color:var(--gold)">ver custos</a>`,'#ef4444')}${card('Sobra (previsto − custos)',fmtR(r.resultado),r.margem!=null?`margem ${String(r.margem).replace('.',',')}%`:'',cor)}${card('Ponto de equilíbrio',`${r.pontoDeEquilibrio??'—'} clientes`,`pra pagar os custos (custo por cliente ${fmtR(r.custoPorCliente)})`)}</div>
-      <p style="font-size:12px;color:var(--text-dim);margin:-4px 0 12px">Previsto = mensalidade cadastrada de cada cliente ativo${r.clientesGratuitos?` (${r.clientesGratuitos} gratuitos fora)`:''}. Recebido = o que já caiu no Asaas neste mês.${r.trafegoErro?' (Tráfego: '+esc(r.trafegoErro)+')':''}</p>${finLucroHtml(r)}`;
-    document.getElementById('finCustosWrap').innerHTML=`<div class="cv-cards" style="display:none">${card('Entra (mensalidades)',fmtR(r.receitaPrevista),`${r.clientesPagantes} clientes pagantes · ticket ${fmtR(r.ticketMedio)}${r.clientesGratuitos?` · ${r.clientesGratuitos} gratuitos`:''}${r.recebidoAsaas!=null?`<br><b>recebido no Asaas no mês: ${fmtR(r.recebidoAsaas)}</b>`:''}`,'#10b981')}${card('Sai (custos do mês)',fmtR(r.custos.total),`fixos ${fmtR(r.custos.fixos)} · tráfego ${fmtR(r.custos.trafego)} · UpSeller ${fmtR(r.custos.upseller)} · taxas Asaas ${fmtR(r.custos.taxasAsaas)}`,'#ef4444')}${card('Sobra',fmtR(r.resultado),r.margem!=null?`margem ${String(r.margem).replace('.',',')}%`:'',cor)}${card('Ponto de equilíbrio',`${r.pontoDeEquilibrio??'—'} clientes`,`pra pagar os custos (custo por cliente ${fmtR(r.custoPorCliente)})`)}</div>
-      <p style="font-size:12px;color:var(--text-dim);margin:-4px 0 12px">Entra = mensalidade cadastrada de cada cliente ativo (o recebido de verdade está no Asaas, abaixo). Tráfego do Meta e UpSeller entram sozinhos.${r.trafegoErro?' (Tráfego: '+esc(r.trafegoErro)+')':''}</p>
-      <div class="cm-secao"><h3 style="margin-bottom:10px">Custos do mês</h3><div id="finCustosLista"></div>
-        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="window.__finAdd()">+ Adicionar custo</button><button class="btn btn-gold btn-sm" onclick="window.__finSalvar()">Salvar custos</button></div>
-        ${r.custos.itens.filter(i=>i.automatico).map(i=>`<div class="cm-item" style="opacity:.85"><span class="nome">${esc(i.nome)} <span style="font-size:11px;color:var(--text-dim)">(automático)</span></span><b style="color:var(--red)">-${fmtR(i.valor)}</b></div>`).join('')}${r.taxasAsaasPorTipo&&Object.keys(r.taxasAsaasPorTipo).length?`<div style="font-size:12px;color:var(--text-dim);margin-top:4px">Taxas do Asaas: ${Object.entries(r.taxasAsaasPorTipo).map(([k,v])=>`${esc(k)} ${fmtR(v)}`).join(' · ')}</div>`:''}${r.asaasErro?`<div style="font-size:12px;color:#e0a352">Asaas: ${esc(r.asaasErro)}</div>`:''}</div>`;
-    finDesenharCustos();
-    document.getElementById('finConcWrap').innerHTML=('<div class="cm-secao"><h3 style="margin-bottom:6px">Quem pagou e quem deve — conciliação do Otto</h3><p style="font-size:12px;color:var(--text-dim);margin:0 0 10px">Mensalidade cadastrada × cobranças no Asaas (últimos 90 dias). Só você e a Carol veem isso.</p><div id="finConc"><div class="empty-state" style="padding:14px">Conferindo no Asaas…</div></div></div>');
-    finConciliar();
-  }catch(e){el.innerHTML=`<div class="empty-state" style="padding:16px">Não consegui calcular: ${esc(e.message)}</div>`;}
+    const r=await finApi({acao:'financeiro_lb',mes});if(n!==finPedido)return;
+    window.__finUltimo=r;finCustos=r.custos.itens.filter(i=>!i.automatico).map(i=>({...i}));
+    finDesenharResumo(r);finDesenharCustos();
+  }catch(e){if(n===finPedido)el.innerHTML=`<p class="tl-quadro tl-vazio">Não consegui calcular: ${esc(e.message)}</p>`;}
 }
+window.finRender=finRender;
+function finDesenharResumo(r){
+  const el=document.getElementById('finLB'),mes=r.mes||finMes(),nome=finMesNome(mes,{month:'long'});
+  const prev=r.receitaPrevista||0,rec=r.recebidoAsaas||0,pct=prev?Math.round(rec/prev*100):0,L=r.lucro,c=r.lucroCfg||{};
+  const ms=Object.entries(r.recebidoMeses||{}).sort(),max=Math.max(1,...ms.map(x=>x[1]));
+  const bar=ms.length>1?`<div class="fn-bars" role="img" aria-label="Recebido por mês: ${ms.map(([m,v])=>finMesNome(m,{month:'long'})+' '+fmtR(v)).join(', ')}">${ms.map(([m,v])=>`<div class="${m===mes?'on':''}" title="${finMesNome(m)}: ${fmtR(v)}"><span>${(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil</span><i style="height:${Math.max(2,Math.round(v/max*96))}px"></i><small>${finMesNome(m,{month:'short'}).replace('.','')}</small></div>`).join('')}</div>`:'';
+  const li=(rot,v,sub,cl)=>`<div class="fn-li ${cl||''}"><span>${rot}${sub?`<small>${sub}</small>`:''}</span><b class="${v<0&&/tot/.test(cl||'')?'neg':''}">${v<0?'−':''}${fmtR(Math.abs(v))}</b></div>`;
+  const campo=(id,rot,val,ph)=>`<label>${rot}<input id="${id}" inputmode="decimal" value="${val==null||(!val&&id!=='finRetirada')?'':lbFmtValorBR(val)}" placeholder="${ph}"></label>`;
+  el.innerHTML=`<div class="fn-duas">
+    <section class="tl-quadro fn-p"><h3>Recebido em ${nome}</h3><div class="fn-gr">${r.recebidoAsaas!=null?fmtR(rec):'—'}</div>
+      ${prev&&r.recebidoAsaas!=null?`<div class="fn-prog"><i style="width:${Math.min(100,pct)}%"></i></div><p>${pct}% dos ${fmtR(prev)} previstos em mensalidades</p>`:''}${bar}</section>
+    <section class="tl-quadro fn-p"><h3>Lucro de ${nome}</h3>${L?`<div class="fn-gr ${L.liquido<0?'neg':''}">${L.liquido<0?'−':''}${fmtR(Math.abs(L.liquido))}</div><p>${L.margem!=null?`Margem de ${finPct(L.margem)} sobre o que entrou`:''}</p>
+      <div class="fn-conta">${li('Entrou',L.recebido,c.recebidoInformado!=null?'valor informado por você':'recebido no Asaas')}${li('Custos',-L.custos)}${li('Comissões',-L.comissoes,L.comissoes?'':'nenhuma informada')}${li('Lucro líquido',L.liquido,'','tot')}${li('Sua retirada',-L.retirada)}${li('Reserva',-L.reserva,`${L.reservaPct}% do que entrou`)}${li('Sobra livre',L.livre,'','tot')}</div>`:'<p>Informe quanto entrou no mês.</p>'}
+      <details class="fn-ed"><summary>Ajustar valores</summary><div class="fn-campos">${campo('finRecebido','Entrou no mês, todas as contas',c.recebidoInformado,'usa o Asaas')}${campo('finComissoes','Comissões do mês',c.comissoes,'0,00')}${campo('finRetirada','Sua retirada por mês',c.retirada,'0,00')}<button type="button" class="btn btn-gold btn-sm" onclick="window.__finLucroSalvar()">Salvar</button></div></details></section>
+    </div>
+    <div class="tl-quadro fn-faixa"><div><small>Previsto em mensalidades</small><b>${fmtR(prev)}</b><small>${r.clientesPagantes} clientes, média de ${fmtR(r.ticketMedio)}</small></div><div><small>Falta para o previsto</small><b>${r.recebidoAsaas!=null?fmtR(Math.max(0,prev-rec)):'—'}</b><small>previsto menos recebido</small></div><div><small>Em atraso hoje</small><b id="finAtrasado">…</b><small id="finAtrasadoSub">conferindo no Asaas</small></div><div><small>Para pagar os custos</small><b>${r.pontoDeEquilibrio??'—'} clientes</b><small>custo de ${fmtR(r.custoPorCliente)} por cliente</small></div></div>
+    <div class="tl-quadro" id="finAlerta"></div>
+    ${r.saidasPix?`<p class="fn-nota">Saíram ${fmtR(r.saidasPix.total)} da conta do Asaas em ${nome}, em ${r.saidasPix.n} PIX. Isso não entra no lucro acima, que usa os custos cadastrados.</p>`:''}${r.asaasErro||r.trafegoErro?`<p class="fn-nota">Faltou ler: ${esc([r.asaasErro&&'Asaas ('+r.asaasErro+')',r.trafegoErro&&'tráfego ('+r.trafegoErro+')'].filter(Boolean).join(', '))}.</p>`:''}`;
+  finAvisos();
+}
+window.__finLucroSalvar=async()=>{
+  const v=id=>document.getElementById(id)?.value.trim()||'',rec=v('finRecebido'),n=[rec?lbValorBR(rec):0,lbValorBR(v('finComissoes')),lbValorBR(v('finRetirada'))];
+  if(n.some(x=>!Number.isFinite(x))){showToast('Confira os valores: use o formato 1.500,00.');return;}
+  try{await finApi({acao:'lucro_salvar',mes:finMes(),recebido:rec===''?'':n[0],comissoes:n[1],retirada:n[2]});showToast('Valores do mês salvos.');finRender();}
+  catch(e){showToast('Erro ao salvar: '+e.message);}
+};
+/* ---- cobranças ---- */
 async function finConciliar(){
-  const el=document.getElementById('finConc');if(!el)return;
+  finConc=null;finConcErro='';finDesenharLista();
+  try{finConc=await finApi({acao:'conciliacao'});}catch(e){finConcErro=e.message;}
+  finDesenharLista();finAvisos();
+}
+function finGrupos(){
+  const r=finConc,soma=(iso,n)=>new Date(Date.parse(iso+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+  const lim=soma(r.hoje,7),todos=[...r.atrasados,...r.emDia,...r.semPagamento];
+  const vence=[...r.emDia,...r.semPagamento,...(r.fichaErrada||[])].filter(x=>x.proxima?.vencimento>=r.hoje&&x.proxima.vencimento<=lim).sort((a,b)=>a.proxima.vencimento.localeCompare(b.proxima.vencimento));
+  const conferir=[...todos.filter(x=>x.ligar).map(x=>({...x,k:'ligar'})),...(r.fichaErrada||[]).map(x=>({...x,k:'ficha'})),...r.saiuMasCobra.map(x=>({...x,k:'saiu'})),...r.foraDoAsaas.map(x=>({...x,k:'fora'}))];
+  return [['atrasados','Atrasados',r.atrasados],['vence','Vence em 7 dias',vence],['sem','Sem pagamento',r.semPagamento],['pix','PIX sem dono',r.pixSemDono||[]],['conferir','Conferir cadastro',conferir],['emdia','Em dia',r.emDia]];
+}
+// PIX de mesmo valor só vira pista se chegou perto do vencimento (até 10 dias antes) ou depois; mais antigo costuma ser do mês anterior
+function finPista(x){const v=Date.parse(finConc.hoje)-(x.diasAtraso+10)*86400000;return (finConc.pixSemDono||[]).find(p=>p.talvez.includes(x.nome)&&p.valor===x.valorAtrasado&&Date.parse(p.data)>=v);}
+function finLinha(k,x){
+  const l=(t,s,v,vs,ac,neg)=>`<div class="tl-i fn-i"><div class="tl-m"><b>${esc(t)}</b><small>${s}</small></div>${ac||''}<div class="tl-pz fn-v ${neg?'neg':''}">${v!=null?fmtR(v):''}${vs?`<small>${vs}</small>`:''}</div></div>`;
+  const bt=(rot,acao)=>`<button type="button" class="btn btn-ghost btn-sm" onclick="${acao}">${rot}</button>`;
+  const link=u=>u?`<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener">Boleto</a>`:'';
+  if(k==='atrasados'){const p=finPista(x);return l(x.nome,`${x.diasAtraso} ${x.diasAtraso===1?'dia':'dias'} de atraso${x.parcelas>1?`, ${x.parcelas} parcelas`:''}. ${x.ultimoPagamento?`Último pagamento em ${finD(x.ultimoPagamento.data)}`:'Nenhum pagamento em 90 dias'}${p?`<em class="fn-pista">Chegou um PIX de ${fmtR(p.valor)} de ${esc(p.pagador)} em ${finD(p.data)}. Confira antes de cobrar.</em>`:''}`,x.valorAtrasado,'',link(x.link)+bt('Tarefa pra Carol',`window.__finTarefa('${x.clienteId}',this)`),true);}
+  if(k==='vence')return l(x.nome,x.proxima.vencimento===finConc.hoje?'Vence hoje':`Vence em ${finD(x.proxima.vencimento)}`,x.proxima.valor,'',link(x.proxima.link));
+  if(k==='sem')return l(x.nome,x.motivo==='nenhum pagamento recebido ainda'?`Ainda não pagou nenhuma${x.proxima?`. Vence em ${finD(x.proxima.vencimento)}`:''}`:'Nenhuma cobrança no Asaas em 90 dias',x.proxima?.valor||x.mensalidade,'',link(x.proxima?.link));
+  if(k==='emdia')return l(x.nome,`Pagou em ${finD(x.ultimoPagamento?.data)}${x.proxima?`. Próxima em ${finD(x.proxima.vencimento)}`:''}`,x.ultimoPagamento?.valor??x.mensalidade);
+  if(k==='pix')return l(x.pagador,`Recebido em ${finD(x.data)}. ${x.talvez.length?`Mesmo valor de ${esc(x.talvez.join(' e '))}, que ${x.talvez.length>1?'estão':'está'} em atraso`:'Nenhum atrasado com esse valor'}`,x.valor);
+  if(x.k==='ligar')return l(x.nome,`A cobrança existe no Asaas${x.ligar.nomeAsaas?` como ${esc(x.ligar.nomeAsaas)}`:''}, mas a ficha não está ligada a ela (achei ${({referencia:'pela assinatura',documento:'pelo CPF/CNPJ',nome:'só pelo nome'})[x.ligar.por]})`,x.mensalidade,'',bt('Ligar à ficha',`window.__finLigar('${x.clienteId}','${esc(x.ligar.asaasId)}')`));
+  if(x.k==='ficha')return l(x.nome,x.motivo==='gratuito'?'A ficha diz gratuito, mas ele é cobrado no Asaas':'A ficha está sem mensalidade, mas ele é cobrado no Asaas',x.valorAtrasado||x.proxima?.valor,'',bt('Abrir ficha',`window.__finFicha('${x.clienteId}')`));
+  if(x.k==='saiu')return l(x.nome,`${x.noSistema==='inativo'?'Está desativado no sistema':'Não tem ficha no sistema'}, mas ainda tem cobrança${x.proxima?` em ${finD(x.proxima.vencimento)}`:''}`,x.valorAtrasado||x.proxima?.valor);
+  return l(x.nome,'Tem mensalidade na ficha e nenhuma cobrança no Asaas',x.mensalidade,'',bt('Criar no Asaas',`window.__asaasCriar('${x.clienteId}')`));
+}
+function finDesenharLista(){
+  const el=document.getElementById('finLista'),fb=document.getElementById('finFiltros'),bd=document.getElementById('finAbaDeveN');if(!el||!fb)return;
+  if(!finConc){fb.innerHTML='';if(bd)bd.textContent='';el.innerHTML=`<p class="tl-vazio">${finConcErro?'Não consegui conferir: '+esc(finConcErro):'Conferindo no Asaas…'}</p>`;return;}
+  const g=finGrupos(),at=g.find(x=>x[0]===finFiltro)||g[0],q=fcmNorm(document.getElementById('finBusca')?.value);
+  if(bd)bd.textContent=finConc.atrasados.length||'';
+  fb.innerHTML=g.map(([k,r,l])=>`<button type="button" class="${k===at[0]?'on':''}" aria-pressed="${k===at[0]}" data-finf="${k}">${r} <span>${l.length}</span></button>`).join('');
+  const nome=x=>fcmNorm((x.nome||x.pagador)+' '+(x.ligar?.nomeAsaas||''));
+  // buscando: procura em todos os grupos
+  const vis=q?g.map(x=>[x[0],x[1],x[2].filter(y=>nome(y).includes(q))]).filter(x=>x[2].length):[at];
+  const total=at[2].reduce((t,x)=>t+(x.valorAtrasado||x.proxima?.valor||x.valor||x.mensalidade||0),0);
+  el.innerHTML=(q?vis.map(([k,r,l])=>`<div class="tl-g"><h3>${r} <span>${l.length}</span></h3>${l.map(x=>finLinha(k,x)).join('')}</div>`).join('')||'<p class="tl-vazio">Nenhum cliente com esse nome.</p>'
+    :at[2].length?`${at[0]==='pix'?'<p class="fn-dica">PIX que caíram direto na conta e não batem com nenhum cliente. Veja se algum é de quem aparece em atraso.</p>':''}${at[2].map(x=>finLinha(at[0],x)).join('')}${/atrasados|vence|pix/.test(at[0])?`<div class="fn-tot"><span>Total</span><b>${fmtR(total)}</b></div>`:''}`:`<p class="tl-vazio">${({atrasados:'Ninguém em atraso.',vence:'Nada vence nos próximos 7 dias.',pix:'Todo PIX recebido tem dono.',conferir:'Cadastro e Asaas batem.'})[at[0]]||'Ninguém aqui.'}</p>`);
+}
+function finAvisos(){
+  const a=document.getElementById('finAtrasado'),al=document.getElementById('finAlerta');if(!a||!al)return;
+  const s=document.getElementById('finAtrasadoSub');
+  if(!finConc){if(finConcErro){a.textContent='—';s.textContent='não consegui ler o Asaas';}al.classList.add('hidden');return;}
+  const t=finConc.totais;a.textContent=fmtR(t.valorAtrasado);a.classList.toggle('neg',t.valorAtrasado>0);s.textContent=`${t.atrasados} ${t.atrasados===1?'cliente':'clientes'} com boleto vencido`;
+  const g=Object.fromEntries(finGrupos().map(x=>[x[0],x[2]])),pistas=finConc.atrasados.filter(finPista).length,v=g.vence.reduce((q,x)=>q+(x.proxima.valor||0),0);
+  const L=[g.atrasados.length&&['atrasados',`${g.atrasados.length} em atraso`,pistas?`${pistas} ${pistas===1?'pode':'podem'} já ter pago por PIX direto`:'',t.valorAtrasado],g.vence.length&&['vence',`${g.vence.length} vencem em 7 dias`,'',v],g.pix.length&&['pix',`${g.pix.length} PIX sem dono`,'chegaram na conta sem ligação com um cliente',g.pix.reduce((q,x)=>q+x.valor,0)],g.conferir.length&&['conferir',`${g.conferir.length} cadastros para conferir`,'a ficha e o Asaas não batem',null]].filter(Boolean);
+  al.classList.toggle('hidden',!L.length);
+  al.innerHTML=L.map(([k,b,sub,val])=>`<button type="button" class="fn-av" onclick="window.__finVer('${k}')"><span><b>${b}</b>${sub?`<small>${sub}</small>`:''}</span>${val!=null?`<em>${fmtR(val)}</em>`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+}
+window.__finVer=k=>{finFiltro=k;const b=document.getElementById('finBusca');if(b)b.value='';window.__finAba('deve');finDesenharLista();};
+document.getElementById('finFiltros')?.addEventListener('click',e=>{const b=e.target.closest('[data-finf]');if(b)window.__finVer(b.dataset.finf);});
+document.getElementById('finBusca')?.addEventListener('input',finDesenharLista);
+window.__finFicha=id=>window.__edit(id);
+// Liga a ficha à cobrança que já existe no Asaas. Só grava no sistema: não cria, muda nem cancela nada no Asaas.
+window.__finLigar=async(clienteId,asaasId)=>{
+  const c=(clientesCache||[]).find(x=>x.id===clienteId);if(!c)return;
   try{
-    const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'conciliacao'})})).json();
-    if(!r.ok)throw new Error(r.erro);
-    const t=r.totais;const d=v=>v?String(v).split('-').reverse().slice(0,2).join('/'):'';
-    try{finResumoDaConciliacao(r);}catch(e){console.error(e);}
-    const grupo=(tit,cor,lista,linha)=>lista.length?`<details ${cor==='#ef4444'?'open':''} style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:700;color:${cor}">${tit} (${lista.length})</summary><div class="cv-tabela" style="margin-top:6px">${lista.map(linha).join('')}</div></details>`:'';
-    el.innerHTML=`<div class="cv-cards">${[['Em dia',t.emDia,'#10b981'],['Atrasados',`${t.atrasados} · ${fmtR(t.valorAtrasado)}`,'#ef4444'],['Fora do Asaas',`${t.foraDoAsaas} · ${fmtR(t.mensalidadeForaDoAsaas)}/mês`,'#e0a352'],['Sem pagamento ainda',t.semPagamento,'var(--text-dim)'],['Saíram mas têm cobrança',t.saiuMasCobra,'#8d93a8']].map(([a,b,c])=>`<div class="cv-card" style="border-color:${c}55"><div class="cv-sub">${a}</div><div class="cv-letra" style="font-size:20px;color:${c}">${b}</div></div>`).join('')}</div>
-      ${grupo('Atrasados','#ef4444',r.atrasados,x=>`<div class="cv-linha"><div class="cv-nome"><b>${esc(x.nome)}</b><span>${x.parcelas} parcela(s) · ${x.diasAtraso} dias de atraso${x.ultimoPagamento?` · último pagamento ${d(x.ultimoPagamento.data)}`:''}</span></div><div class="cv-val"><b style="color:#ef4444">${fmtR(x.valorAtrasado)}</b><span>mensalidade ${fmtR(x.mensalidade)}</span></div>${x.link?`<a class="btn btn-ghost btn-sm" href="${esc(x.link)}" target="_blank">Boleto</a>`:''}<button class="btn btn-ghost btn-sm" onclick="window.__finTarefa('${x.clienteId}',this)">Tarefa pra Carol</button></div>`)}
-      ${grupo('Saíram (ou sem cadastro) mas ainda têm cobrança no Asaas','#8d93a8',r.saiuMasCobra,x=>`<div class="cv-linha"><div class="cv-nome"><b>${esc(x.nome)}</b><span>no sistema: ${esc(x.noSistema)} · ${x.situacao==='atrasado'?'cobrança atrasada':'próxima cobrança '+d(x.proxima?.vencimento)} — cancelar a assinatura no Asaas se a pessoa saiu</span></div><div class="cv-val"><b>${x.valorAtrasado?fmtR(x.valorAtrasado):fmtR(x.proxima?.valor)}</b></div></div>`)}
-      ${grupo('Fora do Asaas (confirmar se pagou)','#e0a352',r.foraDoAsaas,x=>`<div class="cv-linha"><div class="cv-nome"><b>${esc(x.nome)}</b><span>paga por fora — o sistema não consegue conferir</span></div><div class="cv-val"><b>${fmtR(x.mensalidade)}</b></div></div>`)}
-      ${grupo('Sem pagamento ainda','var(--text-dim)',r.semPagamento,x=>`<div class="cv-linha"><div class="cv-nome"><b>${esc(x.nome)}</b><span>${esc(x.motivo)}${x.proxima?` · vence ${d(x.proxima.vencimento)}`:''}</span></div><div class="cv-val"><b>${fmtR(x.mensalidade)}</b></div></div>`)}
-      ${grupo('Em dia','#10b981',r.emDia,x=>`<div class="cv-linha"><div class="cv-nome"><b>${esc(x.nome)}</b><span>pagou ${d(x.ultimoPagamento?.data)}${x.proxima?` · próxima ${d(x.proxima.vencimento)}`:''}</span></div><div class="cv-val"><b>${fmtR(x.mensalidade)}</b></div></div>`)}`;
-  }catch(e){el.innerHTML=`<div class="empty-state" style="padding:14px">Não consegui conferir: ${esc(e.message)}</div>`;}
-}
-/* 04/11/2026: Financeiro em abas — Resumo / Quem deve / Custos / Contrato */
-function finResumoDaConciliacao(r){
-  const t=r.totais||{};const atr=document.getElementById('finAtrasado');
-  if(atr){atr.textContent=fmtR(t.valorAtrasado||0);document.getElementById('finAtrasadoSub').textContent=`${t.atrasados||0} cliente(s) com boleto vencido`;}
-  const n=(t.atrasados||0)+(t.saiuMasCobra||0);const bd=document.getElementById('finAbaDeveN');if(bd)bd.textContent=n?String(n):'';
-  const al=document.getElementById('finAlerta');
-  if(al){const p=[];if(t.atrasados)p.push(`<b>${t.atrasados} atrasado(s)</b> somando ${fmtR(t.valorAtrasado)}`);if(t.saiuMasCobra)p.push(`<b>${t.saiuMasCobra} que saíram (ou sem cadastro) ainda têm cobrança no Asaas</b>`);if(t.foraDoAsaas)p.push(`${t.foraDoAsaas} pagam por fora (conferir)`);
-    al.innerHTML=p.length?`<div class="fin-alerta">${p.join(' · ')}<button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="window.__finAba('deve')">Ver quem deve</button></div>`:'';}
-  const hoje=Date.now(),lim=hoje+7*86400000;
-  const prox=[...(r.emDia||[]),...(r.semPagamento||[])].filter(x=>x.proxima?.vencimento).map(x=>({...x,ms:Date.parse(x.proxima.vencimento+'T12:00:00-03:00')})).filter(x=>x.ms>=hoje-86400000&&x.ms<=lim).sort((a,b)=>a.ms-b.ms);
-  const b=document.getElementById('finProx7');
-  if(b)b.innerHTML=`<div class="cm-secao" style="margin-top:18px"><h3 style="margin-bottom:10px">Vence nos próximos 7 dias (${prox.length})</h3>${prox.length?prox.map(x=>`<div class="cm-item"><span class="nome">${esc(x.nome)}</span><span style="color:var(--text-dim);font-size:12px;margin-right:12px">${String(x.proxima.vencimento).split('-').reverse().join('/')}</span><b>${fmtR(x.proxima.valor||x.mensalidade)}</b></div>`).join(''):'<div class="empty-state" style="padding:14px">Nada vence nos próximos 7 dias.</div>'}</div>`;
-}
+    const d=await (await fetch(`${ASAAS_API}?acao=listar_assinaturas`,{headers:await authHeaders()})).json();if(!d.ok&&!d.assinaturas)throw new Error(d.erro||'não li as assinaturas');
+    const as=d.assinaturas.filter(a=>a.customer===asaasId&&a.status==='ACTIVE'&&!/^erp_/.test(a.externalReference||'')&&!/^ERP LB/.test(a.description||''));
+    if(as.length>1){lbAvisar(`${c.nome} tem ${as.length} assinaturas ativas no Asaas\nDeixe só a certa por lá e tente de novo.`);return;}
+    const a=as[0],de=[...finConc.atrasados,...finConc.emDia,...finConc.semPagamento].find(x=>x.clienteId===clienteId)?.ligar?.nomeAsaas||asaasId;
+    const cic={MONTHLY:'por mês',WEEKLY:'por semana',BIWEEKLY:'a cada 15 dias'};
+    if(!await lbConfirmar(`Ligar ${c.nome} à cobrança do Asaas\nNo Asaas: ${de}\n${a?`Assinatura: ${fmtR(a.value)} ${cic[a.cycle]||''}`:'Sem assinatura ativa, só cobranças avulsas'}\nMensalidade na ficha: ${fmtR(c.mensalidade)}\nNada muda no Asaas.`,{okTxt:'Ligar'}))return;
+    await updateDoc(doc(db,'clientes',c.id),{asaasCustomerId:asaasId,...(a?{asaasSubscriptionId:a.id,asaasValor:a.value,asaasCiclo:a.cycle}:{}),asaasVinculadoEm:Date.now()});
+    await log(c.id,c.nome,'ficha ligada ao Asaas',`Cobrança que já existia (${de})${a?`, assinatura de ${fmtR(a.value)}`:''}.`);
+    showToast(`${c.nome} ligada ao Asaas.`);finConciliar();
+  }catch(e){lbAvisar('Não foi possível ligar\n'+e.message);}
+};
 window.__finAba=(k)=>{
-  document.querySelectorAll('#finAbas button').forEach(b=>b.classList.toggle('on',b.dataset.fintab===k));
+  if(!document.querySelector(`#finAbas [data-fintab="${k}"]`))k='resumo';
+  document.querySelectorAll('#finAbas button').forEach(b=>{const o=b.dataset.fintab===k;b.classList.toggle('active',o);b.setAttribute('aria-pressed',o);});
   document.querySelectorAll('#page-dre .fin-sec').forEach(s=>s.classList.toggle('hidden',s.dataset.finsec!==k));
   try{localStorage.setItem('finAba',k);}catch(e){}
   if(k==='comissoes')finComRender();
 };
 document.getElementById('finAbas')?.addEventListener('click',e=>{const b=e.target.closest('button[data-fintab]');if(b)window.__finAba(b.dataset.fintab);});
 try{const k=localStorage.getItem('finAba');if(k&&k!=='resumo')setTimeout(()=>window.__finAba(k),0);}catch(e){}
-window.__finTarefa=async(id,btn)=>{btn.disabled=true;try{const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'tarefa_cobranca',clienteId:id})})).json();if(!r.ok)throw new Error(r.erro);btn.textContent='Tarefa criada ✓';}catch(e){btn.disabled=false;showToast('Erro: '+e.message);}};
+window.__finTarefa=async(id,btn)=>{btn.disabled=true;try{await finApi({acao:'tarefa_cobranca',clienteId:id});btn.textContent='Tarefa criada';}catch(e){btn.disabled=false;showToast('Erro: '+e.message);}};
+/* ---- custos ---- */
+const FIN_CAT={pessoas:'Equipe',escritorio:'Escritório',ferramentas:'Ferramentas',administrativo:'Contador',impostos:'Impostos',marketing:'Marketing',financeiro:'Taxas','':'Outros'};
 function finDesenharCustos(){
-  const l=document.getElementById('finCustosLista');if(!l)return;
-  l.innerHTML=finCustos.map((c,i)=>`<div class="cm-item" style="gap:8px"><input value="${esc(c.nome)}" oninput="window.__finEd(${i},'nome',this.value)" style="flex:1;background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:inherit"><input value="${lbFmtValorBR(c.valor)}" inputmode="decimal" oninput="window.__finEd(${i},'valor',this.value)" style="width:120px;text-align:right;background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:inherit"><button class="btn btn-ghost btn-sm" onclick="window.__finDel(${i})" title="Remover">✕</button></div>`).join('')||'<div class="empty-state">Nenhum custo fixo.</div>';
+  const w=document.getElementById('finCustosWrap'),r=window.__finUltimo;if(!w||!r)return;
+  const auto=r.custos.itens.filter(i=>i.automatico&&i.valor>0),cat=c=>FIN_CAT[c.categoria]?c.categoria:'';
+  const tip=Object.entries(r.taxasAsaasPorTipo||{}).map(([k,v])=>`${k==='TRANSFER_FEE'?'Transferência por PIX':k} ${fmtR(v)}`).join(', ');
+  w.innerHTML=`<div class="tl-quadro"><div class="tl-barra fn-ct"><div><small>Custos do mês</small><b id="finCustoTot"></b></div><button type="button" class="btn btn-ghost btn-sm" onclick="window.__finAdd()">Adicionar custo</button><button type="button" class="btn btn-gold btn-sm" id="finCustoSalvar" onclick="window.__finSalvar()">Salvar</button></div>
+    ${Object.keys(FIN_CAT).map(k=>{const its=finCustos.map((c,i)=>({c,i})).filter(x=>cat(x.c)===k);return its.length?`<div class="tl-g"><h3>${FIN_CAT[k]} <span data-fincat="${k}"></span></h3>${its.map(({c,i})=>`<div class="fn-cu"><input value="${esc(c.nome)}" aria-label="Nome do custo" placeholder="Nome do custo" oninput="window.__finEd(${i},'nome',this.value)"><select aria-label="Tipo" onchange="window.__finEd(${i},'categoria',this.value)">${Object.entries(FIN_CAT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select><input class="n" value="${c.valor?lbFmtValorBR(c.valor):''}" aria-label="Valor de ${esc(c.nome||'custo novo')}" inputmode="decimal" placeholder="0,00" oninput="window.__finEd(${i},'valor',this.value)"><button type="button" class="tl-bt" onclick="window.__finDel(${i})">Remover</button></div>`).join('')}</div>`:'';}).join('')||'<p class="tl-vazio">Nenhum custo fixo.</p>'}
+    ${auto.length?`<div class="tl-g"><h3>Entram sozinhos</h3>${auto.map(i=>`<div class="tl-i fn-i"><div class="tl-m"><b>${esc(i.nome)}</b>${/Asaas/.test(i.nome)&&tip?`<small>${esc(tip)}</small>`:''}</div><div class="tl-pz fn-v">${fmtR(i.valor)}</div></div>`).join('')}</div>`:''}</div>`;
+  finSomaCustos();
 }
-window.__finEd=(i,k,v)=>{finCustos[i][k]=k==='valor'?lbValorBR(v):v;};
-window.__finAdd=()=>{finCustos.push({nome:'',valor:0,categoria:''});finDesenharCustos();};
-window.__finDel=i=>{finCustos.splice(i,1);finDesenharCustos();};
+function finSomaCustos(){
+  const r=window.__finUltimo,s=l=>l.reduce((t,c)=>t+(Number(c.valor)||0),0),t=document.getElementById('finCustoTot');if(!t)return;
+  t.textContent=fmtR(s(finCustos)+s(r.custos.itens.filter(i=>i.automatico)));
+  document.querySelectorAll('[data-fincat]').forEach(e=>{e.textContent=fmtR(s(finCustos.filter(c=>(FIN_CAT[c.categoria]?c.categoria:'')===e.dataset.fincat)));});
+  const b=document.getElementById('finCustoSalvar');b.disabled=!finSujo;b.textContent=finSujo?'Salvar mudanças':'Salvo';
+}
+window.__finEd=(i,k,v)=>{finCustos[i][k]=k==='valor'?lbValorBR(v):v;finSujo=true;if(k==='categoria')finDesenharCustos();else finSomaCustos();};
+window.__finAdd=()=>{finCustos.push({nome:'',valor:0,categoria:''});finSujo=true;finDesenharCustos();const l=document.querySelectorAll('#finCustosWrap .fn-cu');l[l.length-1]?.querySelector('input')?.focus();};
+window.__finDel=i=>{finCustos.splice(i,1);finSujo=true;finDesenharCustos();};
 window.__finSalvar=async()=>{
-  const lista=finCustos.filter(c=>c.nome.trim()&&Number(c.valor)>0).map(c=>({nome:c.nome.trim(),valor:Number(c.valor),categoria:c.categoria||''}));
-  try{const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'custos_salvar',custos:lista})})).json();if(!r.ok)throw new Error(r.erro);showToast('Custos salvos.');finRender();}
+  const ruim=finCustos.find(c=>(c.nome.trim()&&!(Number(c.valor)>0))||(!c.nome.trim()&&Number(c.valor)>0)||Number.isNaN(c.valor));
+  if(ruim){showToast(`Confira "${ruim.nome||'custo sem nome'}": falta o nome ou o valor.`);return;}
+  const lista=finCustos.filter(c=>c.nome.trim()).map(c=>({nome:c.nome.trim(),valor:Number(c.valor),categoria:c.categoria||''}));
+  try{await finApi({acao:'custos_salvar',custos:lista});finSujo=false;showToast('Custos salvos.');finRender();}
   catch(e){showToast('Erro ao salvar: '+e.message);}
 };
 /* ===== Comissões (27/11/2026, Lincoln: "controle de comissões pagas dos closers, SDR e da Carol") =====
@@ -5622,7 +5524,7 @@ const fcmRef=()=>doc(db,'financeiroLB','comissoes');
 async function finComRender(){
   const el=document.getElementById('finComWrap');if(!el)return;
   const mes=document.getElementById('dreMesInput')?.value||new Date(Date.now()-3*3600000).toISOString().slice(0,7);
-  el.innerHTML='<div class="empty-state" style="padding:16px">Carregando…</div>';
+  el.innerHTML='<p class="tl-quadro tl-vazio">Carregando…</p>';
   try{
     const r=await getDoc(fcmRef());fcm.regras={...fcm.regras,...(r.exists()?r.data().regras||{}:{})};
     const q=await getDocs(query(collection(db,'financeiroLB','comissoes','lancamentos'),where('mes','==',mes)));
@@ -5632,17 +5534,12 @@ async function finComRender(){
   const tot=fcm.lanc.reduce((a,x)=>{a.total+=x.valor||0;if(x.status==='pago')a.pago+=x.valor||0;return a;},{total:0,pago:0});
   const porPessoa={};for(const x of fcm.lanc){const k=x.email||x.nome;porPessoa[k]=porPessoa[k]||{nome:x.nome,papel:x.papel,total:0,pago:0,n:0};porPessoa[k].total+=x.valor||0;porPessoa[k].n++;if(x.status==='pago')porPessoa[k].pago+=x.valor||0;}
   const opPess=FCM_PESSOAS.map(p=>`<option value="${p.email}">${p.nome} (${FCM_PAPEL[p.papel]})</option>`).join('')+'<option value="">Outra pessoa…</option>';
-  el.innerHTML=`<div class="cm-secao">
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:12px"><h3 style="margin:0">Comissões de ${esc(nomeMes)}</h3><span style="font-size:13px;color:var(--text-dim)">total ${fmtR(tot.total)} · pago ${fmtR(tot.pago)} · <b style="color:var(--text)">a pagar ${fmtR(tot.total-tot.pago)}</b></span>
-      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="window.__fcmCrm()">Buscar fechamentos do CRM</button><button class="btn btn-ghost btn-sm" onclick="window.__fcmLucro()">Levar o pago pro Lucro do mês</button></span></div>
-    <div class="fcm-pess">${Object.values(porPessoa).map(p=>`<div><small>${esc(p.nome)} · ${FCM_PAPEL[p.papel]||''}</small><b>${fmtR(p.total)}</b><small>${p.n} lançamento(s) · pago ${fmtR(p.pago)} · falta ${fmtR(p.total-p.pago)}</small></div>`).join('')||'<div style="grid-column:1/-1;color:var(--text-dim);font-size:13px">Nenhum lançamento neste mês. Use "Buscar fechamentos do CRM" ou lance à mão abaixo.</div>'}</div>
-    ${fcm.lanc.length?`<div style="overflow-x:auto"><table class="fcm-tab"><thead><tr><th>Pessoa</th><th>Função</th><th>Referência</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead><tbody>${fcm.lanc.map(x=>`<tr><td>${esc(x.nome||'')}</td><td>${FCM_PAPEL[x.papel]||esc(x.papel||'')}</td><td>${esc(x.ref||'')}</td><td class="n">${fmtR(x.valor||0)}</td><td>${x.status==='pago'?`<span class="fcm-st pago">pago ${x.pagoEm?String(x.pagoEm).split('-').reverse().join('/'):''}</span>`:'<span class="fcm-st">a pagar</span>'}</td><td class="n">${x.status==='pago'?`<button class="btn btn-ghost btn-sm" onclick="window.__fcmPago('${x.id}',false)">Desfazer</button>`:`<button class="btn btn-gold btn-sm" onclick="window.__fcmPago('${x.id}',true)">Marcar pago</button>`} <button class="btn btn-ghost btn-sm" title="Excluir" onclick="window.__fcmDel('${x.id}')">✕</button></td></tr>`).join('')}</tbody></table></div>`:''}
-    <h4 style="margin:18px 0 4px;font-size:13px">Lançar à mão</h4>
-    <div class="fcm-form"><label>Pessoa<select id="fcmPessoa" onchange="document.getElementById('fcmOutro').style.display=this.value?'none':''">${opPess}</select></label><label id="fcmOutro" style="display:none">Nome<input id="fcmNome" placeholder="Nome"></label><label>Referência<input id="fcmRef" placeholder="Ex.: fechamento Loja X, bônus, comissão do ERP"></label><label>Valor (R$)<input id="fcmValor" inputmode="decimal" placeholder="500,00" style="min-width:100px"></label><button class="btn btn-gold btn-sm" onclick="window.__fcmAdd()">Lançar</button></div>
-  </div>
-  <div class="cm-secao" style="margin-top:14px"><h3 style="margin-bottom:6px">Regras</h3><p style="font-size:12px;color:var(--text-dim);margin:0 0 6px">Usadas no "Buscar fechamentos do CRM". Valor zero = não gera lançamento.</p>
-    <div class="fcm-form"><label>Closer — por fechamento (R$)<input id="fcmRegCloser" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.closer||0)}"></label><label>SDR — por fechamento que ela trouxe (R$)<input id="fcmRegSdr" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.sdr||0)}"></label><label>Carol — valor fixo no mês (R$)<input id="fcmRegCarol" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.carolFixo||0)}"></label><button class="btn btn-ghost btn-sm" onclick="window.__fcmRegras()">Salvar regras</button></div>
-    <p style="font-size:12px;color:var(--text-dim);margin:4px 0 0">Os 30% da Carol no ERP já caem sozinhos na carteira dela pelo split do Asaas — não entram aqui.</p></div>`;
+  const falta=tot.total-tot.pago;
+  el.innerHTML=`<div class="tl-quadro"><div class="tl-barra fn-ct"><div><small>A pagar em ${esc(nomeMes)}</small><b>${fmtR(falta)}</b></div><button type="button" class="btn btn-ghost btn-sm" onclick="window.__fcmCrm()">Buscar fechamentos</button><button type="button" class="btn btn-ghost btn-sm" onclick="window.__fcmLucro()">Usar o pago no lucro</button></div>
+    ${Object.keys(porPessoa).length?`<div class="fn-faixa fn-pess">${Object.values(porPessoa).map(p=>`<div><small>${esc(p.nome)}, ${FCM_PAPEL[p.papel]||'Outro'}</small><b>${fmtR(p.total)}</b><small>${p.pago>=p.total?'tudo pago':`falta ${fmtR(p.total-p.pago)}`}</small></div>`).join('')}</div>`:''}
+    ${fcm.lanc.map(x=>`<div class="tl-i fn-i"><div class="tl-m"><b>${esc(x.nome||'')}</b><small>${esc(x.ref||'Sem referência')}${x.status==='pago'&&x.pagoEm?`. Pago em ${String(x.pagoEm).split('-').reverse().join('/')}`:''}</small></div><button type="button" class="tl-bt" onclick="window.__fcmDel('${x.id}')">Excluir</button>${x.status==='pago'?`<button type="button" class="btn btn-ghost btn-sm" onclick="window.__fcmPago('${x.id}',false)">Desfazer</button>`:`<button type="button" class="btn btn-ghost btn-sm" onclick="window.__fcmPago('${x.id}',true)">Marcar pago</button>`}<div class="tl-pz fn-v">${fmtR(x.valor||0)}</div></div>`).join('')||'<p class="tl-vazio">Nenhuma comissão neste mês. Busque os fechamentos ou lance à mão.</p>'}</div>
+  <div class="fn-duas fn-topo"><section class="tl-quadro fn-p"><h3>Lançar à mão</h3><div class="fn-campos"><label>Pessoa<select id="fcmPessoa" onchange="document.getElementById('fcmOutro').style.display=this.value?'none':''">${opPess}</select></label><label id="fcmOutro" style="display:none">Nome<input id="fcmNome"></label><label>Referência<input id="fcmRef" placeholder="Fechamento, bônus…"></label><label>Valor<input id="fcmValor" inputmode="decimal" placeholder="500,00"></label><button type="button" class="btn btn-gold btn-sm" onclick="window.__fcmAdd()">Lançar</button></div></section>
+  <section class="tl-quadro fn-p"><h3>Valores por fechamento</h3><div class="fn-campos"><label>Closer<input id="fcmRegCloser" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.closer||0)}"></label><label>SDR<input id="fcmRegSdr" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.sdr||0)}"></label><label>Carol, fixo no mês<input id="fcmRegCarol" inputmode="decimal" value="${lbFmtValorBR(fcm.regras.carolFixo||0)}"></label><button type="button" class="btn btn-ghost btn-sm" onclick="window.__fcmRegras()">Salvar</button></div><p>Os 30% da Carol no ERP já caem direto na conta dela e não entram aqui.</p></section></div>`;
 }
 window.__fcmRegras=async()=>{const v=id=>lbValorBR(document.getElementById(id)?.value||'0')||0;fcm.regras={closer:v('fcmRegCloser'),sdr:v('fcmRegSdr'),carolFixo:v('fcmRegCarol')};try{await setDoc(fcmRef(),{regras:fcm.regras,atualizadoEm:Date.now(),por:currentEmail},{merge:true});showToast('Regras salvas.');}catch(e){showToast('Erro: '+e.message);}};
 window.__fcmAdd=async()=>{
@@ -5702,7 +5599,7 @@ window.__fcmLucro=async()=>{
   const pago=fcm.lanc.filter(x=>x.status==='pago').reduce((a,x)=>a+(x.valor||0),0);const u=window.__finUltimo?.lucroCfg||{};
   try{const r=await (await fetch('https://lb-shopee-gmv.vercel.app/api/agentes',{method:'POST',headers:{'Content-Type':'application/json',...await authHeaders()},body:JSON.stringify({acao:'lucro_salvar',mes:document.getElementById('dreMesInput')?.value,recebido:u.recebidoInformado==null?'':u.recebidoInformado,comissoes:pago,retirada:u.retirada||0})})).json();if(!r.ok)throw new Error(r.erro);showToast(`Lucro do mês atualizado com ${fmtR(pago)} de comissões pagas.`);finRender();}catch(e){showToast('Erro: '+e.message);}
 };
-document.querySelector('.nav-item[data-page="dre"]')?.addEventListener('click',()=>setTimeout(()=>{finRender();const m=document.getElementById('dreMesInput');if(m?.value)window.__dreAtualizar?.();},150));
+document.querySelector('.nav-item[data-page="dre"]')?.addEventListener('click',()=>setTimeout(finRender,150));
 document.getElementById('dreMesInput')?.addEventListener('change',()=>{finRender();if(!document.querySelector('[data-finsec="comissoes"]')?.classList.contains('hidden'))finComRender();});
 /* ================= JORNADA DO CLIENTE (13/10/2026, Lincoln: "tipo Notion — quem faz o quê e em que etapa") =================
    Coleção jornadas/{id} {clienteId, nome, tipo:'entrada'|'saida', itens:{k:{st:'ok'|'na', por, em, obs}}, criadoEm, criadoPor, concluida}.
@@ -9287,7 +9184,7 @@ async function asaasCarregar(forcar){
   if(!forcar&&asaasSituacao&&Date.now()-asaasSituacaoEm<5*60*1000)return asaasSituacao;
   if(asaasCarregando)return asaasCarregando;
   asaasCarregando=(async()=>{
-    try{const r=await fetch(`${ASAAS_API}?acao=situacao_cobrancas`,{headers:await authHeaders()});const d=await r.json();if(d.ok){asaasSituacao=d.porCliente;asaasSituacaoEm=Date.now();}}
+    try{const r=await fetch(`${ASAAS_API}?acao=situacao_cobrancas`,{headers:await authHeaders()});const d=await r.json();if(d.ok){asaasSituacao=Object.fromEntries(Object.entries(d.porCliente).map(([k,v])=>[k,'mensal' in v?v.mensal:v]).filter(x=>x[1]));/* sem o ERP de R$ 150: é outra conta */asaasSituacaoEm=Date.now();}}
     catch(e){console.error('asaas',e);}
     asaasCarregando=null;return asaasSituacao;
   })();
@@ -9295,26 +9192,6 @@ async function asaasCarregar(forcar){
 }
 const asaasMensal=(v,ciclo)=>Math.round(Number(v)*({WEEKLY:52/12,BIWEEKLY:2,MONTHLY:1}[ciclo]??1)*100)/100;
 const fmtDataBR=iso=>iso?iso.split('-').reverse().join('/'):'—';
-async function renderDashCobrancas(){
-  const el=document.getElementById('dashCobrancas');if(!el)return;
-  if(!isLincoln()){el.classList.add('hidden');return;}
-  el.classList.remove('hidden');
-  el.innerHTML='<div class="panel-head"><h3>Cobranças</h3><span class="p-sub">Asaas</span></div><div class="empty-state" style="padding:14px">Carregando...</div>';
-  const sit=await asaasCarregar();
-  if(!sit){el.innerHTML='<div class="panel-head"><h3>Cobranças</h3><span class="p-sub">Asaas</span></div><div class="empty-state" style="padding:14px">Não foi possível ler o Asaas agora.</div>';return;}
-  const cli=(clientesCache||[]).filter(c=>c.ativo!==false&&c.asaasCustomerId);
-  const linhas=cli.map(c=>({c,s:sit[c.asaasCustomerId]}));
-  const atr=linhas.filter(x=>x.s?.situacao==='atrasado').sort((a,b)=>b.s.valorAtrasado-a.s.valorAtrasado);
-  const emDia=linhas.filter(x=>x.s?.situacao==='em_dia').length,pend=linhas.filter(x=>!x.s||x.s.situacao==='pendente').length;
-  const semAssin=(clientesCache||[]).filter(c=>c.ativo!==false&&!c.asaasSubscriptionId&&!c.gratuito&&!c.cobradoJuntoCom&&Number(c.mensalidade)>0);
-  const totalAtr=atr.reduce((t,x)=>t+x.s.valorAtrasado,0);
-  el.innerHTML=`<div class="panel-head"><h3>Cobranças</h3><span class="p-sub">Asaas · atualizado ${new Date(asaasSituacaoEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} <a href="#" onclick="event.preventDefault();asaasCarregar(true).then(renderDashCobrancas)" style="color:var(--gold)">atualizar</a></span></div>
-    <div class="cob-resumo"><div><b class="ok">${emDia}</b>em dia</div><div><b>${pend}</b>pendentes</div><div><b class="atr">${atr.length}</b>atrasados</div><div><b class="atr">${fmtR(totalAtr)}</b>em atraso</div>${semAssin.length?`<div title="${esc(semAssin.map(c=>c.nome).join(', '))}"><b class="aviso">${semAssin.length}</b>sem cobrança no Asaas</div>`:''}</div>
-    ${atr.map(({c,s})=>`<div class="cm-item" style="flex-wrap:wrap;gap:10px"><span class="nome">${esc(c.nome)}<div style="font-size:11px;color:var(--text-dim);font-weight:400">${s.atrasadas.length} cobrança(s) · venc. ${s.atrasadas.map(a=>fmtDataBR(a.vencimento)).join(', ')} · último pagamento ${s.ultimoPagamento?fmtDataBR(s.ultimoPagamento.data):'nenhum na janela'}</div></span><b style="color:var(--red)">${fmtR(s.valorAtrasado)}</b>${s.atrasadas[0]?.link?`<a class="btn btn-ghost btn-sm" href="${esc(s.atrasadas[0].link)}" target="_blank" rel="noopener">Boleto</a>`:''}</div>`).join('')}
-    <div class="cob-acoes"><button type="button" class="btn btn-gold btn-sm" onclick="window.__cobWaSimular()">Avisar pelo WhatsApp da LB</button><span>Lembrete 3 dias antes e no dia; cobrança com 1 e 5 dias de atraso. Mostra antes de enviar.</span></div>
-    <div id="cobWaPlano"></div>
-    ${semAssin.length?`<div class="cob-sem"><b>Sem cobrança no Asaas (${semAssin.length})</b>${semAssin.map(c=>`<div class="cm-item"><span class="nome">${esc(c.nome)}<div style="font-size:11px;color:var(--text-dim);font-weight:400">${fmtR(c.mensalidade)}/mês${c.diaVencimento?` · dia ${c.diaVencimento}`:' · sem dia de vencimento'}</div></span><button type="button" class="btn btn-ghost btn-sm" onclick="window.__asaasCriar('${c.id}')">Criar no Asaas</button></div>`).join('')}</div>`:''}`;
-}
 // ===== Cobrança da mensalidade pelo WhatsApp da LB (08/10/2026) — backend lb-shopee-gmv/api/cobranca-whatsapp.js
 const COBRANCA_WA_API='https://lb-shopee-gmv.vercel.app/api/cobranca-whatsapp';
 const COB_TIPO={vence_em_3:'vence em 3 dias',vence_hoje:'vence hoje',atraso_1:'1 dia de atraso',atraso_5:'5 dias de atraso'};
@@ -9357,7 +9234,7 @@ window.__cobWaTemplates=async()=>{
     window.__cobWaSimular();
   }catch(e){lbAvisar('Erro\n'+e.message);}
 };
-window.asaasCarregar=asaasCarregar;window.renderDashCobrancas=renderDashCobrancas;
+window.asaasCarregar=asaasCarregar;
 async function renderAsaasCliente(c){
   const el=document.getElementById('asaasClienteBox');if(!el)return;
   if(!isLincoln()||!c){el.classList.add('hidden');el.innerHTML='';return;}
@@ -16680,7 +16557,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=23">
+<link rel="stylesheet" href="lb-painel.css?v=25">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
