@@ -169,3 +169,7 @@ body.sem-cofre #c360VaultBtn{display:none}
  html body .table-wrap.lp-cli :is(th,td):nth-child(4){display:table-cell!important}
  .lp-lista .lp-sel{margin-left:0;flex:none}
 }
+html body .lp-lista .lp-sel{width:auto!important;min-width:0;flex:none;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+html body .table-wrap.lp-cli table{min-width:0!important}
+html body .table-wrap.lp-cli .actions-cell{flex-wrap:nowrap;justify-content:flex-end}
+html body .c360-tab{min-width:0!important;table-layout:auto}
