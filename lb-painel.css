@@ -173,3 +173,4 @@ html body .lp-lista .lp-sel{width:auto!important;min-width:0;flex:none;margin-to
 html body .table-wrap.lp-cli table{min-width:0!important}
 html body .table-wrap.lp-cli .actions-cell{flex-wrap:nowrap;justify-content:flex-end}
 html body .c360-tab{min-width:0!important;table-layout:auto}
+@media(max-width:760px){html body .table-wrap.lp-cli th:nth-child(5){white-space:normal;width:74px;line-height:1.25}html body .table-wrap.lp-cli td:nth-child(5){padding-left:0}html body .table-wrap.lp-cli .cli-email{display:none}}

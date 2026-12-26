@@ -4135,7 +4135,7 @@ function clienteLinha(c){const d=document.createElement('template');d.innerHTML=
   const em=tr.querySelector('.cli-email');if(em){if(c.email)em.textContent=c.email;else em.remove();}
   td[0].removeAttribute('style');if(c.ativo===false)tr.className='lp-fora';
   td[1].insertAdjacentHTML('afterend',`<td class="lp-resp">${esc(r||'—')}</td>`);
-  tr.cells[3].insertAdjacentHTML('afterend',`<td class="num"><span class="lp-var ${v===null?'':v>=0?'up':'down'}">${v===null?'—':(v>0?'+':'')+v.toLocaleString('pt-BR')+'%'}</span></td>`);
+  tr.cells[3].insertAdjacentHTML('afterend',`<td class="num"><span class="lp-var ${v===null?'':v>=0?'up':'down'}">${v===null?'—':v>=900?Math.round(v/100+1)+'x':(v>0?'+':'')+v+'%'}</span></td>`);
   return tr.outerHTML;}
 function cliOrdenar(l){const f={nome:c=>c.nome.toLowerCase(),resp:c=>cliResps(c).toLowerCase()||'zz',mes:cliMesTotal,var:cliVar,saldo:c=>Number(c.saldoAds)||0}[cliOrd.k];
   return[...l].sort((a,b)=>{const x=f(a),y=f(b);if(x===null||y===null)return(x===null)-(y===null);return(typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*cliOrd.d||a.nome.localeCompare(b.nome,'pt-BR');});}
@@ -16710,7 +16710,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=6">
+<link rel="stylesheet" href="lb-painel.css?v=7">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
