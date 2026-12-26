@@ -2060,6 +2060,9 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
   </div>
 </div>
 
+  <header class="lp-topo" id="lpTopo"><div class="lp-marca" id="lpMarca"></div>
+    <div class="lp-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="lpBusca" type="search" placeholder="Pesquisar cliente" aria-label="Pesquisar cliente" autocomplete="off"><kbd>⌘ K</kbd><div class="lp-achados" id="lpAchados"></div></div>
+    <div class="lp-dir" id="lpDir"></div></header>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <svg viewBox="0 0 280 65" xmlns="http://www.w3.org/2000/svg" style="width:170px;height:auto;">
@@ -2118,7 +2121,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
   function ler(){var t=null;try{var e=email();if(e)t=localStorage.getItem('lbTema:'+e);if(!t)t=localStorage.getItem('lbTemaUltimo');}catch(e){}return t==='light'?'light':'dark';}
   window.__lbTemaAtual=function(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';};
   window.__lbTemaTrocar=function(){var t=window.__lbTemaAtual()==='light'?'dark':'light';try{var e=email();if(e)localStorage.setItem('lbTema:'+e,t);localStorage.setItem('lbTemaUltimo',t);}catch(e){}aplicar(t);};
-  window.__lbTemaUsuario=function(em){window.__lbEmailTema=em||'';var t='dark';try{var s=em?localStorage.getItem('lbTema:'+String(em).toLowerCase()):null;t=s==='light'?'light':(s==='dark'?'dark':ler());localStorage.setItem('lbTemaUltimo',t);}catch(e){}aplicar(t);};
+  window.__lbTemaUsuario=function(em){window.__lbEmailTema=em||'';try{var k='lbPainelClaro:'+String(em||'').toLowerCase();if(em&&!localStorage.getItem(k)){localStorage.setItem(k,'1');localStorage.setItem('lbTema:'+String(em).toLowerCase(),'light');localStorage.setItem('lbTemaUltimo','light');}}catch(e){}var t='dark';try{var s=em?localStorage.getItem('lbTema:'+String(em).toLowerCase()):null;t=s==='light'?'light':(s==='dark'?'dark':ler());localStorage.setItem('lbTemaUltimo',t);}catch(e){}aplicar(t);};
   aplicar(ler());
 
   /* modo claro: cor de texto fixa (feita pro escuro) que ficar apagada no fundo claro é escurecida sozinha, mantendo o tom */
@@ -2163,35 +2166,22 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
     <div class="content">
       <!-- ===== PÁGINA: DASHBOARD ===== -->
       <div class="page active" id="page-dashboard">
-        <div class="summary-grid">
-          <div class="summary-card metric-card glow-gold"><div class="sc-top"><div class="sc-icon gold metric-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="sc-label">Clientes Ativos</div></div></div><div class="sc-value metric-value" id="sumTotal">0</div><div class="sc-foot" id="sumTotalFoot">&nbsp;</div></div>
-          <div class="summary-card metric-card glow-coral" style="cursor:pointer" onclick="window.__irParaMarketing('shopee','descontos')" title="Clique pra ver e corrigir"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4z"/></svg></div><div><div class="sc-label">Descontos Vencendo 7d</div></div></div><div class="sc-value metric-value" id="sumDesconto">0</div><div class="sc-foot" id="sumDescontoFoot">&nbsp;</div></div>
-          <div class="summary-card metric-card glow-coral" style="cursor:pointer" onclick="window.__irParaMarketing('shopee','cupons');window.__cupSetFiltro('vencendo')" title="Clique pra ver e corrigir"><div class="sc-top"><div class="sc-icon amber metric-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="sc-label">Cupons Vencendo 7d</div></div></div><div class="sc-value metric-value" id="sumCupom">0</div><div class="sc-foot" id="sumCupomFoot">&nbsp;</div></div>
-          <div class="summary-card metric-card glow-purple"><div class="sc-top"><div class="sc-icon purple metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">Saldo Total em Ads</div></div></div><div class="sc-value green metric-value" id="sumSaldo">R$ 0</div><svg class="sc-spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="0,18 15,15 30,17 45,10 60,12 75,5 100,3" fill="none" stroke="var(--green)" stroke-width="2"/></svg></div>
-          <div class="summary-card metric-card glow-teal"><div class="sc-top"><div class="sc-icon green metric-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="sc-label">GMV Total Acumulado</div></div></div><div class="sc-value green metric-value" id="sumGmv">R$ 0</div><div class="sc-foot" id="sumGmvFoot">&nbsp;</div></div>
+        <div class="lp-grade">
+          <section class="lp-q lp-largo"><h3><span>GMV total acumulado</span></h3>
+            <div class="lp-num" id="sumGmv">R$ 0</div><p class="lp-leg">Evolução mensal<span id="sumGmvFoot" hidden></span></p>
+            <div class="lp-graf"><canvas id="gmvLineChart"></canvas></div></section>
+          <section class="lp-q"><h3><span>GMV por marketplace</span></h3>
+            <div class="donut-wrap"><div class="donut-canvas"><canvas id="gmvDonut"></canvas><div class="donut-center"><div class="dc-label">Total</div><div class="dc-val" id="donutTotal">R$ 0</div></div></div><div class="donut-legend" id="donutLegend"></div></div></section>
+          <section class="lp-q"><h3><span>Total investido em Ads</span></h3>
+            <div class="lp-num" id="dashAds">R$ 0</div><p class="lp-leg">Acumulado</p>
+            <dl class="lp-itens"><div><dt>ROI médio (GMV/Ads)</dt><dd id="dashRoi">—</dd></div><div><dt>Saldo total em Ads</dt><dd id="sumSaldo">R$ 0</dd></div><div><dt>Meses com registro</dt><dd id="dashMeses">0</dd></div></dl></section>
         </div>
-        
-        <div class="dash-row">
-          <div class="panel">
-            <div class="panel-head"><h3>GMV Acumulado</h3><span class="p-sub">Evolução mensal</span></div>
-            <canvas id="gmvLineChart" style="max-height:240px;"></canvas>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h3>GMV por Marketplace</h3></div>
-            <div class="donut-wrap">
-              <div class="donut-canvas"><canvas id="gmvDonut"></canvas><div class="donut-center"><div class="dc-label">Total</div><div class="dc-val" id="donutTotal">R$ 0</div></div></div>
-              <div class="donut-legend" id="donutLegend"></div>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h3>Desempenho Geral</h3><span class="p-sub">Acumulado</span></div>
-            <div class="perf-list">
-              <div class="perf-item"><div class="perf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="perf-info"><div class="perf-plabel">Meses com Registro</div><div class="perf-pval" id="dashMeses">0</div></div></div>
-              <div class="perf-item"><div class="perf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="perf-info"><div class="perf-plabel">Total Investido em Ads</div><div class="perf-pval" id="dashAds">R$ 0</div></div></div>
-              <div class="perf-item"><div class="perf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></div><div class="perf-info"><div class="perf-plabel">ROI Médio (GMV/Ads)</div><div class="perf-pval" id="dashRoi">—</div></div></div>
-            </div>
-          </div>
+        <div class="lp-grade">
+          <section class="lp-q"><div class="lp-cab"><h3><span>Clientes ativos</span></h3></div><div class="lp-linha"><div class="lp-num" id="sumTotal">0</div><span id="sumTotalFoot" hidden></span></div></section>
+          <button type="button" class="lp-q" onclick="window.__irParaMarketing('shopee','descontos')"><div class="lp-cab"><h3><span>Descontos vencendo em 7 dias</span></h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div><div class="lp-linha"><div class="lp-num" id="sumDesconto">0</div><div class="sc-foot" id="sumDescontoFoot"></div></div></button>
+          <button type="button" class="lp-q" onclick="window.__irParaMarketing('shopee','cupons');window.__cupSetFiltro('vencendo')"><div class="lp-cab"><h3><span>Cupons vencendo em 7 dias</span></h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div><div class="lp-linha"><div class="lp-num" id="sumCupom">0</div><div class="sc-foot" id="sumCupomFoot"></div></div></button>
         </div>
+        <div class="lp-q lp-lista">
         <div class="toolbar">
           <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="searchInput" placeholder="Buscar cliente..."></div>
           <button class="chip active" data-mp="todos">Todos</button>
@@ -2209,6 +2199,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
           </div>
           <div id="emptyState" class="empty-state hidden"><h3>Nenhum cliente cadastrado</h3><p>Clique em "Novo Cliente" para começar.</p></div>
         </div>
+      </div>
       </div>
       <!-- ===== PÁGINA: CLIENTES (mesma tabela, título próprio) ===== -->
       <div class="page" id="page-clientes">
@@ -4038,7 +4029,7 @@ function atualizarTopbar(pg){
   ver('openMigBtn',pg==='clientes'&&isLincoln());
   ver('importInitialBtn',pg==='clientes'&&isLincoln());
 }
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{if(['whatsapp','comercial','crm'].includes(b.dataset.page)){try{whatsappIniciar();}catch(e){}}if(b.dataset.page){history.replaceState(null,'','#'+b.dataset.page);atualizarTopbar(b.dataset.page);}document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');const pg=b.dataset.page;try{window.__ccAoNavegar(pg);}catch(e){}document.getElementById('page-'+pg).classList.add('active');const titles={dashboard:['Visão geral',''+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})],clientes:['Clientes','Sua carteira completa.'],desempenho:['Desempenho','Evolução de GMV e Ads.'],contratos:['Contratos','Indicações e aprovações.'],cadastros:['Cadastros recebidos','Cadastros do link público de onboarding.'],calculadora:['Calculadora','Precificação interna.'],checklisthub:['Checklist','Acompanhe as etapas de configuração das lojas.'],links:['Links úteis','Links oficiais da LB.'],reunioes:['Reuniões','Grave qualquer reunião — a IA faz a ata.'],comercial:['Comercial & Marketing','Painel restrito de KPIs diários.'],loja:['Central da Loja','Tudo de um cliente num lugar só: vendas, estrutura, promoções e o que pede atenção.'],jornada:['Jornada do cliente','Do contrato à operação: em que etapa cada cliente está e quem faz o quê.'],tarefas:['Minha rotina','Suas tarefas e o calendário da LB.'],acessos:['Acessos dos clientes','Logins e senhas das lojas — só Lincoln, Carol e Lídia. Quem vê fica registrado.'],calendario:['Calendário da LB','Rotinas fixas da operação, dias de escritório e datas do varejo.'],caleditorial:['Calendário editorial','Posts da LB feitos pela gerente de marketing no sistema da Potencial — aqui a equipe acompanha.'],gastos:['Gastos Mensais','Custos fixos e histórico de pagamentos.'],marketing:['Central de Marketing','Ofertas, descontos, cupons e devoluções — tudo em um lugar.'],rh:['Financeiro RH','Salários, faltas, férias e décimo terceiro.'],lbmk:['LB Marketing','Agência de marketing com equipe de IA — separada da LB Marketplace.'],dre:['Financeiro LB','Quanto entra, quanto sai e quanto sobra — só Lincoln e Carol.'],whatsapp:['Conversas WhatsApp','Leads que entraram em contato pelo WhatsApp da LB.'],centralcom:['Central Comercial','Fila do dia, conversas, funil, agenda e placar — tudo do comercial num lugar só.'],perguntas:['Perguntas ML','Perguntas dos compradores no Mercado Livre — a IA escreve a resposta, a equipe confere e envia.']};if(pg==='dashboard'){document.getElementById('welcomeBox').style.display='';document.getElementById('welcomeTitle').innerHTML='Visão geral';document.getElementById('welcomeSub').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});}else{document.getElementById('welcomeBox').style.display='none';document.getElementById('welcomeTitle').textContent=titles[pg][0];document.getElementById('welcomeSub').textContent=titles[pg][1];}if(pg==='desempenho')renderPerformanceTab();if(pg==='contratos')renderContratosTab();if(pg==='dashboard')renderDashCharts();if(pg==='comercial')brdIniciar();if(pg==='rh')rhIniciar();if(pg==='lbmk')lbmkIniciar();if(pg==='jornada')jrIniciar();if(pg==='calendario')clbIniciar();if(pg==='acessos'){try{window.__acIniciar();}catch(e){console.error(e);}}if(pg==='loja')ljIniciar();if(pg==='whatsapp')whatsappIniciar();if(pg==='reunioes')rgIniciar();window.scrollTo(0,0);fecharMenuMobile();}));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{if(!b.dataset.page)return;/* item que abre outra aba não troca a tela */if(['whatsapp','comercial','crm'].includes(b.dataset.page)){try{whatsappIniciar();}catch(e){}}if(b.dataset.page){history.replaceState(null,'','#'+b.dataset.page);atualizarTopbar(b.dataset.page);}document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');const pg=b.dataset.page;try{window.__ccAoNavegar(pg);}catch(e){}document.getElementById('page-'+pg).classList.add('active');const titles={dashboard:['Visão geral',''+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})],clientes:['Clientes','Sua carteira completa.'],desempenho:['Desempenho','Evolução de GMV e Ads.'],contratos:['Contratos','Indicações e aprovações.'],cadastros:['Cadastros recebidos','Cadastros do link público de onboarding.'],calculadora:['Calculadora','Precificação interna.'],checklisthub:['Checklist','Acompanhe as etapas de configuração das lojas.'],links:['Links úteis','Links oficiais da LB.'],reunioes:['Reuniões','Grave qualquer reunião — a IA faz a ata.'],comercial:['Comercial & Marketing','Painel restrito de KPIs diários.'],loja:['Central da Loja','Tudo de um cliente num lugar só: vendas, estrutura, promoções e o que pede atenção.'],jornada:['Jornada do cliente','Do contrato à operação: em que etapa cada cliente está e quem faz o quê.'],tarefas:['Minha rotina','Suas tarefas e o calendário da LB.'],acessos:['Acessos dos clientes','Logins e senhas das lojas — só Lincoln, Carol e Lídia. Quem vê fica registrado.'],calendario:['Calendário da LB','Rotinas fixas da operação, dias de escritório e datas do varejo.'],caleditorial:['Calendário editorial','Posts da LB feitos pela gerente de marketing no sistema da Potencial — aqui a equipe acompanha.'],gastos:['Gastos Mensais','Custos fixos e histórico de pagamentos.'],marketing:['Central de Marketing','Ofertas, descontos, cupons e devoluções — tudo em um lugar.'],rh:['Financeiro RH','Salários, faltas, férias e décimo terceiro.'],lbmk:['LB Marketing','Agência de marketing com equipe de IA — separada da LB Marketplace.'],dre:['Financeiro LB','Quanto entra, quanto sai e quanto sobra — só Lincoln e Carol.'],whatsapp:['Conversas WhatsApp','Leads que entraram em contato pelo WhatsApp da LB.'],centralcom:['Central Comercial','Fila do dia, conversas, funil, agenda e placar — tudo do comercial num lugar só.'],perguntas:['Perguntas ML','Perguntas dos compradores no Mercado Livre — a IA escreve a resposta, a equipe confere e envia.']};if(pg==='dashboard'){document.getElementById('welcomeBox').style.display='';document.getElementById('welcomeTitle').innerHTML='Visão geral';document.getElementById('welcomeSub').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});}else{document.getElementById('welcomeBox').style.display='none';document.getElementById('welcomeTitle').textContent=titles[pg][0];document.getElementById('welcomeSub').textContent=titles[pg][1];}if(pg==='desempenho')renderPerformanceTab();if(pg==='contratos')renderContratosTab();if(pg==='dashboard')renderDashCharts();if(pg==='comercial')brdIniciar();if(pg==='rh')rhIniciar();if(pg==='lbmk')lbmkIniciar();if(pg==='jornada')jrIniciar();if(pg==='calendario')clbIniciar();if(pg==='acessos'){try{window.__acIniciar();}catch(e){console.error(e);}}if(pg==='loja')ljIniciar();if(pg==='whatsapp')whatsappIniciar();if(pg==='reunioes')rgIniciar();window.scrollTo(0,0);fecharMenuMobile();}));
 
 // ===== Menu agrupado (15/10/2026, Lincoln: "muita coisa na esquerda") — só REAGRUPA os botões que já existem (cliques,
 // permissões e telas continuam iguais); grupo some se nenhum item dele estiver liberado pra pessoa. Estado aberto/fechado no localStorage.
@@ -4170,19 +4161,20 @@ document.getElementById('chipMostrarInativos')?.addEventListener('click',(e)=>{
 });
 function syncChips(){document.querySelectorAll('.chip[data-mp]').forEach(x=>x.classList.toggle('active',x.dataset.mp===filtroMp));document.querySelectorAll('.chip[data-mp2]').forEach(x=>x.classList.toggle('active',x.dataset.mp2===filtroMp));}
 /* DASHBOARD CHARTS */
+window.__lpClientes=q=>{const n=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return clientesCache.filter(c=>c.ativo!==false&&n(c.nome).includes(n(q))).slice(0,7).map(c=>({id:c.id,nome:c.nome}));};
 window.addEventListener('lbtema',()=>setTimeout(()=>{try{renderDashCharts();}catch(e){}},60)); /* cores do gráfico seguem o tema (27/11/2026) */
 function renderDashCharts(){
   // Linha GMV acumulado por mês
   const gpm=gmvPorMes();const byMes=Object.fromEntries(Object.entries(gpm).map(([m,v])=>[m,v.gmv])); // manual + automático (08/10/2026)
   const meses=Object.keys(byMes).sort();let acc=0;const accData=meses.map(m=>{acc+=byMes[m];return acc;});
-  const lctx=document.getElementById('gmvLineChart');if(lctx){if(gmvLineChart)gmvLineChart.destroy();const ctx2d=lctx.getContext('2d');const gradStroke=ctx2d.createLinearGradient(0,0,lctx.width||300,0);const _ds=getComputedStyle(document.documentElement),_dsAc=(_ds.getPropertyValue('--ds-accent')||'#c9a24a').trim(),_dsGrid=(_ds.getPropertyValue('--ds-grid')||'rgba(255,255,255,.06)').trim(),_dsTx=(_ds.getPropertyValue('--ds-text-3')||'#6f6d67').trim();gradStroke.addColorStop(0,_dsAc);gradStroke.addColorStop(1,_dsAc);const gradFill=ctx2d.createLinearGradient(0,0,0,lctx.height||200);gradFill.addColorStop(0,_dsAc+'33');gradFill.addColorStop(1,_dsAc+'00');gmvLineChart=new Chart(ctx2d,{type:'line',data:{labels:meses.map(fmtMes),datasets:[{data:accData,borderColor:gradStroke,backgroundColor:gradFill,fill:true,tension:.35,pointRadius:0,pointHoverRadius:4,pointBackgroundColor:_dsAc,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},animation:false,scales:{x:{border:{display:false},ticks:{color:_dsTx,font:{size:11}},grid:{display:false}},y:{border:{display:false},ticks:{color:_dsTx,callback:v=>fmtRk(v),font:{size:11},maxTicksLimit:5},grid:{color:_dsGrid}}}}});}
+  const lctx=document.getElementById('gmvLineChart');if(lctx){if(gmvLineChart)gmvLineChart.destroy();const ctx2d=lctx.getContext('2d');const gradStroke=ctx2d.createLinearGradient(0,0,lctx.width||300,0);const _ds=getComputedStyle(document.documentElement),_dsAc=(_ds.getPropertyValue('--ds-accent')||'#c9a24a').trim(),_dsGrid=(_ds.getPropertyValue('--ds-grid')||'rgba(255,255,255,.06)').trim(),_dsTx=(_ds.getPropertyValue('--ds-text-3')||'#6f6d67').trim();gradStroke.addColorStop(0,_dsAc);gradStroke.addColorStop(1,_dsAc);const gradFill=ctx2d.createLinearGradient(0,0,0,lctx.height||200);gradFill.addColorStop(0,_dsAc+'33');gradFill.addColorStop(1,_dsAc+'00');gmvLineChart=new Chart(ctx2d,{type:'line',data:{labels:meses.map(m=>fmtMes(m).slice(0,3)),datasets:[{data:accData,borderColor:gradStroke,backgroundColor:gradFill,fill:true,tension:.35,pointRadius:0,pointHoverRadius:4,pointBackgroundColor:_dsAc,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{title:i=>fmtMes(meses[i[0].dataIndex]),label:i=>fmtR(i.parsed.y)}}},animation:false,scales:{x:{border:{display:false},ticks:{color:_dsTx,font:{size:11}},grid:{display:false}},y:{border:{display:false},ticks:{color:_dsTx,callback:v=>fmtRk(v),font:{size:11},maxTicksLimit:5},grid:{color:_dsGrid}}}}});}
   // Donut GMV por marketplace (distribui GMV do cliente entre seus marketplaces)
   const porMp={shopee:0,ml:0,tiktok:0,shein:0};
   gmvCache.forEach(g=>{const cli=clientesCache.find(c=>c.id===g.clienteId);const mps=(cli?.marketplaces||['shopee']).filter(m=>porMp.hasOwnProperty(m));if(!mps.length)return;const share=(Number(g.gmv)||0)/mps.length;mps.forEach(m=>porMp[m]+=share);});
   Object.values(gpm).forEach(b=>{if(b.mp){porMp.shopee+=b.mp.shopee;porMp.tiktok+=b.mp.tiktok;porMp.ml+=b.mp.ml;}}); // automático: valor exato por marketplace
   const totalMp=Object.values(porMp).reduce((a,b)=>a+b,0);
   document.getElementById('donutTotal').textContent=fmtRk(totalMp);
-  const dctx=document.getElementById('gmvDonut');if(dctx){if(gmvDonutChart)gmvDonutChart.destroy();gmvDonutChart=new Chart(dctx.getContext('2d'),{type:'doughnut',data:{labels:['Shopee','TikTok Shop','Mercado Livre','Shein'],datasets:[{data:[porMp.shopee,porMp.tiktok,porMp.ml,porMp.shein],backgroundColor:[MP_COLOR.shopee,MP_COLOR.tiktok,MP_COLOR.ml,MP_COLOR.shein],borderWidth:0,cutout:'70%'}]},options:{responsive:true,maintainAspectRatio:true,animation:false,plugins:{legend:{display:false}}}});}
+  const dctx=document.getElementById('gmvDonut');if(dctx){if(gmvDonutChart)gmvDonutChart.destroy();gmvDonutChart=new Chart(dctx.getContext('2d'),{type:'doughnut',data:{labels:['Shopee','TikTok Shop','Mercado Livre','Shein'],datasets:[{data:[porMp.shopee,porMp.tiktok,porMp.ml,porMp.shein],backgroundColor:[MP_COLOR.shopee,MP_COLOR.tiktok,MP_COLOR.ml,MP_COLOR.shein],borderWidth:0,cutout:'74%'}]},options:{responsive:true,maintainAspectRatio:true,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>' '+fmtR(i.parsed)}}}}});}
   const legend=document.getElementById('donutLegend');const items=[['Shopee','shopee'],['TikTok Shop','tiktok'],['Mercado Livre','ml'],['Shein','shein']];
   legend.innerHTML=items.map(([nm,k])=>{const val=porMp[k];const pct=totalMp>0?Math.round(val/totalMp*100):0;return`<div class="dl-item"><span class="dl-dot" style="background:${MP_COLOR[k]}"></span><div class="dl-info"><div class="dl-name">${nm}</div><div class="dl-val">${fmtRk(val)}</div></div><div class="dl-pct">${pct}%</div></div>`;}).join('');
   // Desempenho geral cards
@@ -8317,7 +8309,7 @@ document.getElementById('closeGastoHistModal')?.addEventListener('click',()=>doc
 function notifRecalcular(){
   const itens=[];
   // 1) Cupons e descontos vencendo em 7 dias
-  clientesCache.forEach(c=>{
+  clientesCache.filter(c=>c.ativo!==false).forEach(c=>{
     const dd=diffDias(c.descontoFixoFim);
     if(dd!==null&&dd<=7&&dd>=0){itens.push({tipo:'amber',titulo:`Desconto vencendo — ${c.nome}`,sub:`Vence em ${dd}d`,pagina:'marketing'});}
     const dc=diffDias(c.cupomFim);
@@ -16696,6 +16688,19 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
+<link rel="stylesheet" href="lb-painel.css?v=4">
+<script>
+(function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
+ const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
+ topo.prepend($('mobileMenuBtn'));d.append($('notifBtn').parentElement,$('temaBtn'),document.querySelector('.sidebar .nav-user'));$('temaBtn').setAttribute('aria-label','Trocar entre claro e escuro');
+ const b=$('lpBusca'),a=$('lpAchados');let sel=0,l=[];
+ const fecha=()=>a.classList.remove('on'),abre=c=>{fecha();b.value='';b.blur();window.__client360(c.id);};
+ const pinta=()=>{const q=b.value.trim();if(!q)return fecha();l=window.__lpClientes(q);sel=Math.max(0,Math.min(sel,l.length-1));a.replaceChildren(...(l.length?l.map((c,i)=>{const x=document.createElement('button');x.type='button';x.textContent=c.nome;if(i===sel)x.className='sel';x.onmousedown=e=>{e.preventDefault();abre(c);};return x;}):[Object.assign(document.createElement('p'),{textContent:'Nenhum cliente com esse nome'})]));a.classList.add('on');};
+ b.oninput=()=>{sel=0;pinta();};addEventListener('pointerdown',e=>{if(!e.target.closest('.lp-busca'))fecha();});b.onblur=fecha;b.onfocus=pinta;
+ b.onkeydown=e=>{if(e.key==='ArrowDown'){sel++;pinta();e.preventDefault();}else if(e.key==='ArrowUp'){sel--;pinta();e.preventDefault();}else if(e.key==='Enter'&&l[sel]&&b.value.trim())abre(l[sel]);else if(e.key==='Escape')b.blur();};
+ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&getComputedStyle(b).visibility!=='hidden'){e.preventDefault();b.focus();}});
+})();
+</script>
 <script type="module" src="assistente.js?v=4"></script>
 </body>
 </html>
