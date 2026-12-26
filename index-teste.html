@@ -16688,7 +16688,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=1">
+<link rel="stylesheet" href="lb-painel.css?v=2">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
@@ -16696,7 +16696,7 @@ window.__padAplicar=async()=>{
  const b=$('lpBusca'),a=$('lpAchados');let sel=0,l=[];
  const fecha=()=>a.classList.remove('on'),abre=c=>{fecha();b.value='';b.blur();window.__client360(c.id);};
  const pinta=()=>{const q=b.value.trim();if(!q)return fecha();l=window.__lpClientes(q);sel=Math.max(0,Math.min(sel,l.length-1));a.replaceChildren(...(l.length?l.map((c,i)=>{const x=document.createElement('button');x.type='button';x.textContent=c.nome;if(i===sel)x.className='sel';x.onmousedown=e=>{e.preventDefault();abre(c);};return x;}):[Object.assign(document.createElement('p'),{textContent:'Nenhum cliente com esse nome'})]));a.classList.add('on');};
- b.oninput=()=>{sel=0;pinta();};b.onblur=fecha;b.onfocus=pinta;
+ b.oninput=()=>{sel=0;pinta();};addEventListener('pointerdown',e=>{if(!e.target.closest('.lp-busca'))fecha();});b.onblur=fecha;b.onfocus=pinta;
  b.onkeydown=e=>{if(e.key==='ArrowDown'){sel++;pinta();e.preventDefault();}else if(e.key==='ArrowUp'){sel--;pinta();e.preventDefault();}else if(e.key==='Enter'&&l[sel]&&b.value.trim())abre(l[sel]);else if(e.key==='Escape')b.blur();};
  addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();b.focus();}});
 })();
