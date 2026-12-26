@@ -174,3 +174,17 @@ html body .table-wrap.lp-cli table{min-width:0!important}
 html body .table-wrap.lp-cli .actions-cell{flex-wrap:nowrap;justify-content:flex-end}
 html body .c360-tab{min-width:0!important;table-layout:auto}
 @media(max-width:760px){html body .table-wrap.lp-cli th:nth-child(5){white-space:normal;width:74px;line-height:1.25}html body .table-wrap.lp-cli td:nth-child(5){padding-left:0}html body .table-wrap.lp-cli .cli-email{display:none}}
+html body .table-wrap.lp-cli :is(th,td){padding-left:10px!important;padding-right:10px!important}
+html body .table-wrap.lp-cli :is(th,td):first-child{padding-left:16px!important}
+html body .table-wrap.lp-cli :is(th,td):last-child{padding-right:14px!important}
+html body .table-wrap.lp-cli .cli-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .table-wrap.lp-cli .mp-badges{min-width:0;width:max-content}
+html body .table-wrap.lp-cli td.lp-resp{white-space:normal;max-width:104px;line-height:1.35}
+html body .table-wrap.lp-cli .actions-cell .btn{padding-left:9px!important;padding-right:9px!important}
+.lp-lista .lp-sel~.search-box{flex:0 1 190px;width:190px}
+@media(min-width:1500px){html body .table-wrap.lp-cli .cli-email{max-width:300px}.lp-lista .lp-sel~.search-box{flex-basis:240px;width:240px}}
+@media(max-width:760px){
+ html body .table-wrap.lp-cli :is(th,td){padding-left:5px!important;padding-right:5px!important}html body .table-wrap.lp-cli :is(th,td):first-child{padding-left:10px!important}
+ html body .table-wrap.lp-cli td{font-size:12.5px}html body .table-wrap.lp-cli :is(th,td):nth-child(5){width:62px;padding-right:10px!important}
+ html body .table-wrap.lp-cli :is(th,td):last-child{display:none!important}
+}
