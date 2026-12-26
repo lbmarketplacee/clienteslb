@@ -4695,7 +4695,7 @@ function tfRenderResumoEquipe(){
   const bar=document.getElementById('tfPessoaFiltroBar');if(!bar||tarefaView!=='atribuidas')return;
   const ab=todasTarefasCache.filter(t=>t.coluna!=='feito'&&t.responsavelEmail&&t.responsavelEmail!==currentEmail);
   const pessoas=['Caroline','Lídia','Guilherme','Duda','Lincoln','Outros'].filter(n=>JR_EMAIL[n]!==currentEmail&&(n!=='Outros'||ab.some(t=>tfDono(t)===n)));
-  const bt=(n,rot,l)=>{const atr=l.filter(tfAtrasada).length;return `<button type="button" class="tl-pes ${tarefaPessoaFiltro===n?'on':''}" aria-pressed="${tarefaPessoaFiltro===n}" onclick="window.__tfPessoa('${n}')">${n==='todos'?'':rtAv(n,30)}<span><b>${rot}</b><small>${l.length} aberta${l.length===1?'':'s'}${atr?` · <em>${atr} atrasada${atr>1?'s':''}</em>`:''}</small></span></button>`;};
+  const bt=(n,rot,l)=>{const atr=l.filter(tfAtrasada).length;return `<button type="button" class="tl-pes ${tarefaPessoaFiltro===n?'on':''}" aria-pressed="${tarefaPessoaFiltro===n}" onclick="window.__tfPessoa('${n}')">${n==='todos'?'':rtAv(n,30)}<span><b>${rot}</b><small>${l.length} aberta${l.length===1?'':'s'}${atr?`<em>${atr} atrasada${atr>1?'s':''}</em>`:''}</small></span></button>`;};
   bar.innerHTML=bt('todos','Todos',ab)+pessoas.map(n=>bt(n,n==='Outros'?'Quem saiu':n,ab.filter(t=>tfDono(t)===n))).join('');
 }
 const tfFixaChave=f=>f.periodicidade==='mensal'?clbHoje().slice(0,7):clbHoje();
@@ -5790,6 +5790,9 @@ const jrNome1=p=>p==='Caroline'?'Carol':p;
 const jrLogo=(c,n,px)=>`<span class="jn-logo" style="width:${px}px;height:${px}px"><i>${esc(ljIni(n))}</i>${/^https:\/\//.test(c?.logoUrl||'')?`<img src="${esc(c.logoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span>`;
 const jrEtapas=j=>jrModelo(j).map(e=>{const n=e.itens.length,ok=e.itens.filter(([k])=>jrSt(j,k)).length;return{...e,n,ok};});
 const jrBarra=j=>`<span class="jn-barra" aria-hidden="true">${jrEtapas(j).map(e=>`<i title="${esc(e.t)}: ${e.ok} de ${e.n}"><u style="width:${Math.round(e.ok/e.n*100)}%"></u></i>`).join('')}</span>`;
+/* "Contas criadas" dizia sempre a mesma frase; agora diz qual conta falta */
+const JR_MP={shopee:'Shopee',tiktok:'TikTok',ml:'Mercado Livre',shein:'SHEIN'};
+function jrProx(p,c){if(p.k==='contas'&&c){const f=(c.marketplaces||[]).filter(m=>JR_CONEXAO[m]&&!JR_CONEXAO[m](c)).map(m=>JR_MP[m]);if(f.length)return'Falta conectar '+f.join(', ').replace(/, ([^,]*)$/,' e $1');}return p.t.split(' — ')[0];}
 const jrPrazoTxt=p=>!p?'':p.resta<0?`<span class="tl-pz neg">Atrasado ${-p.resta} dia${p.resta<-1?'s':''}</span>`:p.resta===0?'<span class="tl-pz hj">Vence hoje</span>':`<span class="tl-pz">Faltam ${p.resta} dia${p.resta>1?'s':''}</span>`;
 function jrRender(){
   const top=document.getElementById('jrTop'),el=document.getElementById('jrCorpo'),det=document.getElementById('jrDet');if(!el)return;
@@ -5815,7 +5818,7 @@ function jrRender(){
       <select aria-label="Ver só de uma pessoa" onchange="window.__jrFiltro(this.value)"><option value="">Todas as pessoas</option>${JR_PESSOAS.map(p=>`<option value="${p}" ${jr.filtro===p?'selected':''}>${jrNome1(p)}</option>`).join('')}</select></div>
     ${mostra.length?`<div class="jn-lista ${op?'op':''}">${mostra.map(({j,s,p})=>{const c=cli(j.clienteId),dias=j.criadoEm?.seconds?Math.floor((Date.now()/1000-j.criadoEm.seconds)/86400):0,et=jrModelo(j).find(e=>e.k===s.etapa);
       return `<button type="button" class="jn-i" onclick="window.__jrAbrir('${j.id}')">${jrLogo(c,j.nome,34)}<span class="jn-n"><b>${esc(j.nome)}</b><small>${op?'Implantação concluída':`há ${dias} dia${dias===1?'':'s'}`}</small></span>${op?'':`<span class="jn-e"><small>${j.tipo==='saida'?'Saída':esc(et?.t||'Tudo feito')}</small>${jrBarra(j)}</span>
-        <span class="jn-p">${s.prox?esc(s.prox.t.split(' — ')[0]):'Tudo feito, pode concluir'}</span><span class="jn-q">${s.prox?rtAv(s.prox.q,22)+`<span>${jrNome1(s.prox.q)}</span>`:''}</span>${jrPrazoTxt(p)||'<span class="tl-pz"></span>'}`}</button>`;}).join('')}</div>`:'<p class="tl-vazio">Nenhum cliente nesse filtro.</p>'}</div>`;
+        <span class="jn-p">${s.prox?esc(jrProx(s.prox,c)):'Tudo feito, pode concluir'}</span><span class="jn-q">${s.prox?rtAv(s.prox.q,22)+`<span>${jrNome1(s.prox.q)}</span>`:''}</span>${jrPrazoTxt(p)||'<span class="tl-pz"></span>'}`}</button>`;}).join('')}</div>`:'<p class="tl-vazio">Nenhum cliente nesse filtro.</p>'}</div>`;
 }
 window.__jrNovo=async()=>{const id=document.getElementById('jrNovoCli').value;if(!id)return showToast('Escolha o cliente na lista ao lado.');
   const c=clientesCache.find(x=>x.id===id);
@@ -5891,13 +5894,14 @@ function clbDatasVarejo(ano){const nth=(m,sem,n)=>{if(n>0){const d=new Date(ano,
   l.push([`${ano}-03-15`,'Dia do Consumidor'],[nth(5,0,2),'Dia das Mães'],[`${ano}-06-12`,'Dia dos Namorados'],[nth(8,0,2),'Dia dos Pais'],[`${ano}-10-12`,'Dia das Crianças'],[nth(11,5,-1),'Black Friday'],[`${ano}-12-25`,'Natal']);
   const m=new Map();for(const [d,n] of l)m.set(d,m.has(d)?m.get(d)+' / '+n:n);return m;}
 /* dia útil: sábado/domingo passa pra segunda */
-function clbUtil(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6)x.setDate(x.getDate()+1);return x;}
+const clbFeriado=d=>/-(12-25|01-01)$/.test(clbIso(d)); /* 26/12/2026: Natal e 1º de janeiro não têm rotina; a do dia útil passa pro próximo */
+function clbUtil(d){const x=new Date(d);while(x.getDay()===0||x.getDay()===6||clbFeriado(x))x.setDate(x.getDate()+1);return x;}
 /* ocorrências de uma rotina no intervalo [ini, fim] (Date) → [{data, titulo}] */
 function clbOcorrencias(r,ini,fim){const out=[];const g=r.regra||{};const add=(d,tit)=>{const s=clbIso(d);if(d>=ini&&d<=fim&&!out.some(o=>o.data===s))out.push({data:s,titulo:tit||r.titulo});};
   if(g.t==='mensal'||g.t==='quinzenal'){const dias=g.t==='mensal'?[g.dia||1]:(g.dias||[1,15]);
     for(let y=ini.getFullYear(),m=ini.getMonth()-1;new Date(y,m,1)<=fim;m++){for(const dd of dias){const ult=new Date(y,m+1,0).getDate();let d=new Date(y,m,Math.min(dd,ult));if(g.util)d=clbUtil(d);add(d);}}}
-  else if(g.t==='semanal'||g.t==='escritorio'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if((g.sem||[]).includes(d.getDay()))add(new Date(d));}
-  else if(g.t==='diario_util'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6)add(new Date(d));}
+  else if(g.t==='semanal'||g.t==='escritorio'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if((g.sem||[]).includes(d.getDay())&&!clbFeriado(d))add(new Date(d));}
+  else if(g.t==='diario_util'){for(let d=new Date(ini);d<=fim;d.setDate(d.getDate()+1))if(d.getDay()>0&&d.getDay()<6&&!clbFeriado(d))add(new Date(d));}
   else if(g.t==='antes_datas'){for(const ano of new Set([ini.getFullYear(),fim.getFullYear()]))for(const [ds,nome] of clbDatasVarejo(ano)){const [a,mm,dd]=ds.split('-').map(Number);const d=new Date(a,mm-1,dd-(g.dias||5));add(d,`${r.titulo} (${nome})`);}}
   return out;}
 function clbRegraTxt(g){const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -5931,11 +5935,12 @@ function clbRender(){const root=document.getElementById('clbRoot');if(!root)retu
   const y=C.mes.getFullYear(),m=C.mes.getMonth(),prim=new Date(y,m,1),ini=new Date(y,m,1-prim.getDay()),varejo=new Map([...clbDatasVarejo(y-1),...clbDatasVarejo(y),...clbDatasVarejo(y+1)]);
   const filtra=o=>!C.filtro||(o.r.quem||[]).includes(C.filtro),semanas=Math.ceil((prim.getDay()+new Date(y,m+1,0).getDate())/7);
   const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const c14=new Date(hoje+'T12:00:00');c14.setDate(c14.getDate()-14);const corte=clbIso(c14); /* antes disso, dia sem registro não vira "0 de 7" */
   let grade='';for(let i=0;i<semanas*7;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const ds=clbIso(d),its=clbDoDia(ds).filter(filtra),dv=varejo.get(ds);
     const dia=its.filter(clbDiaria),esp=its.filter(o=>!clbDiaria(o)&&!clbEsc(o)),esc_=its.some(clbEsc),ok=dia.filter(o=>clbFeito(ds,o.r)).length;
     grade+=`<button type="button" class="cb-dia ${d.getMonth()!==m?'fora':''} ${ds===hoje?'hoje':''} ${ds===C.dia?'sel':''}" aria-pressed="${ds===C.dia}" aria-label="${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}, ${its.length} rotinas" onclick="window.__clbDia('${ds}')"><span class="cb-n"><b>${d.getDate()}</b>${dv?`<em>${esc(dv)}</em>`:''}</span>
       ${esp.map(o=>`<span class="cb-e ${clbFeito(ds,o.r)?'feita':''}">${rtAv((o.r.quem||[])[0],14)}<span>${esc(o.titulo)}</span></span>`).join('')}
-      <span class="cb-pe">${dia.length?(ds<CLB_INICIO?'':ds<=hoje?`${ok} de ${dia.length} do dia`:`${dia.length} do dia`):''}${esc_?`${dia.length?' · ':''}escritório`:''}</span></button>`;}
+      <span class="cb-pe">${dia.length?(ds<corte&&!ok?'':ds<=hoje?`${ok} de ${dia.length} do dia`:`${dia.length} do dia`):''}${esc_?`<i>escritório</i>`:''}</span></button>`;}
   const dd=new Date(C.dia+'T12:00:00'),doDia=clbDoDia(C.dia).filter(filtra),lDia=doDia.filter(o=>!clbEsc(o)),es=doDia.find(clbEsc);
   /* ficou pra trás: 14 dias, uma linha por rotina */
   const atr=new Map();for(let i=1;i<=14;i++){const d=new Date(hoje+'T12:00:00');d.setDate(d.getDate()-i);const ds=clbIso(d);if(ds<CLB_INICIO)continue;for(const o of clbDoDia(ds).filter(filtra))if(!clbEsc(o)&&!clbFeito(ds,o.r)){if(!atr.has(o.r.id))atr.set(o.r.id,{o,dias:[]});atr.get(o.r.id).dias.push(ds);}}
@@ -16675,7 +16680,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=21">
+<link rel="stylesheet" href="lb-painel.css?v=22">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);

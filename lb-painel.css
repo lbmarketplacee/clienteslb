@@ -534,3 +534,6 @@ html body #page-checklisthub .chk-hub-grid{display:block!important;background:va
  .jn-i{grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}.jn-i .jn-p{grid-column:2/-1;grid-row:2;color:var(--ds-text-2)}.jn-i .tl-pz{min-width:0}
  .jn-acs{margin-left:0}html body #jrTop select{flex:1;width:auto}#jrTop{width:100%}
 }
+.tl-pes{flex:1 1 128px;padding:12px 14px;min-width:0}.tl-pes em{display:block}.tl-pes:first-child em{display:block}
+.cb-pe{display:flex;flex-direction:column}.cb-pe i{font-style:normal}
+.jn-bol{position:relative}.jn-et.pronta .jn-bol::after{content:'';position:absolute;left:6.5px;top:3.5px;width:4px;height:8px;border:solid var(--ds-surface);border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
