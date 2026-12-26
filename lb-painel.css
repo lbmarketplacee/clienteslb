@@ -433,3 +433,4 @@ html body #page-acessos .ac-apagar{color:var(--red)!important}
 #page-acessos .ac-logt td{white-space:normal;overflow-wrap:anywhere}#page-acessos .ac-logt td:last-child{white-space:nowrap}
 @media(min-width:901px){html body #page-acessos .ac-lado{max-height:calc(100vh - var(--lp-h) - 124px)}}
 @media(max-width:600px){.ac-logt th,.ac-logt td{padding:9px 10px;font-size:12px}}
+#page-acessos .ac-logt table{min-width:0!important}
