@@ -6329,12 +6329,12 @@ function ljProdutosHtml(c){
   const linha=l=>{const s=l.sh;const sub=(l.mapa?`<span class="lj-cod" title="Código LB — o mesmo produto nas 3 plataformas">${esc(l.mapa.codigo)}</span> `:'')+(s?`${s.temVariacao?`${s.variacoes.length} variações`:'sem variação'}${s.sku?` · ${esc(s.sku)}`:''}`:(l.tt?'só no TikTok':'só no Mercado Livre'))+ljConfirmarHtml(l);
     return `<tr class="${lj.aj?.k===l.k?'sel':''}">
       <td><div class="lj-prod"><div class="lj-foto">${l.foto?`<img src="${esc(l.foto)}" loading="lazy" alt="">`:''}</div><div style="min-width:0"><b title="${esc(l.nome)}">${esc(l.nome)}</b><div class="lj-sub">${sub}</div></div></div></td>
-      <td>${l.classe?`<span class="lj-cv ${cls[l.classe]}">${l.classe}</span>`:'<span class="lj-na">—</span>'}${l.vendas30?`<div class="lj-sub">${l.vendas30} vend./30d</div>`:''}</td>
+      <td>${l.classe?`<span class="lj-cv ${cls[l.classe]}">${l.classe}</span>`:'<span class="lj-na">—</span>'}${l.vendas30?`<div class="lj-sub">${l.vendas30} em 30 dias</div>`:''}</td>
       <td>${s?`<b>${fmtR(s.precoMin)}${s.precoMax>s.precoMin?'+':''}</b><div class="lj-sub ${s.emPromocao?'ok':'at'}">${s.emPromocao?'no desconto':'fora do desconto'}</div>`:l.mapa?.estado?.shopee==='oculto'?'<span class="lj-na at" title="O anúncio existe na Shopee, mas está oculto">oculto na Shopee</span>':'<span class="lj-na">não tem</span>'}</td>
       <td>${l.tt&&l.tt.status&&l.tt.status!=='ACTIVATE'?`<b>${fmtR(lj.prod.ttDesc[String(l.tt.id)]||l.tt.preco)}</b><div class="lj-sub at">${{FREEZE:'congelado pela TikTok',PENDING:'em análise',FAILED:'reprovado',SELLER_DEACTIVATED:'desativado',PLATFORM_DEACTIVATED:'desativado pela TikTok',DRAFT:'rascunho'}[l.tt.status]||l.tt.status}</div>`:l.tt?(lj.prod.ttDesc[String(l.tt.id)]?`<b>${fmtR(lj.prod.ttDesc[String(l.tt.id)])}</b><div class="lj-sub ok">no desconto</div>`:`<b>${fmtR(l.tt.preco)}</b><div class="lj-sub at">fora do desconto</div>`):'<span class="lj-na">não tem</span>'}</td>
-      <td>${ljCel(l.ml,l.ml?.preco,l.ml?`${l.ml.ids.length} anúncio(s)`:'')}</td>
-      <td>${s?`<b class="${(s.estoque||0)<=0?'lj-ruim':''}">${s.estoque??'—'}</b>${s.variacoesZeradas?`<div class="lj-sub at">${s.variacoesZeradas} zerada(s)</div>`:''}`:(l.tt?l.tt.estoque:l.ml?.estoque??'—')}</td>
-      <td><div style="display:flex;gap:6px;justify-content:flex-end">${rxBotao(l)}${s?`<button class="btn btn-sm ${lj.aj?.k===l.k?'btn-gold':'btn-ghost'}" onclick="window.__ljAjAbrir('${l.k}')">Ajustar</button><button class="btn btn-sm btn-ghost" style="color:#e5484d" title="Zera o estoque de todas as variações na Shopee, TikTok e Mercado Livre" onclick="window.__ljZerar('${l.k}')">Zerar estoque</button>`:''}</div></td></tr>`;};
+      <td>${ljCel(l.ml,l.ml?.preco,l.ml?`${l.ml.ids.length} ${l.ml.ids.length===1?'anúncio':'anúncios'}`:'')}</td>
+      <td>${s?`<b class="${(s.estoque||0)<=0?'lj-ruim':''}">${s.estoque??'—'}</b>${s.variacoesZeradas?`<div class="lj-sub at">${s.variacoesZeradas} ${s.variacoesZeradas===1?'zerada':'zeradas'}</div>`:''}`:(l.tt?l.tt.estoque:l.ml?.estoque??'—')}</td>
+      <td><div style="display:flex;gap:6px;justify-content:flex-end">${rxBotao(l)}${s?`<button class="btn btn-sm ${lj.aj?.k===l.k?'btn-gold':'btn-ghost'}" onclick="window.__ljAjAbrir('${l.k}')">Ajustar</button><button class="btn btn-sm btn-ghost" style="color:var(--ds-neg)" title="Zera o estoque de todas as variações na Shopee, TikTok e Mercado Livre" onclick="window.__ljZerar('${l.k}')">Zerar</button>`:''}</div></td></tr>`;};
   const filtros=LJ_FILTROS.map(([k,n,fn])=>{const q=P.linhas.filter(fn).length;return (k==='todos'||q)?`<button class="chip ${lj.filtro===k?'active':''}" onclick="window.__ljFiltro('${k}')">${n} <b>${q}</b></button>`:'';}).join('');
   const tabela=`<div class="panel lj-tab-panel"><div class="panel-head"><h3>Catálogo da loja</h3><span class="p-sub">${P.linhas.length} produtos · ${P.mapaQuando?`mapa de ${new Date(P.mapaQuando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'sem mapa ainda'} <a href="#" onclick="event.preventDefault();window.__ljMapaRefazer(this)">atualizar mapa</a>${P.curvaQuando?` · curva de ${new Date(P.curvaQuando).toLocaleDateString('pt-BR')}`:' · sem curva ABC (analisar na Shopee → Curva ABC)'}</span></div>
     ${P.erros.length?`<div class="lj-alerta at" style="margin-bottom:12px"><span class="lj-dot at"></span><span><b>Não li tudo</b><small>${esc(P.erros.join(' · '))}</small></span></div>`:''}
@@ -16742,7 +16742,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=9">
+<link rel="stylesheet" href="lb-painel.css?v=10">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
