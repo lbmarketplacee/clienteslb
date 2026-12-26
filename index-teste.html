@@ -2168,7 +2168,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
       <div class="page active" id="page-dashboard">
         <div class="lp-grade">
           <section class="lp-q lp-largo"><h3><span>GMV total acumulado</span></h3>
-            <div class="lp-num" id="sumGmv">R$ 0</div><p class="lp-leg">Evolução mensal<span id="sumGmvFoot" hidden></span></p>
+            <div class="lp-num" id="sumGmv">R$ 0</div><div class="lp-fora" id="gmvFora" hidden></div><p class="lp-leg"><span id="gmvLeg">Evolução mensal</span><span id="sumGmvFoot" hidden></span></p>
             <div class="lp-graf"><canvas id="gmvLineChart"></canvas></div></section>
           <section class="lp-q"><h3><span>GMV por marketplace</span></h3>
             <div class="donut-wrap"><div class="donut-canvas"><canvas id="gmvDonut"></canvas><div class="donut-center"><div class="dc-label">Total</div><div class="dc-val" id="donutTotal">R$ 0</div></div></div><div class="donut-legend" id="donutLegend"></div></div></section>
@@ -4004,7 +4004,7 @@ function startListeners(){if(unsubC)return;
     unsubC=onSnapshot(doc(db,"clientes",portalClienteId()),d=>{clientesCache=d.exists()?[{id:d.id,...d.data()}]:[];renderAll();portalAviso();},e=>console.error('[portal]',e));
     setTimeout(()=>{try{location.hash='#marketing';window.__irParaMarketing('mercadolivre');setTimeout(()=>{window.__mlSubTab('gmv');portalAviso();},700);}catch(e){}},900);
     return;}
-startTarefasListener();startCadastrosListener();setTimeout(()=>{try{ppIniciar();}catch(e){}},1500);unsubC=onSnapshot(query(collection(db,"clientes"),orderBy("nome")),snap=>{clientesCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderAllAgendado();if(document.getElementById('page-loja')?.classList.contains('active')&&(document.getElementById('ljSel')?.options.length||0)<=1)ljIniciar();});unsubG=onSnapshot(query(collection(db,"gmv"),orderBy("mes","desc")),snap=>{gmvCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderSummary();renderDashCharts();renderPerformanceTab();});unsubCt=onSnapshot(query(collection(db,"contratos"),orderBy("timestamp","desc")),snap=>{contratosCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderContratosTab();renderDashCharts();});/* 26/11/2026: as ~800 conversas do WhatsApp só baixam se abrir a tela delas (antes atrasavam ~20 s o resto) */if(/^#(whatsapp|comercial|crm)/.test(location.hash))whatsappIniciar();}
+foraIniciar();startTarefasListener();startCadastrosListener();setTimeout(()=>{try{ppIniciar();}catch(e){}},1500);unsubC=onSnapshot(query(collection(db,"clientes"),orderBy("nome")),snap=>{clientesCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderAllAgendado();if(document.getElementById('page-loja')?.classList.contains('active')&&(document.getElementById('ljSel')?.options.length||0)<=1)ljIniciar();});unsubG=onSnapshot(query(collection(db,"gmv"),orderBy("mes","desc")),snap=>{gmvCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderSummary();renderDashCharts();renderPerformanceTab();});unsubCt=onSnapshot(query(collection(db,"contratos"),orderBy("timestamp","desc")),snap=>{contratosCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderContratosTab();renderDashCharts();});/* 26/11/2026: as ~800 conversas do WhatsApp só baixam se abrir a tela delas (antes atrasavam ~20 s o resto) */if(/^#(whatsapp|comercial|crm)/.test(location.hash))whatsappIniciar();}
 /* NAV */
 /* ===== MENU MOBILE (abrir/fechar) ===== */
 function fecharMenuMobile(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
@@ -4122,7 +4122,16 @@ let __rAllUlt=0,__rAllTimer=null;
 function renderAllAgendado(){const agora=Date.now();if(!__rAllUlt){__rAllUlt=agora;renderAll();return;}if(__rAllTimer)return;
   const falta=Math.max(0,30000-(agora-__rAllUlt));__rAllTimer=setTimeout(function rodar(){if(document.hidden){__rAllTimer=setTimeout(rodar,5000);return;}__rAllTimer=null;__rAllUlt=Date.now();try{renderAll();}catch(e){console.warn('[renderAll]',e);}},falta);}
 function renderAll(){document.getElementById('cmCardCriarProdutos')?.classList.toggle('hidden',!podeProdutos());if(isLincoln())renderDashCobrancas();renderSummary();renderTable();renderDashCharts();notifRecalcular();sgmvRenderizar();mlApiRenderizar();ttRenderizar();ttGmvRenderizar();try{cmRenderShein();}catch(e){}mlOfRenderizar();guRenderizar();cmRenderTudo();adsRenderizar();relPreencherClientes();}
-function renderSummary(){let da=0,ca=0,st=0;const clientesAtivos=clientesCache.filter(c=>c.ativo!==false);clientesAtivos.forEach(c=>{const dd=diffDias(c.descontoFixoFim),dc=diffDias(c.cupomFim);if(dd!==null&&dd<=7&&dd>=0)da++;if(dc!==null&&dc<=7&&dc>=0)ca++;st+=Number(c.saldoAds)||0;});let gt=0;try{gt=Object.values(gmvPorMes()).reduce((a,b)=>a+(Number(b.gmv)||0),0);}catch(e){gt=gmvCache.reduce((a,g)=>a+(Number(g.gmv)||0),0);} /* 01/11/2026: manual + automático (mesma conta do gráfico e da rosca) */animateTo(document.getElementById('sumTotal'),clientesAtivos.length,v=>Math.round(v));animateTo(document.getElementById('sumDesconto'),da,v=>Math.round(v));animateTo(document.getElementById('sumCupom'),ca,v=>Math.round(v));animateTo(document.getElementById('sumSaldo'),st,v=>fmtR(v));animateTo(document.getElementById('sumGmv'),gt,v=>fmtR(v));
+let foraDoc=null,foraUnsub=null;
+function foraIniciar(){if(foraUnsub||!isLincoln())return;foraUnsub=onSnapshot(doc(db,'financeiroLB','foraDoSistema'),d=>{foraDoc=d.exists()?d.data():{};renderSummary();renderDashCharts();},e=>console.warn('[fora do sistema]',e.code));}
+function foraTotal(){return Object.values(foraDoc?.anos||{}).reduce((a,v)=>a+(Number(v)||0),0);}
+function foraLinha(sis){const el=document.getElementById('gmvFora');if(!el)return;const f=foraTotal();el.hidden=!foraDoc;if(!foraDoc)return;
+  document.getElementById('gmvLeg').textContent=f?'Evolução mensal das lojas do sistema':'Evolução mensal';
+  el.innerHTML=(f?`<span>Lojas no sistema <b>${fmtR(sis)}</b></span><span>Fora do sistema <b>${fmtR(f)}</b> <small>estimativa</small></span>`:'')+`<button type="button" onclick="window.__foraEditar()">${f?'Editar':'Somar clientes fora do sistema'}</button>`;}
+window.__foraSalvar=async(ano,valor)=>{await setDoc(doc(db,'financeiroLB','foraDoSistema'),{anos:{[ano]:valor},atualizadoEm:serverTimestamp(),atualizadoPor:currentEmail},{merge:true});};
+window.__foraEditar=async()=>{const ano=String(new Date().getFullYear());const v=prompt(`Vendas em ${ano} dos clientes fora do sistema (R$). 0 tira da conta.`,String(foraDoc?.anos?.[ano]||''));if(v===null)return;const n=lbValorBR(v);if(!(n>=0)){lbAvisar('Valor inválido.');return;}
+  try{await window.__foraSalvar(ano,n);showToast('Valor salvo.');}catch(e){showToast('Erro ao salvar: '+e.message);}};
+function renderSummary(){let da=0,ca=0,st=0;const clientesAtivos=clientesCache.filter(c=>c.ativo!==false);clientesAtivos.forEach(c=>{const dd=diffDias(c.descontoFixoFim),dc=diffDias(c.cupomFim);if(dd!==null&&dd<=7&&dd>=0)da++;if(dc!==null&&dc<=7&&dc>=0)ca++;st+=Number(c.saldoAds)||0;});let gt=0;try{gt=Object.values(gmvPorMes()).reduce((a,b)=>a+(Number(b.gmv)||0),0);}catch(e){gt=gmvCache.reduce((a,g)=>a+(Number(g.gmv)||0),0);} /* 01/11/2026: manual + automático (mesma conta do gráfico e da rosca) */animateTo(document.getElementById('sumTotal'),clientesAtivos.length,v=>Math.round(v));animateTo(document.getElementById('sumDesconto'),da,v=>Math.round(v));animateTo(document.getElementById('sumCupom'),ca,v=>Math.round(v));animateTo(document.getElementById('sumSaldo'),st,v=>fmtR(v));animateTo(document.getElementById('sumGmv'),gt+foraTotal(),v=>fmtR(v));foraLinha(gt);
 document.getElementById('sumDescontoFoot').innerHTML=da===0?'<span class="ok">Tudo em dia</span>':'<span class="down">Atenção necessária</span>';
 document.getElementById('sumCupomFoot').innerHTML=ca===0?'<span class="ok">Tudo em dia</span>':'<span class="down">Atenção necessária</span>';
 }
@@ -4190,11 +4199,11 @@ function renderDashCharts(){
   const porMp={shopee:0,ml:0,tiktok:0,shein:0};
   gmvCache.forEach(g=>{const cli=clientesCache.find(c=>c.id===g.clienteId);const mps=(cli?.marketplaces||['shopee']).filter(m=>porMp.hasOwnProperty(m));if(!mps.length)return;const share=(Number(g.gmv)||0)/mps.length;mps.forEach(m=>porMp[m]+=share);});
   Object.values(gpm).forEach(b=>{if(b.mp){porMp.shopee+=b.mp.shopee;porMp.tiktok+=b.mp.tiktok;porMp.ml+=b.mp.ml;}}); // automático: valor exato por marketplace
-  const totalMp=Object.values(porMp).reduce((a,b)=>a+b,0);
+  const _fora=foraTotal(),_foraCor=(getComputedStyle(document.documentElement).getPropertyValue('--ds-text-3')||'#8a877f').trim();const totalMp=Object.values(porMp).reduce((a,b)=>a+b,0)+_fora;
   document.getElementById('donutTotal').textContent=fmtRk(totalMp);
-  const dctx=document.getElementById('gmvDonut');if(dctx){if(gmvDonutChart)gmvDonutChart.destroy();gmvDonutChart=new Chart(dctx.getContext('2d'),{type:'doughnut',data:{labels:['Shopee','TikTok Shop','Mercado Livre','Shein'],datasets:[{data:[porMp.shopee,porMp.tiktok,porMp.ml,porMp.shein],backgroundColor:[MP_COLOR.shopee,MP_COLOR.tiktok,MP_COLOR.ml,MP_COLOR.shein],borderWidth:0,cutout:'74%'}]},options:{responsive:true,maintainAspectRatio:true,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>' '+fmtR(i.parsed)}}}}});}
-  const legend=document.getElementById('donutLegend');const items=[['Shopee','shopee'],['TikTok Shop','tiktok'],['Mercado Livre','ml'],['Shein','shein']];
-  legend.innerHTML=items.map(([nm,k])=>{const val=porMp[k];const pct=totalMp>0?Math.round(val/totalMp*100):0;return`<div class="dl-item"><span class="dl-dot" style="background:${MP_COLOR[k]}"></span><div class="dl-info"><div class="dl-name">${nm}</div><div class="dl-val">${fmtRk(val)}</div></div><div class="dl-pct">${pct}%</div></div>`;}).join('');
+  const dctx=document.getElementById('gmvDonut');if(dctx){if(gmvDonutChart)gmvDonutChart.destroy();gmvDonutChart=new Chart(dctx.getContext('2d'),{type:'doughnut',data:{labels:['Shopee','TikTok Shop','Mercado Livre','Shein','Fora do sistema'],datasets:[{data:[porMp.shopee,porMp.tiktok,porMp.ml,porMp.shein,_fora],backgroundColor:[MP_COLOR.shopee,MP_COLOR.tiktok,MP_COLOR.ml,MP_COLOR.shein,_foraCor],borderWidth:0,cutout:'74%'}]},options:{responsive:true,maintainAspectRatio:true,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>' '+fmtR(i.parsed)}}}}});}
+  const legend=document.getElementById('donutLegend');const items=[['Shopee','shopee'],['TikTok Shop','tiktok'],['Mercado Livre','ml'],['Shein','shein'],...(_fora?[['Fora do sistema','fora']]:[])];
+  legend.innerHTML=items.map(([nm,k])=>{const val=k==='fora'?_fora:porMp[k];const pct=totalMp>0?Math.round(val/totalMp*100):0;return`<div class="dl-item"><span class="dl-dot" style="background:${k==='fora'?_foraCor:MP_COLOR[k]}"></span><div class="dl-info"><div class="dl-name">${nm}</div><div class="dl-val">${fmtRk(val)}</div></div><div class="dl-pct">${pct}%</div></div>`;}).join('');
   // Desempenho geral cards
   const _mesesAds=Object.values(gpm).filter(b=>b.ads>0);const at=_mesesAds.reduce((a,b)=>a+b.ads,0);const gt=_mesesAds.reduce((a,b)=>a+b.gmv,0); // Ads real (manual até ago + APIs); ROI só nos meses com Ads
   document.getElementById('dashMeses').textContent=meses.length;
@@ -12054,8 +12063,8 @@ document.querySelectorAll('.cm-tool-card').forEach(b=>b.addEventListener('click'
   if(alvo==='tiktokshop')window.__tiktokSubTab('gmv');
   if(alvo==='shein')cmRenderShein();
   if(alvo==='perguntas')pqIniciar();
-  if(alvo==='decoracao'){const r=document.getElementById('decorRoot');if(r&&!r.querySelector('iframe'))r.innerHTML='<iframe src="/decoracao.html?embed=1" title="Decoração da loja" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;background:transparent"></iframe>';}
-  if(alvo==='caleditorial'){const r=document.getElementById('calEdRoot');if(r&&!r.querySelector('iframe'))r.innerHTML='<iframe src="/calendario-editorial.html?embed=1" title="Calendário editorial" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;background:transparent"></iframe>';}
+  if(alvo==='decoracao'){const r=document.getElementById('decorRoot');if(r&&!r.querySelector('iframe'))r.innerHTML='<iframe src="/decoracao.html?embed=1&v=2" title="Decoração da loja" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;background:transparent"></iframe>';}
+  if(alvo==='caleditorial'){const r=document.getElementById('calEdRoot');if(r&&!r.querySelector('iframe'))r.innerHTML='<iframe src="/calendario-editorial.html?embed=1&v=2" title="Calendário editorial" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;background:transparent"></iframe>';}
   if(alvo==='relatorio'){dtRender();cdRender();}
   if(alvo==='centralcliente')window.__ccLista();
   if(alvo==='criarprodutos'){const h=document.getElementById('prodHeroMps');if(h&&!h.innerHTML)h.innerHTML=['shopee','ml','tiktok'].map(m=>`<span title="${MP_L[m]}">${mpIco(m,17)}</span>`).join('');cpRender();pxRender();}
@@ -12457,7 +12466,7 @@ async function iaFetch(url,opts){
 }
 async function iaAtualizarPainel(){
   const g=await iaGasto().catch(()=>null);const cfg=await iaConfig();if(!g)return;
-  document.querySelectorAll('.ia-gasto').forEach(el=>{el.innerHTML=`<span>Gasto com IA (estimado): <b>hoje ${fmtR(g.dia)}</b> · mês ${fmtR(g.mes)} · ${g.fotosMes} foto(s) no mês</span>${isLincoln()?` <span style="color:var(--text-dim)">· limite ${fmtR(cfg.limiteDiarioBRL)}/dia (${cfg.modo}) <a href="#" style="color:var(--gold)" onclick="event.preventDefault();window.__iaLimite()">mudar</a></span>`:''}`;});
+  document.querySelectorAll('.ia-gasto').forEach(el=>{el.innerHTML=`<span>Gasto com IA (estimado): <b>hoje ${fmtR(g.dia)}</b> · mês ${fmtR(g.mes)} · ${g.fotosMes} ${g.fotosMes===1?"foto":"fotos"} no mês</span>${isLincoln()?` <span style="color:var(--text-dim)">· limite ${fmtR(cfg.limiteDiarioBRL)}/dia (${cfg.modo}) <a href="#" style="color:var(--gold)" onclick="event.preventDefault();window.__iaLimite()">mudar</a></span>`:''}`;});
 }
 window.__iaLimite=async()=>{
   const cfg=await iaConfig();const v=prompt(`Limite diário de gasto com IA (R$). 0 = sem limite.`,String(cfg.limiteDiarioBRL));if(v===null)return;
@@ -16754,7 +16763,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=13">
+<link rel="stylesheet" href="lb-painel.css?v=14">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);

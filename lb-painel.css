@@ -351,3 +351,18 @@ html body .mk2 .dt-vezes{font-size:26px}html body .mk2 .dt-num{font-size:24px}
 @media(max-width:860px){#page-marketing.mk2 .cm-card-grid{grid-template-columns:minmax(0,1fr)}html body .mk2 .cc-lin{grid-template-columns:minmax(0,1fr) auto}html body .mk2 .cc-barra input{flex:1 1 100%}
  html body .mk2 :is(.sgmv-summary,.mk-faixa,.cc-stats,.cup-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}html body .mk2 :is(.sgmv-summary>.summary-card,.mk-faixa>div,.cc-stat,.cup-kpi){border-top:1px solid var(--ds-border)!important;margin-top:-1px}
  .mk2 .pq-pe{flex-direction:column}.mk2 .pq-filtros{flex-wrap:nowrap;overflow-x:auto}.mk2 .pq-filtros .chip{flex:none}.mk2 .dvl-cab b{flex-basis:100%}html body .mk2 .dvl-so{margin-left:0}.mk2 .cm-viz{width:100%}}
+/* Caixa da Loja e Saúde sem cor fixa */
+html body .mk2 .fin-card{background:var(--ds-surface)!important;border:1px solid var(--ds-border)!important}
+html body .mk2 .fin-card.prob,html body .mk2 .saude-card.prob{border-color:var(--ds-border)!important}
+.mk2 .fin-saldo{color:var(--ds-text)}
+.mk2 .fin-variacao-up{color:var(--green)}.mk2 .fin-variacao-down{color:var(--red)}
+.mk2 .fin-barras span{background:var(--ds-accent);opacity:.35}.mk2 .fin-barras span:last-child{background:var(--ds-accent);opacity:1}
+.mk2 .saude-card{background:var(--ds-surface)}
+@media (min-width:1100px){.mk2 .prod-regras{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Dashboard: clientes fora do sistema */
+.lp-fora{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:8px 0 2px;font-size:13px;color:var(--ds-text-2)}
+.lp-fora[hidden]{display:none}
+.lp-fora b{color:var(--ds-text);font-weight:600;font-variant-numeric:tabular-nums}
+.lp-fora small{font-size:12px;color:var(--ds-text-3)}
+.lp-fora button{border:0;background:none;padding:0;font:inherit;color:var(--ds-text-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lp-fora button:hover{color:var(--ds-text)}
