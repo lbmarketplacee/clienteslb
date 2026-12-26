@@ -145,3 +145,5 @@ html .sg-ev.st-veio{background:var(--verde2)!important}html .sg-ev.st-faltou{bac
 .tb:has(td:last-child>.btn) tbody td:last-child{position:sticky;right:0;background:var(--card);box-shadow:-10px 0 10px -10px rgba(20,18,12,.22)}
 .tb .dd,.lk{font-size:12px;color:var(--dim)}.lk{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 .c-ficha:empty{background:var(--soft);border-left:0}
+#garTb td:nth-child(-n+2),#precTb td{white-space:normal}#precTb td:first-child,#precTb td:nth-child(3),#precTb td:last-child{white-space:nowrap}#garTb td:first-child{min-width:190px}
+#garTb .quebra{min-width:170px}#garTb .quebra .tag{display:block;background:none;padding:0;margin:0;white-space:normal;font-size:12.5px;font-weight:400;line-height:1.45}
