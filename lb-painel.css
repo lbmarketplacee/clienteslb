@@ -261,3 +261,6 @@ html body #page-loja .lj-prod-busca{margin-left:auto;width:210px;height:34px;pad
 #page-loja .lj-prod{max-width:300px}
 #page-loja .lj-tabela .btn-sm{padding:5px 10px;white-space:nowrap}
 #page-loja .p-sub a{color:var(--ds-text);text-decoration:underline;text-underline-offset:2px}
+#page-loja .lj-prod-grid .lj-tabela td:last-child:not([colspan]){position:sticky;right:0;background:var(--ds-surface);padding-left:8px}
+@media(max-width:1400px){#page-loja .lj-prod{max-width:230px}#page-loja .lj-prod-grid .lj-tabela td,#page-loja .lj-prod-grid .lj-tabela th{padding-left:8px;padding-right:8px}}
+@media(max-width:760px){#page-loja .lj-prod-grid .lj-tabela td:last-child{position:static}}

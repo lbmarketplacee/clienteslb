@@ -3186,6 +3186,7 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
     <div style="min-width:0"><h2 id="ljNome">Central da Loja</h2><p id="ljSub">Escolha um cliente: tudo dele num lugar só.</p></div>
     <div class="lj-hero-acoes">
       <div class="lj-busca"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><select id="ljSel" aria-label="Escolher cliente" onchange="window.__ljTrocar(this.value)"></select></div>
+      <button class="btn btn-ghost" id="ljFicha" onclick="window.__client360(document.getElementById('ljSel').value)">Ver ficha</button>
     </div>
   </div>
   <div class="prod-tabs lj-tabs" id="ljTabs"></div>
@@ -6164,25 +6165,50 @@ function ljIniciar(){
   sel.innerHTML='<option value="">Escolha o cliente…</option>'+ativos.map(c=>`<option value="${c.id}" ${c.id===lj.id?'selected':''}>${esc(c.nome||c.id)}</option>`).join('');
   ljRender();if(lj.id&&!lj.logs)ljLogs();
 }
-window.__ljTrocar=id=>{setTimeout(()=>{if(lj.tab==='anuncios')ljCarregarTeo();if(lj.tab==='historico')ljCarregarHist();},0);lj.id=id||null;lj.logs=null;lj.estr=null;lj.prod=null;lj.aj=null;lj.agenda=null;lj.acao=null;lj.teo=null;lj.hist=null;lj.adsSim=null;lj.rel=null;if(lj.tab==='promocoes')setTimeout(ljCarregarAgenda,0);if(lj.tab==='produtos'&&id)setTimeout(ljCarregarProdutos,0);try{localStorage.setItem('ljCliente',lj.id||'');}catch(e){}ljRender();if(lj.id)ljLogs();};
-window.__ljAbrir=id=>{lj.id=id;lj.logs=null;lj.estr=null;lj.prod=null;lj.aj=null;lj.agenda=null;lj.acao=null;lj.teo=null;lj.hist=null;lj.adsSim=null;lj.rel=null;try{localStorage.setItem('ljCliente',id);}catch(e){}document.querySelector('.nav-item[data-page="loja"]')?.click();};
+window.__ljTrocar=id=>{lj.busca='';lj.mostra=60;setTimeout(()=>{if(lj.tab==='anuncios')ljCarregarTeo();if(lj.tab==='historico')ljCarregarHist();},0);lj.id=id||null;lj.logs=null;lj.estr=null;lj.prod=null;lj.aj=null;lj.agenda=null;lj.acao=null;lj.teo=null;lj.hist=null;lj.adsSim=null;lj.rel=null;if(lj.tab==='promocoes')setTimeout(ljCarregarAgenda,0);if(lj.tab==='produtos'&&id)setTimeout(ljCarregarProdutos,0);try{localStorage.setItem('ljCliente',lj.id||'');}catch(e){}ljRender();if(lj.id)ljLogs();};
+window.__ljAbrir=id=>{lj.busca='';lj.mostra=60;lj.id=id;lj.logs=null;lj.estr=null;lj.prod=null;lj.aj=null;lj.agenda=null;lj.acao=null;lj.teo=null;lj.hist=null;lj.adsSim=null;lj.rel=null;try{localStorage.setItem('ljCliente',id);}catch(e){}document.querySelector('.nav-item[data-page="loja"]')?.click();};
 async function ljLogs(){const id=lj.id;try{const sn=await getDocs(query(collection(db,'automacaoLog'),where('clienteId','==',id),limit(120)));
-  if(lj.id!==id)return;lj.logs=sn.docs.map(d=>d.data()).sort((a,b)=>(ljMs(b.quando)||0)-(ljMs(a.quando)||0)).slice(0,10);}catch(e){lj.logs=[];console.warn('[loja] log',e);}ljRender();}
+  if(lj.id!==id)return;lj.logs=sn.docs.map(d=>d.data()).sort((a,b)=>(ljMs(b.quando)||0)-(ljMs(a.quando)||0)).slice(0,40);}catch(e){lj.logs=[];console.warn('[loja] log',e);}ljRender();}
+const ljExt=new Map(); // por cliente: {dias:[{d,shopee,tiktok,ml,ped}], ferias}
+const ljDiaBR=(off=0)=>new Date(Date.now()-3*3600000-off*86400000).toISOString().slice(0,10);
+async function ljExtra(c){const velho=ljExt.get(c.id);if(velho&&Date.now()-velho.em<600000)return;const x={em:Date.now(),dias:velho?.dias||null,ferias:velho?.ferias||null};ljExt.set(c.id,x);
+  const pinta=()=>{if(lj.id===c.id&&lj.tab==='visao')ljRender();};
+  const dias=Array.from({length:30},(_,i)=>ljDiaBR(29-i));
+  const guard=new Map((velho?.dias||[]).filter(y=>y&&y.d<ljDiaBR(1)).map(y=>[y.d,y]));
+  Promise.all(dias.map(async d=>{if(guard.has(d))return guard.get(d);const sn=await getDoc(doc(db,'faturometro',d,'lojas',c.id));if(!sn.exists())return{d,sem:true};const v=sn.data(),o={d,ped:{}};for(const k of ['shopee','tiktok','ml']){o[k]=Number(v[k]?.valor)||0;o.ped[k]=v[k]?Number(v[k].pedidos)||0:null;}return o;}))
+    .then(r=>{x.dias=r;pinta();}).catch(e=>{x.dias=[];console.warn('[loja] dias',e);pinta();});
+  if(c.shopeeErpShopId&&c.shopeeErpRefreshToken)shopeeGarantirTokenValido(c,'erp').then(tk=>dirShApi('produto_ler_api',c,tk,{caminho:'/api/v2/shop/get_shop_holiday_mode',query:'{}'}))
+    .then(r=>{const f=r?.response||r||{};x.ferias=f.holiday_mode_on||Number(f.holiday_mode_start_time)*1000>Date.now()?{ini:Number(f.holiday_mode_start_time)*1000,fim:Number(f.holiday_mode_end_time)*1000}:null;pinta();}).catch(e=>console.warn('[loja] férias',e));}
+function ljFerias(c){const f=ljExt.get(c.id)?.ferias;return f&&f.fim>Date.now()&&f.ini<Date.now()+21*86400000?f:null;}
+// marketplace que vendia todo dia e parou: 3+ dias seguidos sem pedido (hoje não conta)
+function ljParados(c){const ds=(ljExt.get(c.id)?.dias||[]).filter(x=>!x.sem).slice(0,-1),out=[];for(const [k,n] of LJ_MPS){if(!ljTem(c,k))continue;let z=0;for(let i=ds.length-1;i>=0&&ds[i].ped[k]===0;i--)z++;const antes=ds.slice(0,ds.length-z).slice(-7);const med=antes.length?antes.reduce((a,x)=>a+(x.ped[k]||0),0)/antes.length:0;if(z>=3&&med>=2)out.push([k,n,z,med]);}return out;}
+const ljFaixa=its=>`<div class="lj-faixa">${its.map(([rot,val,pe])=>`<div class="lj-met"><span class="lj-met-r">${rot}</span><b>${val}</b><small>${pe}</small></div>`).join('')}</div>`;
+let ljChart=null;
+window.__ljModo=m=>{lj.modo=m;ljRender();};
+function ljGrafico(c){ljChart?.destroy();ljChart=null;const cx=document.getElementById('ljGraf');if(!cx||!window.Chart)return;const cs=getComputedStyle(document.documentElement),cor=k=>cs.getPropertyValue(k).trim();
+  const mes=lj.modo==='mes';const l=mes?c360Seguidos(c360Linhas(c)):(ljExt.get(c.id)?.dias||[]);const v=(x,k)=>mes?(x.mp?.[k]||0):(x[k]||0);
+  const ser=[...LJ_MPS.map(([k,n])=>[n,MP_COLOR[k],x=>v(x,k)]),['Lançado à mão',cor('--ds-text-3'),x=>mes&&!x.mp?x.gmv:0]].map(([label,backgroundColor,f])=>({label,backgroundColor,data:l.map(f),maxBarThickness:mes?44:24,borderRadius:3,borderColor:cor('--ds-surface'),borderWidth:{top:1}})).filter(d=>d.data.some(Boolean));
+  document.getElementById('ljLeg').innerHTML=ser.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${d.label}</span>`).join('');
+  const dia=(d,o)=>new Date(d+'T12:00').toLocaleDateString('pt-BR',o);
+  ljChart=new Chart(cx.getContext('2d'),{type:'bar',data:{labels:l.map(x=>mes?fmtMes(x.mes).slice(0,3):dia(x.d,{day:'2-digit',month:'2-digit'})),datasets:ser},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>{const x=l[i[0].dataIndex];return mes?fmtMes(x.mes):dia(x.d,{weekday:'long',day:'numeric',month:'long'});},label:i=>i.parsed.y?` ${i.dataset.label}: ${fmtR(i.parsed.y)}`:null,footer:i=>l[i[0].dataIndex].sem?'sem leitura nesse dia':'Total: '+fmtR(i.reduce((a,y)=>a+y.parsed.y,0))}}},scales:{x:{stacked:true,border:{display:false},grid:{display:false},ticks:{color:cor('--ds-text-3'),font:{size:11},maxRotation:0,autoSkipPadding:14}},y:{stacked:true,border:{display:false},grid:{color:cor('--ds-grid')},ticks:{color:cor('--ds-text-3'),font:{size:11},maxTicksLimit:5,callback:n=>fmtRk(n)}}}}});}
 function ljTabs(){const tabs=[['visao','Visão geral','Vendas, estrutura e o que pede atenção',1,'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>'],
   ['produtos','Produtos','Catálogo único + ajustar preço e estoque',0,'<path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>'],
   ['promocoes','Promoções','Desconto, cupom e relâmpago num quadro',0,'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],
   ['anuncios','Anúncios','Ads, impulsionar e saldo',0,'<path d="M3 11l18-5v12L3 14v-3z"/>'],
   ['historico','Histórico','Tudo que os robôs fizeram',0,'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>']];
-  return tabs.map(([k,t,d,on,ic])=>{const pronta=true;return `<button type="button" class="prod-tab ${lj.tab===k?'active':''} ${pronta?'':'breve'}" onclick="${pronta?`window.__ljTab('${k}')`:`showToast('${t}: entra na próxima etapa da Central da Loja')`}"><span class="prod-tab-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><span><b>${t}</b><small>${d}</small></span></button>`;}).join('');}
-function ljAlertas(c){const a=[];const s=c.saudeShopee||{};
+  return tabs.map(([k,t,d,on,ic])=>{const pronta=true;return `<button type="button" class="prod-tab ${lj.tab===k?'active':''} ${pronta?'':'breve'}" onclick="${pronta?`window.__ljTab('${k}')`:`showToast('${t}: entra na próxima etapa da Central da Loja')`}">${t}</button>`;}).join('');}
+const ljSemPromoTT=c=>!!c.tiktokPromocoesDesligadasEm; // Lincoln mandou desligar as promoções do TikTok dessa loja
+function ljAlertas(c){const a=[];
+  const fe=ljFerias(c);if(fe)a.push(['at',fe.ini>Date.now()?`Férias marcadas na Shopee para ${ljData(fe.ini)}`:'Loja de férias na Shopee',`${fe.ini>Date.now()?'Vai':'Não vende'} até ${ljData(fe.fim)}. Pra voltar antes, desligar no Seller Center.`,null,null]);
+  for(const [k,n,z,med] of ljParados(c)){if(k==='shopee'&&fe&&fe.ini<=Date.now())continue;a.push(['ruim',`${n} sem vender há ${z} dias`,`Antes vendia uns ${Math.round(med)} pedidos por dia. Conferir se a loja está de férias ou bloqueada.`,null,null]);}const s=c.saudeShopee||{};
   const errTok=[c.saudeErro,c.financeiroErro,c.ofertaRelampagoAutoUltimoResultado,JSON.stringify(c.gmvDiarioErros||'')].filter(Boolean).join(' ');
   if(/refresh_token|token .*(venc|renova)|reconect|invalid_acceess_token|expired/i.test(errTok))a.push(['ruim','Conexão da Shopee caída','O robô não consegue entrar na loja — reconectar o app ERP.',`window.__irParaMarketing('shopee','apis')`,'Reconectar']);
-  if(s.pedidos?.atrasados)a.push(['ruim',`${s.pedidos.atrasados} pedido(s) atrasado(s) na Shopee`,`Pior atraso: ${Math.round(s.pedidos.piorAtrasoHoras||0)}h · avisar a cliente pra enviar.`,`window.__irParaMarketing('shopee','envios')`,'Ver pedidos']);
+  if(s.pedidos?.atrasados)a.push(['ruim',`${s.pedidos.atrasados} ${s.pedidos.atrasados===1?'pedido atrasado':'pedidos atrasados'} na Shopee`,`Pior atraso: ${Math.round(s.pedidos.piorAtrasoHoras||0)}h · avisar a cliente pra enviar.`,`window.__irParaMarketing('shopee','envios')`,'Ver pedidos']);
   (s.foraDaMeta||[]).slice(0,2).forEach(k=>{const m=(s.metricas||[]).find(x=>x.chave===k)||{};a.push(['at',`Fora da meta: ${m.nome||k}`,m.texto?`Hoje ${m.texto} · meta ${m.meta||''}`:'Saúde da loja na Shopee',`window.__irParaMarketing('shopee','saude')`,'Saúde']);});
   if(/não (atende|elegível)|not_meet/i.test(c.ofertaRelampagoAutoUltimoResultado||''))a.push(['at','Relâmpago bloqueada pela Shopee','A loja não atende aos requisitos da Oferta Relâmpago da Loja (regra da conta).',`window.__irParaMarketing('shopee','oferta')`,'Ver']);
   if(ljTem(c,'shopee')&&!c.shopeeDescontoFixoId)a.push(['at','Shopee sem desconto fixo marcado','Sem ele o robô não renova o desconto nem monta a relâmpago.',`window.__irParaMarketing('shopee','descontos')`,'Marcar']);
   const cf=ljDias(ljMs(c.cupomFim));if(ljTem(c,'shopee')&&cf!=null&&cf<=8)a.push([cf<0?'ruim':'at',cf<0?'Cupom da Shopee vencido':`Cupom da Shopee vence em ${cf} dia(s)`,'O robô renova 8 dias antes, às 6h.',`window.__irParaMarketing('shopee','cupons')`,'Cupons']);
-  if(ljTem(c,'tiktok')&&c.tiktokCupomVerificadoEm&&!c.tiktokCupomFim)a.push(['at','TikTok sem cupom 3%','A API do TikTok não cria cupom — criar no Seller Center (loja toda, 3%, 340 dias).',null,null]);
+  if(ljTem(c,'tiktok')&&!ljSemPromoTT(c)&&c.tiktokCupomVerificadoEm&&!c.tiktokCupomFim)a.push(['at','TikTok sem cupom 3%','A API do TikTok não cria cupom — criar no Seller Center (loja toda, 3%, 340 dias).',null,null]);
   if(c.adsSaldoAtual!=null&&Number(c.adsSaldoAtual)<=0&&c.shopeeAdsShopId)a.push(['at','Saldo do Shopee Ads zerado','Campanhas paradas até a cliente recarregar.',`window.__irParaMarketing('shopee','ads')`,'Ads']);
   return a;}
 function ljStatus(c){const cel=(cls,txt)=>`<div class="${cls}">${txt}</div>`;const sh=ljTem(c,'shopee'),tt=ljTem(c,'tiktok'),ml=ljTem(c,'ml');
@@ -6191,11 +6217,14 @@ function ljStatus(c){const cel=(cls,txt)=>`<div class="${cls}">${txt}</div>`;con
   const dS=fim(ljMs(c.descontoFixoFim),15),dT=fim(ljMs(c.descontoFixoFimTiktok),30);
   r.push(['Desconto fixo',sh?(c.shopeeDescontoFixoId?dS:['at','não marcado']):['na','—'],tt?(c.tiktokDescontoFixoId?dT:['at','não marcado']):['na','—'],['na','não existe no ML']]);
   r.push(['Cupom 3%',sh?fim(ljMs(c.cupomFim),8):['na','—'],tt?(c.tiktokCupomFim?fim(ljMs(c.tiktokCupomFim),15):['at','criar no Seller Center']):['na','—'],['na','opcional']]);
+  if(ljSemPromoTT(c)&&tt)r.forEach(x=>x[2]=['na','desligado a pedido']);
   const rS=ljMs(c.ofertaRelampagoShopeeCobertaAte),rT=ljMs(c.tiktokOfertaCobertaAte);
-  r.push(['Relâmpago',sh?(c.ofertaRelampagoAuto===false?['at','robô desligado']:rS?(ljDias(rS)>=0?['ok',`coberto até ${ljData(rS)}`]:['at','criando agora']):['na','robô a cada hora']):['na','—'],tt?(c.tiktokOfertaAuto===false?['at','robô desligado']:rT?(ljDias(rT)>=0?['ok',`coberto até ${ljData(rT)}`]:['ruim','sem oferta agendada']):['na','robô a cada 2h']):['na','—'],ml?(c.mlOfertaAuto===false?['at','robô desligado']:['ok','robô todo dia 8h']):['na','—']]);
+  r.push(['Relâmpago',sh?(c.ofertaRelampagoAuto===false?['na','robô desligado']:rS?(ljDias(rS)>=0?['ok',`coberto até ${ljData(rS)}`]:['at',/não atende/i.test(c.ofertaRelampagoAutoUltimoResultado||'')?'bloqueada pela Shopee':'criando agora']):['na','robô a cada hora']):['na','—'],tt?(ljSemPromoTT(c)?['na','desligado a pedido']:c.tiktokOfertaAuto===false?['na','robô desligado']:rT?(ljDias(rT)>=0?['ok',`coberto até ${ljData(rT)}`]:['ruim','sem oferta agendada']):['na','robô a cada 2h']):['na','—'],ml?(c.mlOfertaAuto===false?['at','robô desligado']:['ok','robô todo dia 8h']):['na','—']]);
   r.push(['Ads',sh?(c.shopeeAdsShopId?(c.adsSaldoAtual!=null?[Number(c.adsSaldoAtual)>0?'ok':'ruim',`saldo ${fmtR(Number(c.adsSaldoAtual))}`]:['ok','conectado']):['at','conectar app Ads']):['na','—'],['na','—'],ml?['na','manual (LB ROAS 20)']:['na','—']]);
   return `<div class="lj-status">${cel('cab','')}${cel('cab','Shopee')}${cel('cab','TikTok Shop')}${cel('cab','Mercado Livre')}${r.map(([n,...v])=>cel('rot',n)+v.map(([k,t])=>cel(k,esc(t))).join('')).join('')}</div>`;}
 const LJ_ACAO={ofertas_criadas:'produtos entraram em promoção',respondida_auto:'pergunta de comprador respondida',preco_velho_removido:'preço antigo tirado da relâmpago',renovado:'renovado',renovada:'renovada',criado:'criado',criada:'criada',enviado:'enviado',erro:'erro',aplicar:'aplicado',aprovado:'aprovado',recusado:'recusado',completar:'completou as ofertas agendadas',sincronizado:'conferido'};
+// mesma ação repetida em seguida vira uma linha só, com a contagem
+function ljJuntar(hs){const o=[];for(const h of hs){const k=h.replace(/<span class="t"[\s\S]*?<\/span>/,'');const u=o[o.length-1];if(u&&u.k===k)u.n++;else o.push({k,h,n:1});}return o.map(x=>x.n>1?x.h.replace('</b>',` <i class="lj-vezes">${x.n} vezes</i></b>`):x.h);}
 function ljLog(l){const mp={shopee:'Shopee',tiktok:'TikTok',ml:'ML',shein:'SHEIN',geral:'',comercial:'Comercial',financeiro:'Financeiro'}[l.marketplace]??l.marketplace;
   const d=l.detalhes||{};let t=LJ_ACAO[l.acao]||String(l.acao||l.tipo||'').replace(/_/g,' ');
   if(l.tipo==='oferta_relampago'&&d.totalOfertas)t=`${d.totalOfertas} oferta(s) relâmpago com ${d.totalProdutos||'?'} produto(s)`;
@@ -6213,7 +6242,9 @@ function ljLog(l){const mp={shopee:'Shopee',tiktok:'TikTok',ml:'ML',shein:'SHEIN
 /* ---------- Central da Loja → Produtos (15/10/2026): catálogo único Shopee + TikTok + ML, curva ABC e ajuste de preço/estoque ---------- */
 window.__ljRecarregarProd=()=>{lj.prod=null;lj.aj=null;window.__ljTab('produtos');};
 window.__ljTab=k=>{lj.tab=k;ljRender();if(k==='produtos'&&!lj.prod)ljCarregarProdutos();if(k==='promocoes'&&!lj.agenda)ljCarregarAgenda();if(k==='anuncios'&&!lj.teo)ljCarregarTeo();if(k==='historico'&&!lj.hist)ljCarregarHist();};
-window.__ljFiltro=f=>{lj.filtro=f;ljRender();};
+window.__ljFiltro=f=>{lj.filtro=f;lj.mostra=60;ljRender();};
+function ljProdPinta(){const c=(clientesCache||[]).find(x=>x.id===lj.id);if(!c)return;const h=document.createElement('template');h.innerHTML=ljProdutosHtml(c);for(const i of ['ljProdTb','ljProdMais']){const a=document.getElementById(i),b=h.content.getElementById(i);if(a&&b)a.replaceWith(b);}}
+window.__ljBusca=v=>{lj.busca=v;lj.mostra=60;ljProdPinta();};window.__ljMais=()=>{lj.mostra=(lj.mostra||60)+120;ljProdPinta();};
 function ljLigacoes(c){ // shopeeId → {tiktok, ml} pelas ligações gravadas nas cópias/migrações
   const m={};const pl=c.produtosLigados||{};
   for(const [k,v] of Object.entries(pl)){const [o,id]=k.split(/_(.+)/);if(o==='shopee'){m[id]={...(m[id]||{}),...v};}else if(v?.shopee){const sid=String([].concat(v.shopee)[0]);m[sid]={...(m[sid]||{}),[o]:id};}}
@@ -6293,22 +6324,22 @@ function ljCel(x,preco,extra){return x?`<b>${fmtR(preco)}</b><div class="lj-sub"
 function ljProdutosHtml(c){
   const P=lj.prod;
   if(!P||P.carregando)return `<div class="panel lj-vazio"><div class="lj-spin"></div><div id="ljProdPasso">${esc(P?.passo||'Lendo os produtos…')}</div><small style="color:var(--text-dim2)">Shopee, TikTok e Mercado Livre ao mesmo tempo · lojas grandes levam até 1 min</small></div>`;
-  const f=LJ_FILTROS.find(x=>x[0]===lj.filtro)||LJ_FILTROS[0];const vis=P.linhas.filter(f[2]);
+  const f=LJ_FILTROS.find(x=>x[0]===lj.filtro)||LJ_FILTROS[0];const bq=ljNorm(lj.busca||'');const achou=P.linhas.filter(f[2]).filter(l=>!bq||ljNorm(`${l.nome} ${l.sh?.sku||''} ${l.mapa?.codigo||''} ${(l.sh?.variacoes||[]).map(v=>v.sku||'').join(' ')}`).includes(bq));const vis=achou.slice(0,lj.mostra||60);
   const cls={A:'a',B:'b',C:'c',Parado:'p'};
   const linha=l=>{const s=l.sh;const sub=(l.mapa?`<span class="lj-cod" title="Código LB — o mesmo produto nas 3 plataformas">${esc(l.mapa.codigo)}</span> `:'')+(s?`${s.temVariacao?`${s.variacoes.length} variações`:'sem variação'}${s.sku?` · ${esc(s.sku)}`:''}`:(l.tt?'só no TikTok':'só no Mercado Livre'))+ljConfirmarHtml(l);
     return `<tr class="${lj.aj?.k===l.k?'sel':''}">
       <td><div class="lj-prod"><div class="lj-foto">${l.foto?`<img src="${esc(l.foto)}" loading="lazy" alt="">`:''}</div><div style="min-width:0"><b title="${esc(l.nome)}">${esc(l.nome)}</b><div class="lj-sub">${sub}</div></div></div></td>
-      <td>${l.classe?`<span class="lj-cv ${cls[l.classe]}">${l.classe}</span>`:'<span class="lj-na">—</span>'}${l.vendas30?`<div class="lj-sub">${l.vendas30} vend./30d</div>`:''}</td>
+      <td>${l.classe?`<span class="lj-cv ${cls[l.classe]}">${l.classe}</span>`:'<span class="lj-na">—</span>'}${l.vendas30?`<div class="lj-sub">${l.vendas30} em 30 dias</div>`:''}</td>
       <td>${s?`<b>${fmtR(s.precoMin)}${s.precoMax>s.precoMin?'+':''}</b><div class="lj-sub ${s.emPromocao?'ok':'at'}">${s.emPromocao?'no desconto':'fora do desconto'}</div>`:l.mapa?.estado?.shopee==='oculto'?'<span class="lj-na at" title="O anúncio existe na Shopee, mas está oculto">oculto na Shopee</span>':'<span class="lj-na">não tem</span>'}</td>
       <td>${l.tt&&l.tt.status&&l.tt.status!=='ACTIVATE'?`<b>${fmtR(lj.prod.ttDesc[String(l.tt.id)]||l.tt.preco)}</b><div class="lj-sub at">${{FREEZE:'congelado pela TikTok',PENDING:'em análise',FAILED:'reprovado',SELLER_DEACTIVATED:'desativado',PLATFORM_DEACTIVATED:'desativado pela TikTok',DRAFT:'rascunho'}[l.tt.status]||l.tt.status}</div>`:l.tt?(lj.prod.ttDesc[String(l.tt.id)]?`<b>${fmtR(lj.prod.ttDesc[String(l.tt.id)])}</b><div class="lj-sub ok">no desconto</div>`:`<b>${fmtR(l.tt.preco)}</b><div class="lj-sub at">fora do desconto</div>`):'<span class="lj-na">não tem</span>'}</td>
-      <td>${ljCel(l.ml,l.ml?.preco,l.ml?`${l.ml.ids.length} anúncio(s)`:'')}</td>
-      <td>${s?`<b class="${(s.estoque||0)<=0?'lj-ruim':''}">${s.estoque??'—'}</b>${s.variacoesZeradas?`<div class="lj-sub at">${s.variacoesZeradas} zerada(s)</div>`:''}`:(l.tt?l.tt.estoque:l.ml?.estoque??'—')}</td>
-      <td><div style="display:flex;gap:6px;justify-content:flex-end">${rxBotao(l)}${s?`<button class="btn btn-sm ${lj.aj?.k===l.k?'btn-gold':'btn-ghost'}" onclick="window.__ljAjAbrir('${l.k}')">Ajustar</button><button class="btn btn-sm btn-ghost" style="color:#e5484d" title="Zera o estoque de todas as variações na Shopee, TikTok e Mercado Livre" onclick="window.__ljZerar('${l.k}')">Zerar estoque</button>`:''}</div></td></tr>`;};
+      <td>${ljCel(l.ml,l.ml?.preco,l.ml?`${l.ml.ids.length} ${l.ml.ids.length===1?'anúncio':'anúncios'}`:'')}</td>
+      <td>${s?`<b class="${(s.estoque||0)<=0?'lj-ruim':''}">${s.estoque??'—'}</b>${s.variacoesZeradas?`<div class="lj-sub at">${s.variacoesZeradas} ${s.variacoesZeradas===1?'zerada':'zeradas'}</div>`:''}`:(l.tt?l.tt.estoque:l.ml?.estoque??'—')}</td>
+      <td><div style="display:flex;gap:6px;justify-content:flex-end">${rxBotao(l)}${s?`<button class="btn btn-sm ${lj.aj?.k===l.k?'btn-gold':'btn-ghost'}" onclick="window.__ljAjAbrir('${l.k}')">Ajustar</button><button class="btn btn-sm btn-ghost" style="color:var(--ds-neg)" title="Zera o estoque de todas as variações na Shopee, TikTok e Mercado Livre" onclick="window.__ljZerar('${l.k}')">Zerar</button>`:''}</div></td></tr>`;};
   const filtros=LJ_FILTROS.map(([k,n,fn])=>{const q=P.linhas.filter(fn).length;return (k==='todos'||q)?`<button class="chip ${lj.filtro===k?'active':''}" onclick="window.__ljFiltro('${k}')">${n} <b>${q}</b></button>`:'';}).join('');
-  const tabela=`<div class="panel lj-tab-panel"><div class="panel-head"><h3>Catálogo da loja</h3><span class="p-sub">${P.linhas.length} produto(s) · ${P.mapaQuando?`mapa de ${new Date(P.mapaQuando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'sem mapa ainda'} <a href="#" onclick="event.preventDefault();window.__ljMapaRefazer(this)">atualizar mapa</a>${P.curvaQuando?` · curva de ${new Date(P.curvaQuando).toLocaleDateString('pt-BR')}`:' · sem curva ABC (analisar na Shopee → Curva ABC)'}</span></div>
+  const tabela=`<div class="panel lj-tab-panel"><div class="panel-head"><h3>Catálogo da loja</h3><span class="p-sub">${P.linhas.length} produtos · ${P.mapaQuando?`mapa de ${new Date(P.mapaQuando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'sem mapa ainda'} <a href="#" onclick="event.preventDefault();window.__ljMapaRefazer(this)">atualizar mapa</a>${P.curvaQuando?` · curva de ${new Date(P.curvaQuando).toLocaleDateString('pt-BR')}`:' · sem curva ABC (analisar na Shopee → Curva ABC)'}</span></div>
     ${P.erros.length?`<div class="lj-alerta at" style="margin-bottom:12px"><span class="lj-dot at"></span><span><b>Não li tudo</b><small>${esc(P.erros.join(' · '))}</small></span></div>`:''}
-    <div class="lj-filtros">${filtros}<button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="window.__ljRecarregarProd()">Recarregar</button></div>
-    <div class="lj-tabela"><table><thead><tr><th>Produto</th><th>Curva</th><th>Shopee</th><th>TikTok</th><th>Mercado Livre</th><th>Estoque</th><th></th></tr></thead><tbody>${vis.map(linha).join('')||'<tr><td colspan="7" class="lj-vazio" style="padding:24px">Nenhum produto nesse filtro.</td></tr>'}</tbody></table></div>
+    <div class="lj-filtros">${filtros}<input class="lj-prod-busca" type="search" placeholder="Buscar nome ou SKU" aria-label="Buscar produto" value="${esc(lj.busca||'')}" oninput="window.__ljBusca(this.value)"><button class="btn btn-ghost btn-sm" onclick="window.__ljRecarregarProd()">Recarregar</button></div>
+    <div class="lj-tabela"><table><thead><tr><th>Produto</th><th>Curva</th><th>Shopee</th><th>TikTok</th><th>Mercado Livre</th><th>Estoque</th><th></th></tr></thead><tbody id="ljProdTb">${vis.map(linha).join('')||'<tr><td colspan="7" class="lj-vazio" style="padding:24px">Nenhum produto encontrado.</td></tr>'}</tbody></table></div><div id="ljProdMais">${achou.length>vis.length?`<button class="lj-mais" onclick="window.__ljMais()">Mostrar mais (${vis.length} de ${achou.length})</button>`:''}</div>
     <div class="lj-acoes"><button class="btn btn-ghost btn-sm" onclick="window.__irParaMarketing('criarprodutos');setTimeout(()=>window.__pxTab?.('criar'),300)">+ Novo produto</button><button class="btn btn-ghost btn-sm" onclick="window.__irParaMarketing('criarprodutos');setTimeout(()=>window.__pxTab?.('migrar'),300)">Copiar pra outro marketplace</button><button class="btn btn-ghost btn-sm" onclick="window.__irParaMarketing('criarprodutos');setTimeout(()=>window.__pxTab?.('padronizar'),300)">Padronizar / otimizar</button></div></div>`;
   return `<div class="lj-prod-grid ${lj.aj?'com-aj':''}">${tabela}${lj.aj?ljAjHtml():''}</div>`;}
 /* ===== RAIO-X DO ANÚNCIO (19/10/2026, Lincoln: "raio-x de produtos bem top, criativo, com motion") =====
@@ -7017,7 +7048,8 @@ function ljPromoHtml(c){const sh=ljTem(c,'shopee'),tt=ljTem(c,'tiktok'),ml=ljTem
   ];
   const giros=Object.entries(c.promoGiro||{}).filter(([,g])=>(g.fim||0)>Date.now());
   linhas.push(['Promo de giro','parados: −15% por 15 dias',sh?(giros.length?['ok',`${giros.length} produto(s) em giro`,`volta sozinho até ${ljData(Math.max(...giros.map(([,g])=>g.fim)))}`,lk(`window.__irParaMarketing('shopee','curva')`,'Ver na Curva ABC')]:['na','nenhum agora','a Lia propõe toda semana no Escritório',lk(`window.__irParaMarketing('shopee','curva')`,'Analisar parados')]):nd,nd,nd]);
-  const tab=`<div class="panel"><div class="panel-head"><h3>Promoções da loja</h3><span class="p-sub">o que dá desconto, por marketplace · o robô mantém sozinho, o botão faz agora</span></div>
+  if(tt&&ljSemPromoTT(c))linhas.forEach((l,i)=>{if(i<4)l[3]=['na','desligado a pedido',i?'':'promoções do TikTok desligadas nesta loja'];});
+  const tab=`<div class="panel"><div class="panel-head"><h3>Promoções da loja</h3></div>
     ${lj.acao&&!lj.acao.rodando?`<div class="lj-alerta ${lj.acao.ok?'':'ruim'}" style="margin-bottom:12px"><span class="lj-dot ${lj.acao.ok?'ok':'ruim'}"></span><span><b>${lj.acao.ok?'Feito':'Não deu certo'}</b><small>${esc(lj.acao.msg)}</small></span></div>`:''}
     <div class="lj-tabela"><table class="lj-promo"><thead><tr><th></th>${sh?'<th>Shopee</th>':''}${tt?'<th>TikTok Shop</th>':''}${ml?'<th>Mercado Livre</th>':''}</tr></thead><tbody>
     ${linhas.map(([n,d,a,bb,cc])=>`<tr><th scope="row"><b>${n}</b><div class="lj-sub">${d}</div></th>${sh?cel(a):''}${tt?cel(bb):''}${ml?cel(cc):''}</tr>`).join('')}</tbody></table></div></div>`;
@@ -7037,14 +7069,12 @@ window.__ljAds=async exec=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);if
     lj.adsSim=r.ok===false?{erro:r.erro}:{r:(r.resultados||[r])[0]||r,exec};}catch(e){lj.adsSim={erro:e.message};}ljRender();};
 function ljAdsHtml(c){const h=c.gmvHistorico||{},m0=h[ljMes(0)]||{},m1=h[ljMes(-1)]||{};
   const roas=(v,i)=>i>0?(v/i).toFixed(1).replace('.',',')+'x':'—';
-  const card=(glow,ico,rot,valor,foot)=>`<div class="summary-card metric-card ${glow}"><div class="sc-top"><div class="sc-icon gold metric-icon">${ico}</div><div><div class="sc-label">${rot}</div></div></div><div class="sc-value metric-value">${valor}</div><div class="sc-foot">${foot}</div></div>`;
   const sh=!!c.shopeeAdsShopId,ml=ljTem(c,'ml');
   const iS=Number(m0.ads_shopee)||0,vS=Number(m0.ads_shopee_vendas)||0,iM=Number(m0.ads_ml)||0,vM=Number(m0.ads_ml_vendas)||0;
-  const cards=`<div class="summary-grid">
-    ${card('glow-coral',mpIco('shopee',22),'Shopee Ads<br>investido no mês',fmtR(iS),sh?`vendas pelo Ads ${fmtR(vS)} · ROAS <b>${roas(vS,iS)}</b>${m1.ads_shopee?` · mês passado ${roas(Number(m1.ads_shopee_vendas)||0,Number(m1.ads_shopee))}`:''}`:'<span class="down">app de Ads não conectado</span>')}
-    ${card(c.adsSaldoAtual!=null&&Number(c.adsSaldoAtual)<=0?'glow-coral':'glow-teal','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>','Saldo do<br>Shopee Ads',c.adsSaldoAtual!=null?fmtR(Number(c.adsSaldoAtual)):'—',c.adsSaldoAtual!=null&&Number(c.adsSaldoAtual)<=0?'<span class="down">zerado — campanhas paradas</span>':'alerta no WhatsApp quando zera')}
-    ${ml?card('glow-gold',mpIco('ml',22),'Mercado Ads<br>investido no mês',fmtR(iM),`vendas pelo Ads ${fmtR(vM)} · ROAS <b>${roas(vM,iM)}</b>`):''}
-  </div>`;
+  const cards=`<div class="panel lj-vendas">${ljFaixa([
+    [`${mpIco('shopee',16)} Shopee Ads no mês`,fmtR(iS),sh?`ROAS <b>${roas(vS,iS)}</b>${m1.ads_shopee?`, mês passado ${roas(Number(m1.ads_shopee_vendas)||0,Number(m1.ads_shopee))}`:''}<br>vendeu ${fmtR(vS)} pelo Ads`:'<span class="down">app de Ads não conectado</span>'],
+    ['Saldo do Shopee Ads',c.adsSaldoAtual!=null?fmtR(Number(c.adsSaldoAtual)):'—',c.adsSaldoAtual!=null&&Number(c.adsSaldoAtual)<=0?'<span class="down">zerado, campanhas paradas</span>':'avisa no WhatsApp quando zera'],
+    ...(ml?[[`${mpIco('ml',16)} Mercado Ads no mês`,fmtR(iM),`ROAS <b>${roas(vM,iM)}</b><br>vendeu ${fmtR(vM)} pelo Ads`]]:[])])}</div>`;
   const S=lj.adsSim;
   const robo=`<div class="panel"><div class="panel-head"><h3>Robô de Ads (Shopee)</h3><span class="p-sub">todo produto ativo num anúncio próprio, ROAS 20, orçamento ilimitado</span></div>
     ${!sh?'<div class="lj-alerta at"><span class="lj-dot at"></span><span><b>Conectar o app de Ads da Shopee</b><small>Sem ele o robô não cria anúncios. Central de Marketing → Shopee → APIs.</small></span></div>':`
@@ -7237,9 +7267,9 @@ function ljHistHtml(c){const H=lj.hist;if(!H)return '<div class="panel lj-vazio"
   const linha=x=>{const d=x.ms?new Date(x.ms):null;const dt=d?`${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:'';
     if(x.quem==='robo')return ljLog(x.l).replace(/<span class="t">[^<]*<\/span>/,`<span class="t" style="width:92px">${dt}<br><small style="color:var(--text-dim2)">robô</small></span>`);
     return `<div class="lj-lin"><span class="t" style="width:92px">${dt}<br><small style="color:var(--text-dim2)">${esc(x.l.usuario||'equipe')}</small></span><span class="lj-dot" style="background:var(--gold)"></span><span><b>${esc(x.l.acao||'')}</b>${x.l.detalhes?`<small>${esc(String(x.l.detalhes).slice(0,220))}</small>`:''}</span></div>`;};
-  return `<div class="panel"><div class="panel-head"><h3>Histórico da loja</h3><span class="p-sub">${H.itens.length} registro(s) · o que vai pro relatório do cliente</span></div>
+  return `<div class="panel"><div class="panel-head"><h3>Histórico da loja</h3><span class="p-sub">${H.itens.length} registros</span></div>
     <div class="lj-filtros">${F.map(([k,n])=>`<button class="chip ${H.filtro===k?'active':''}" onclick="window.__ljHistFiltro('${k}')">${n}</button>`).join('')}</div>
-    <div class="lj-feed">${vis.length?vis.map(linha).join(''):'<div class="lj-vazio" style="padding:18px">Nada nesse filtro.</div>'}</div></div>`;}
+    <div class="lj-feed">${vis.length?ljJuntar(vis.map(linha)).join(''):'<div class="lj-vazio" style="padding:18px">Nada nesse filtro.</div>'}</div></div>`;}
 window.__ljEstruturar=async exec=>{const c=(clientesCache||[]).find(x=>x.id===lj.id);if(!c)return;
   if(exec&&!await lbConfirmar(`Estruturar a loja ${c.nome} agora?\nDesconto fixo, cupom 3%, Ads (ROAS 20) e impulsionar onde faltar. O que não tem API vira tarefa.`,{okTxt:'Estruturar'}))return;
   lj.estr={carregando:true};ljRender();
@@ -7274,10 +7304,11 @@ function ljRender0(){
   const corpo=document.getElementById('ljCorpo'),tabs=document.getElementById('ljTabs');if(!corpo)return;
   const c=(clientesCache||[]).find(x=>x.id===lj.id);
   const selL=document.getElementById('ljSel');if(selL&&selL.value!==(lj.id||''))selL.value=lj.id||'';
-  document.getElementById('ljAvatar').textContent=c?ljIni(c.nome):'LB';
+  const av=document.getElementById('ljAvatar');if(av.dataset.id!==(c?.id||'')){av.dataset.id=c?.id||'';av.textContent=c?ljIni(c.nome):'LB';if(/^https:\/\//.test(c?.logoUrl||'')){const im=new Image();im.referrerPolicy='no-referrer';im.alt='';im.onload=()=>{if(av.dataset.id===c.id)av.replaceChildren(im);};im.src=c.logoUrl;}}
+  document.getElementById('ljFicha').hidden=!c;if(c)ljExtra(c);
   document.getElementById('ljNome').textContent=c?c.nome:'Central da Loja';
   const resp=c?.responsavelGeral?nome(c.responsavelGeral):'';
-  document.getElementById('ljSub').innerHTML=c?[resp&&`Responsável: <b style="color:var(--text)">${esc(resp)}</b>`,c.dataInicio&&`cliente desde ${esc(new Date(c.dataInicio+'T12:00').toLocaleDateString('pt-BR'))}`,(c.marketplaces||[]).map(m=>MP_L[m]||m).join(' · ')].filter(Boolean).join(' · '):'Escolha um cliente: tudo dele num lugar só.';
+  document.getElementById('ljSub').innerHTML=c?[resp&&esc(resp),c.dataInicio&&`cliente desde ${esc(new Date(c.dataInicio+'T12:00').toLocaleDateString('pt-BR'))}`,(c.marketplaces||[]).map(m=>MP_L[m]||m).join(' · ')].filter(Boolean).join(' · '):'Escolha um cliente: tudo dele num lugar só.';
   if(!c){tabs.innerHTML='';corpo.innerHTML=`<div class="panel lj-vazio">Escolha um cliente no campo acima.<br><small style="color:var(--text-dim2)">Dica: na lista de clientes, o ícone da loja abre direto aqui.</small></div>`;return;}
   tabs.innerHTML=ljTabs();
   if(lj.tab==='produtos'){corpo.innerHTML=ljProdutosHtml(c);return;}
@@ -7292,15 +7323,15 @@ function ljRender0(){
   // sem isso, compara com o mês passado inteiro e mostra quanto já alcançou
   const ate=m1.ateDia,diaHoje=Number(new Date(Date.now()-3*3600000).toISOString().slice(8,10)),ateOk=ate&&Math.abs(Number(ate.dia)-diaHoje)<=1;
   const comp=(atual,k)=>{const base=ateOk?(k?Number(ate[k])||0:tot(ate)):0;const cheio=k?Number(m1[k])||0:T1;
-    if(base>0){const p=Math.round((atual/base-1)*100);return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%</span> vs ${fmtRk(base)} no mesmo período do mês passado`;}
+    if(base>0){const p=Math.round((atual/base-1)*100);return `<span class="${p>=0?'up':'down'}">${p>=900?`${Math.round(p/100+1)}x`:`${p>=0?'+':'−'}${Math.abs(p)}%`}</span> contra ${fmtRk(base)} no mês passado`;}
     if(cheio>0)return `${Math.round(atual/cheio*100)}% do mês passado inteiro (${fmtR(cheio)})`;
     return 'mês passado sem registro';};
-  const glow={shopee:'glow-coral',tiktok:'glow-teal',ml:'glow-gold'};
   const mps=LJ_MPS.filter(([k])=>ljTem(c,k)||(c.marketplaces||[]).includes(k));
-  const cards=`<div class="summary-grid">
-    <div class="summary-card metric-card glow-gold"><div class="sc-top"><div class="sc-icon gold metric-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></div><div><div class="sc-label">Vendas no mês</div></div></div><div class="sc-value metric-value">${fmtR(T0)}</div><div class="sc-foot">${comp(T0,null)}</div></div>
-    ${mps.map(([k,n])=>{const v=Number(m0[k])||0;const ped=m0['pedidos_'+k];const con=ljTem(c,k);return `<div class="summary-card metric-card ${glow[k]}"><div class="sc-top"><div class="sc-icon gold metric-icon">${mpIco(k,22)}</div><div><div class="sc-label">${n}</div></div></div><div class="sc-value metric-value">${fmtR(v)}</div><div class="sc-foot">${con?`${ped?ped+' pedido(s) · ':''}${comp(v,k)}`:'<span class="down">não conectado</span>'}</div></div>`;}).join('')}
-  </div>`;
+  const nPed=n=>n?`${Number(n).toLocaleString('pt-BR')} ${n==1?'pedido':'pedidos'}<br>`:'';
+  const mes=lj.modo==='mes',ds=ljExt.get(c.id)?.dias;
+  const cards=`<div class="panel lj-vendas">${ljFaixa([['Vendas no mês',fmtR(T0),comp(T0,null)],...mps.map(([k,n])=>[`${mpIco(k,16)} ${n}`,fmtR(Number(m0[k])||0),ljTem(c,k)?nPed(m0['pedidos_'+k])+comp(Number(m0[k])||0,k):'<span class="down">não conectado</span>'])])}
+    <div class="lj-graf-cab"><div class="lj-seg"><button type="button" class="${mes?'':'on'}" onclick="window.__ljModo('dia')">Últimos 30 dias</button><button type="button" class="${mes?'on':''}" onclick="window.__ljModo('mes')">Por mês</button></div><div class="c360-leg" id="ljLeg"></div></div>
+    <div class="lj-graf">${!mes&&!ds?'<div class="lj-vazio">Carregando as vendas…</div>':!mes&&!ds.some(x=>x.shopee||x.tiktok||x.ml)?'<div class="lj-vazio">Nenhuma venda nos últimos 30 dias.</div>':'<canvas id="ljGraf"></canvas>'}</div></div>`;
   // estrutura
   const er=lj.estr||c.estruturaUltima;
   const estr=`<div class="panel"><div class="panel-head"><h3>Estrutura da loja</h3><span class="p-sub">${er?.resumo?`${er.resumo.feito} prontos · ${er.resumo.executar||0} o robô faz · ${er.resumo.manual} tarefa(s) · ${er.resumo.conectar} conectar`:'robô Estruturar'}</span></div>
@@ -7308,13 +7339,14 @@ function ljRender0(){
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="window.__ljEstruturar(false)">Ver o que falta</button>${isLincoln()?'<button class="btn btn-gold btn-sm" onclick="window.__ljEstruturar(true)">Estruturar agora</button>':''}</div></div>`;
   // atenção
   const al=ljAlertas(c);
-  const aten=`<div class="panel"><div class="panel-head"><h3>Pede atenção</h3><span class="p-sub">${al.length?al.length+' item(ns)':'tudo em dia'}</span></div>
+  const aten=`<div class="panel"><div class="panel-head"><h3>Pede atenção</h3>${al.length?`<span class="lj-qtd">${al.length}</span>`:''}</div>
     ${al.length?al.map(([k,t,d,acao,btn])=>`<div class="lj-alerta ${k}"><span class="lj-dot ${k}"></span><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${acao?`<button class="btn btn-ghost btn-sm" onclick="${acao}">${btn}</button>`:''}</div>`).join(''):'<div class="lj-alerta"><span class="lj-dot ok"></span><span><b>Nada pendente</b><small>Conexões, pedidos, saúde, cupom e desconto em dia.</small></span></div>'}</div>`;
   // promoções e robôs
-  const prom=`<div class="panel"><div class="panel-head"><h3>Promoções e robôs</h3><span class="p-sub">o que o sistema mantém sozinho</span></div>${ljStatus(c)}</div>`;
+  const prom=`<div class="panel"><div class="panel-head"><h3>Promoções e robôs</h3></div>${ljStatus(c)}</div>`;
   // feed
-  const feed=`<div class="panel"><div class="panel-head"><h3>O que os robôs fizeram</h3><span class="p-sub">últimas ações</span></div><div class="lj-feed">${lj.logs==null?'<div class="lj-vazio" style="padding:18px">Carregando…</div>':lj.logs.length?lj.logs.map(ljLog).join(''):'<div class="lj-vazio" style="padding:18px">Nenhuma ação registrada ainda.</div>'}</div></div>`;
-  corpo.innerHTML=cards+`<div class="lj-grid"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${prom}${estr}</div><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${aten}${feed}</div></div>`;
+  const feed=`<div class="panel"><div class="panel-head"><h3>O que os robôs fizeram</h3><button class="lj-link" onclick="window.__ljTab('historico')">Ver tudo</button></div><div class="lj-feed">${lj.logs==null?'<div class="lj-vazio" style="padding:18px">Carregando…</div>':lj.logs.length?ljJuntar(lj.logs.map(ljLog)).slice(0,7).join(''):'<div class="lj-vazio" style="padding:18px">Nenhuma ação registrada ainda.</div>'}</div></div>`;
+  corpo.innerHTML=cards+`<div class="lj-grid"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${aten}${prom}${estr}</div><div style="display:flex;flex-direction:column;gap:16px;min-width:0">${feed}</div></div>`;
+  ljGrafico(c);
 }
 
 // Robô Estruturar loja (14/10/2026) — backend lb-shopee-gmv/api/agentes?acao=estruturar
@@ -16710,7 +16742,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=8">
+<link rel="stylesheet" href="lb-painel.css?v=11">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
