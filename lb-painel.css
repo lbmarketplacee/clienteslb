@@ -370,3 +370,7 @@ html{--lp-fora:#57544d}html[data-theme="light"]{--lp-fora:#d9d5ca}
 #page-dashboard .donut-canvas{width:136px;height:136px}#page-dashboard .donut-canvas canvas{width:136px!important;height:136px!important}
 #page-dashboard .donut-wrap{gap:16px}#page-dashboard .donut-center .dc-val{font-size:15px}
 #page-dashboard .dl-item{gap:10px}#page-dashboard .dl-name{white-space:nowrap}
+html body .mk2 .cm-bloco .cm-card-destaque .cm-tool-ico svg{color:var(--ds-text-2)!important;stroke:var(--ds-text-2)!important}
+html body .mk2 .cm-bloco .cm-card-destaque::after{inset:50% 20px auto auto!important;width:7px!important;height:7px!important;margin-top:-4px!important;border:solid var(--ds-text-3)!important;border-width:1.5px 1.5px 0 0!important;background:none!important;opacity:1!important;transform:rotate(45deg)!important;animation:none!important;display:block!important}
+#page-dashboard .donut-legend .dl-name{white-space:normal}
+#page-dashboard .donut-legend{min-width:0}
