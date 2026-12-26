@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Sistema LB">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* tema: aplica antes de desenhar */try{var t=localStorage.getItem("lbTemaRascU");if(t!=="dark")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
+<script>/* tema: aplica antes de desenhar */try{var t=localStorage.getItem("lbTemaUltimo");if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <title>LB Marketplace · Gestão</title>
 <meta name="description" content="Sistema interno de gestão da LB Marketplace Assessoria: controle de clientes, tarefas, marketing e desempenho em marketplaces como Shopee, Mercado Livre e TikTok Shop.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='%23d4a94a' stroke-width='2'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-weight='bold' font-size='28' fill='%23d4a94a' text-anchor='middle'%3ELB%3C/text%3E%3C/svg%3E">
@@ -2114,14 +2114,14 @@ html[data-theme="light"] .cc-anel:before{background:var(--bg-card)}
   </aside>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <script>
-/* Tema claro/escuro por pessoa (27/11/2026): localStorage lbTemaRasc:<email>; lbTemaRascU aplica antes do login */
+/* Tema claro/escuro por pessoa (27/11/2026): localStorage lbTema:<email>; lbTemaUltimo aplica antes do login */
 (function(){
   function email(){try{return (window.__lbEmailTema||'').toLowerCase();}catch(e){return '';}}
   function aplicar(t){var h=document.documentElement;if(t==='light')h.setAttribute('data-theme','light');else h.removeAttribute('data-theme');var x=document.getElementById('temaTxt');if(x)x.textContent=t==='light'?'Modo escuro':'Modo claro';try{var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='light'?'#f6f4ef':'#0a0a09');}catch(e){}try{window.dispatchEvent(new CustomEvent('lbtema',{detail:t}));}catch(e){}}
-  function ler(){var t=null;try{var e=email();if(e)t=localStorage.getItem('lbTemaRasc:'+e);if(!t)t=localStorage.getItem('lbTemaRascU');}catch(e){}return t==='dark'?'dark':'light';}
+  function ler(){var t=null;try{var e=email();if(e)t=localStorage.getItem('lbTema:'+e);if(!t)t=localStorage.getItem('lbTemaUltimo');}catch(e){}return t==='light'?'light':'dark';}
   window.__lbTemaAtual=function(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';};
-  window.__lbTemaTrocar=function(){var t=window.__lbTemaAtual()==='light'?'dark':'light';try{var e=email();if(e)localStorage.setItem('lbTemaRasc:'+e,t);localStorage.setItem('lbTemaRascU',t);}catch(e){}aplicar(t);};
-  window.__lbTemaUsuario=function(em){window.__lbEmailTema=em||'';var t='dark';try{var s=em?localStorage.getItem('lbTemaRasc:'+String(em).toLowerCase()):null;t=s==='light'?'light':(s==='dark'?'dark':ler());localStorage.setItem('lbTemaRascU',t);}catch(e){}aplicar(t);};
+  window.__lbTemaTrocar=function(){var t=window.__lbTemaAtual()==='light'?'dark':'light';try{var e=email();if(e)localStorage.setItem('lbTema:'+e,t);localStorage.setItem('lbTemaUltimo',t);}catch(e){}aplicar(t);};
+  window.__lbTemaUsuario=function(em){window.__lbEmailTema=em||'';try{var k='lbPainelClaro:'+String(em||'').toLowerCase();if(em&&!localStorage.getItem(k)){localStorage.setItem(k,'1');localStorage.setItem('lbTema:'+String(em).toLowerCase(),'light');localStorage.setItem('lbTemaUltimo','light');}}catch(e){}var t='dark';try{var s=em?localStorage.getItem('lbTema:'+String(em).toLowerCase()):null;t=s==='light'?'light':(s==='dark'?'dark':ler());localStorage.setItem('lbTemaUltimo',t);}catch(e){}aplicar(t);};
   aplicar(ler());
 
   /* modo claro: cor de texto fixa (feita pro escuro) que ficar apagada no fundo claro é escurecida sozinha, mantendo o tom */
@@ -8309,7 +8309,7 @@ document.getElementById('closeGastoHistModal')?.addEventListener('click',()=>doc
 function notifRecalcular(){
   const itens=[];
   // 1) Cupons e descontos vencendo em 7 dias
-  clientesCache.forEach(c=>{
+  clientesCache.filter(c=>c.ativo!==false).forEach(c=>{
     const dd=diffDias(c.descontoFixoFim);
     if(dd!==null&&dd<=7&&dd>=0){itens.push({tipo:'amber',titulo:`Desconto vencendo — ${c.nome}`,sub:`Vence em ${dd}d`,pagina:'marketing'});}
     const dc=diffDias(c.cupomFim);
@@ -16688,7 +16688,7 @@ window.__padAplicar=async()=>{
 })();
 </script>
 <link rel="stylesheet" href="lb-design.css?v=8">
-<link rel="stylesheet" href="lb-painel.css?v=3">
+<link rel="stylesheet" href="lb-painel.css?v=4">
 <script>
 (function(){const $=i=>document.getElementById(i),d=$('lpDir'),topo=$('lpTopo');
  const logo=document.querySelector('.sidebar-logo svg');if(logo)$('lpMarca').append(logo);
@@ -16698,7 +16698,7 @@ window.__padAplicar=async()=>{
  const pinta=()=>{const q=b.value.trim();if(!q)return fecha();l=window.__lpClientes(q);sel=Math.max(0,Math.min(sel,l.length-1));a.replaceChildren(...(l.length?l.map((c,i)=>{const x=document.createElement('button');x.type='button';x.textContent=c.nome;if(i===sel)x.className='sel';x.onmousedown=e=>{e.preventDefault();abre(c);};return x;}):[Object.assign(document.createElement('p'),{textContent:'Nenhum cliente com esse nome'})]));a.classList.add('on');};
  b.oninput=()=>{sel=0;pinta();};addEventListener('pointerdown',e=>{if(!e.target.closest('.lp-busca'))fecha();});b.onblur=fecha;b.onfocus=pinta;
  b.onkeydown=e=>{if(e.key==='ArrowDown'){sel++;pinta();e.preventDefault();}else if(e.key==='ArrowUp'){sel--;pinta();e.preventDefault();}else if(e.key==='Enter'&&l[sel]&&b.value.trim())abre(l[sel]);else if(e.key==='Escape')b.blur();};
- addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();b.focus();}});
+ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&getComputedStyle(b).visibility!=='hidden'){e.preventDefault();b.focus();}});
 })();
 </script>
 <script type="module" src="assistente.js?v=4"></script>

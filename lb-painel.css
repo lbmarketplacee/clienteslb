@@ -96,7 +96,7 @@ html body .lp-lista tbody td{padding-top:9px!important;padding-bottom:9px!import
 .lp-lista tr.reveal{opacity:1!important;transform:none!important}
 html body .lp-lista .cli-avatar{width:34px!important;height:34px!important}
 html body .lp-lista .mp-badge{font-size:0!important;gap:0;padding:0!important;border:0!important;background:transparent!important}
-html body .lp-lista .mp-badges{flex-wrap:nowrap;gap:7px}
+html body .table-wrap:has(#clientTableBody) .mp-badges{flex-wrap:nowrap!important;gap:7px!important}
 html body .lp-lista .mp-badge svg{width:19px;height:19px}
 @media(max-width:1180px){.lp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-grade>.lp-largo{grid-column:1/-1}}
 @media(max-width:900px){
@@ -113,3 +113,8 @@ html body .lp-lista .mp-badge svg{width:19px;height:19px}
  .lp-lista .chip{flex:none}
  #openHistoricoGlobalBtn{display:none}
 }
+/* portal do cliente, revisor, conexão e comercial: sem busca de clientes */
+body:is(.modo-portal,.modo-comercial,.modo-revisor,.modo-conexao) .lp-busca{visibility:hidden}
+/* colunas que grudam no topo descem a altura da barra */
+.lj-aj{top:calc(var(--lp-h) + 16px)!important;max-height:calc(100vh - var(--lp-h) - 32px)!important}
+html body .ac-lado{top:calc(var(--lp-h) + 12px)!important}
