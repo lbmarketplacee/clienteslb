@@ -246,9 +246,9 @@ export function diagnostico(f, ps, resp, metas = METAS_PADRAO) {
   for (const p of ps) {
     if (!p.abaixo || p.de < 3) continue;
     const dica = {
-      contato: `${p.perdidos} lead(s) nunca foram chamados. Lead frio esfria em minutos: a SDR precisa zerar a fila de "novo" todo dia.`,
+      contato: `${p.perdidos} leads nunca foram chamados. Lead frio esfria em minutos: a SDR precisa zerar a fila de "novo" todo dia.`,
       agendamento: `De cada 10 chamados, só ${Math.round((p.taxa || 0) / 10)} marcam. Revisar a abordagem da SDR (script, oferta da sessão, link da agenda) e a qualidade do lead que o anúncio traz.`,
-      comparecimento: `${p.perdidos} agendado(s) não vieram. Confirmar no dia anterior e 1h antes pelo WhatsApp e reduzir o prazo entre marcar e a reunião.`,
+      comparecimento: `${p.perdidos} agendados não vieram. Confirmar no dia anterior e 1h antes pelo WhatsApp e reduzir o prazo entre marcar e a reunião.`,
       qualificacao: `Muita reunião com quem não tem perfil. O problema está antes: segmentação do anúncio e perguntas da SDR antes de marcar.`,
       fechamento: `Lead qualificado não está virando contrato. Revisar a apresentação, objeções (ver as reuniões gravadas) e o follow-up de quem ficou em negociação.`,
     }[p.k];
