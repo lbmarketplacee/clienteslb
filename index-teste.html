@@ -6179,7 +6179,7 @@ async function ljExtra(c){const velho=ljExt.get(c.id);if(velho&&Date.now()-velho
     .then(r=>{x.dias=r;pinta();}).catch(e=>{x.dias=[];console.warn('[loja] dias',e);pinta();});
   if(c.shopeeErpShopId&&c.shopeeErpRefreshToken)shopeeGarantirTokenValido(c,'erp').then(tk=>dirShApi('produto_ler_api',c,tk,{caminho:'/api/v2/shop/get_shop_holiday_mode',query:'{}'}))
     .then(r=>{const f=r?.response||r||{};x.ferias=f.holiday_mode_on||Number(f.holiday_mode_start_time)*1000>Date.now()?{ini:Number(f.holiday_mode_start_time)*1000,fim:Number(f.holiday_mode_end_time)*1000}:null;pinta();}).catch(e=>console.warn('[loja] férias',e));}
-function ljFerias(c){const f=ljExt.get(c.id)?.ferias;return f&&f.fim>Date.now()?f:null;}
+function ljFerias(c){const f=ljExt.get(c.id)?.ferias;return f&&f.fim>Date.now()&&f.ini<Date.now()+21*86400000?f:null;}
 // marketplace que vendia todo dia e parou: 3+ dias seguidos sem pedido (hoje não conta)
 function ljParados(c){const ds=(ljExt.get(c.id)?.dias||[]).filter(x=>!x.sem).slice(0,-1),out=[];for(const [k,n] of LJ_MPS){if(!ljTem(c,k))continue;let z=0;for(let i=ds.length-1;i>=0&&ds[i].ped[k]===0;i--)z++;const antes=ds.slice(0,ds.length-z).slice(-7);const med=antes.length?antes.reduce((a,x)=>a+(x.ped[k]||0),0)/antes.length:0;if(z>=3&&med>=2)out.push([k,n,z,med]);}return out;}
 const ljFaixa=its=>`<div class="lj-faixa">${its.map(([rot,val,pe])=>`<div class="lj-met"><span class="lj-met-r">${rot}</span><b>${val}</b><small>${pe}</small></div>`).join('')}</div>`;
@@ -7323,7 +7323,7 @@ function ljRender0(){
   // sem isso, compara com o mês passado inteiro e mostra quanto já alcançou
   const ate=m1.ateDia,diaHoje=Number(new Date(Date.now()-3*3600000).toISOString().slice(8,10)),ateOk=ate&&Math.abs(Number(ate.dia)-diaHoje)<=1;
   const comp=(atual,k)=>{const base=ateOk?(k?Number(ate[k])||0:tot(ate)):0;const cheio=k?Number(m1[k])||0:T1;
-    if(base>0){const p=Math.round((atual/base-1)*100);return `<span class="${p>=0?'up':'down'}">${p>=0?'+':'−'}${Math.abs(p)}%</span> contra ${fmtRk(base)} no mês passado`;}
+    if(base>0){const p=Math.round((atual/base-1)*100);return `<span class="${p>=0?'up':'down'}">${p>=900?`${Math.round(p/100+1)}x`:`${p>=0?'+':'−'}${Math.abs(p)}%`}</span> contra ${fmtRk(base)} no mês passado`;}
     if(cheio>0)return `${Math.round(atual/cheio*100)}% do mês passado inteiro (${fmtR(cheio)})`;
     return 'mês passado sem registro';};
   const mps=LJ_MPS.filter(([k])=>ljTem(c,k)||(c.marketplaces||[]).includes(k));
