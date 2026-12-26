@@ -147,3 +147,7 @@ html .sg-ev.st-veio{background:var(--verde2)!important}html .sg-ev.st-faltou{bac
 .c-ficha:empty{background:var(--soft);border-left:0}
 #garTb td:nth-child(-n+2),#precTb td{white-space:normal}#precTb td:first-child,#precTb td:nth-child(3),#precTb td:last-child{white-space:nowrap}#garTb td:first-child{min-width:190px}
 #garTb .quebra{min-width:170px}#garTb .quebra .tag{display:block;background:none;padding:0;margin:0;white-space:normal;font-size:12.5px;font-weight:400;line-height:1.45}
+/* a página inteira rola (título junto) */
+main{overflow:auto}.conteudo{overflow:visible;flex:1 0 auto;min-width:0}#app[data-pg="chat"] main{overflow:hidden}
+.grid>*{min-width:0}.tb:has(#garTb) th{white-space:normal}
+@media(max-width:900px){.cal-top{flex-wrap:wrap}.calor{grid-template-columns:30px repeat(24,minmax(0,1fr));gap:2px}.calor .h{font-size:9px;overflow:visible;white-space:nowrap}}
