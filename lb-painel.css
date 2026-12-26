@@ -430,3 +430,6 @@ html body #page-acessos .ac-apagar{color:var(--red)!important}
 .ac-logt th,.ac-logt td{text-align:left;padding:10px 20px;border-bottom:1px solid var(--ds-border);white-space:nowrap}.ac-logt th{font-size:12px;font-weight:500;color:var(--ds-text-2)}.ac-logt td:last-child{color:var(--ds-text-2);font-variant-numeric:tabular-nums}
 @media(max-width:1180px){html body #page-acessos .ac-slot{grid-template-columns:minmax(0,1fr) auto}.ac-campo,.ac-nota,.ac-det{grid-column:1/-1}.ac-quem{grid-row:1}.ac-mais{grid-row:1;grid-column:2}.ac-det{grid-template-columns:1fr}.ac-det .btn{justify-self:start}}
 @media(max-width:900px){html body #page-acessos .ac-lado{position:static!important;max-height:300px}html body #page-acessos .ac-trava{margin:32px auto}}
+#page-acessos .ac-logt td{white-space:normal;overflow-wrap:anywhere}#page-acessos .ac-logt td:last-child{white-space:nowrap}
+@media(min-width:901px){html body #page-acessos .ac-lado{max-height:calc(100vh - var(--lp-h) - 124px)}}
+@media(max-width:600px){.ac-logt th,.ac-logt td{padding:9px 10px;font-size:12px}}
